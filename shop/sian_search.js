@@ -144,16 +144,16 @@
         h += '</div>';
         var bad = function (x) { return (!x.price || !x.ok || x.stock === '재고없음' || x.stock === '재고납기문의') ? 1 : 0; };   // 재고없음·가격문의·재고납기문의는 맨 뒤(사용자 지시 2026-11-27)
         // 정렬(사용자 결정 2026-11-29): 1 검색물질(필터 칩 순 = 상품 수 많은 순) 2 같은 물질 안에서 재고없음·가격문의·재고납기문의는 뒤
-        // 3 공급사 삼전 > 덕산 > 대정 4 함유량 내림차순(없으면 뒤) 5 포장: 500g · 500mL · 1kg · 1L 먼저, 나머지는 숫자 오름차순
+        // 3 공급사 삼전 > 덕산 > 대정 4 함유량 내림차순(없으면 뒤) 5 포장: 500g · 500mL · 1kg · 1L 먼저, 나머지는 숫자 내림차순(2026-11-29)
         var subN = {}; hits.forEach(function (x) { subN[x.subKey] = (subN[x.subKey] || 0) + 1; });
         var subR = Object.keys(subN).sort(function (a, b) { return subN[b] - subN[a] || (a < b ? -1 : 1); }), subI = {}; subR.forEach(function (k, i) { subI[k] = i; });
         var sup = function (x) { return /^SJ_/.test(x.pk) ? 0 : /^DSP_/.test(x.pk) ? 1 : /^DJ_/.test(x.pk) ? 2 : 3; };
         var cnt = function (x) { var m = String(x.content || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : -1; };
         var PK1 = ['500g', '500ml', '1kg', '1l'];
         var pk1 = function (x) { var i = PK1.indexOf(String(x.packing || '').toLowerCase().replace(/\s/g, '')); return i < 0 ? 9 : i; };
-        var pkn = function (x) { var m = String(x.packing || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : 1e9; };
+        var pkn = function (x) { var m = String(x.packing || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : -1; };
         var list = filt(null).sort(function (a, b) {
-          return (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || cnt(b) - cnt(a) || pk1(a) - pk1(b) || pkn(a) - pkn(b) ||
+          return (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || cnt(b) - cnt(a) || pk1(a) - pk1(b) || pkn(b) - pkn(a) ||
             String(a.packing).localeCompare(String(b.packing)) || a.pk.localeCompare(b.pk);
         });
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
