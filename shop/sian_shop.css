@@ -139,6 +139,7 @@
 .s-tb .s-qty button{width:18px!important;height:22px!important;min-width:0!important;font-size:12px!important;padding:0!important;line-height:22px!important}.s-tb .s-qty input{width:28px!important;height:22px!important;min-width:0!important;font-size:12px!important;padding:0!important}
 /* 목록 한 줄 새 배치(2026-11-28) */
 .s-tb.s-fixed{table-layout:fixed;width:100%}
+.s-tb th.s-cc{text-align:center!important}
 .s-tb.s-fixed td.s-nm,.s-tb.s-fixed th.s-nm{min-width:0!important;padding-left:24px!important;padding-right:0!important;white-space:normal}
 .s-tb.s-fixed td.s-l,.s-tb.s-fixed th.s-l{padding-left:0!important}
 /* 큰 글씨 14px 통일·정렬(사용자 지시 2026-11-29): 제품명·함유량·포장·판매가 굵게, 함유량·포장 왼쪽, 판매가 오른쪽 */
