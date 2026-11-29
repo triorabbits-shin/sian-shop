@@ -83,9 +83,29 @@
         if (hi < pages) { if (hi < pages - 1) nums.push('<span class="s-dot">…</span>'); nums.push(btn(pages)); }
         var pg = pages < 2 ? '' : (cur > 1 ? btn(cur - 1, '‹', 'nav') : '') + nums.join('') + (cur < pages ? btn(cur + 1, '›', 'nav') : '');
         return '<div class="s-card"><div class="s-ch"><b>' + title + '</b><span>「' + esc(Q || '전체') + '」 ' + list.length.toLocaleString() + '건</span><span class="s-pg">' + pg + '</span></div>' +
-          (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">제품명</th><th class="s-l">함유량</th><th class="s-l">포장</th><th class="s-r">판매가</th><th>재고</th><th>수량</th><th>장바구니</th><th>MSDS</th></tr></thead><tbody>' +
+          (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">제품명</th><th class="s-l">함유량</th><th class="s-l">포장</th><th>판매가</th><th>재고</th><th>수량</th><th>장바구니</th><th>MSDS</th></tr></thead><tbody>' +
             list.slice((PAGE[key] - 1) * size, PAGE[key] * size).map(row).join('') + '</tbody></table></div>' + (pg ? '<div class="s-pgb"><span class="s-pg">' + pg + '</span></div>' : '') : '<div class="s-empty">조건에 맞는 상품이 없습니다.</div>') + '</div>';
       }
+      // 컬럼 폭(사용자 결정 2026-11-29, PC만): 제품명 = 그 표의 가장 긴 이름 + 앞 24px + 뒤 48px(최대 이름 420px, 넘으면 두 줄),
+      // 함유량·포장·판매가·재고·수량 = 남는 폭을 똑같이, 구분 100 · 장바구니 80 · MSDS 90 고정. 모바일(768px 이하)은 카드형 그대로
+      function layout() {
+        var pc = window.matchMedia('(min-width: 769px)').matches;
+        box.querySelectorAll('.s-tb').forEach(function (tb) {
+          var old = tb.querySelector('colgroup'); if (old) old.remove();
+          tb.classList.toggle('s-fixed', pc); if (!pc) return;
+          var bw = 0;
+          tb.querySelectorAll('tbody tr').forEach(function (r) {
+            var pn = r.querySelector('.s-pn'), l2 = r.querySelector('.s-l2'); if (!pn) return;
+            pn.style.whiteSpace = 'nowrap'; bw = Math.max(bw, pn.getBoundingClientRect().width); pn.style.whiteSpace = '';
+            var t = 0; if (l2) [].slice.call(l2.children).forEach(function (c) { t += c.getBoundingClientRect().width + 8; }); bw = Math.max(bw, t - 8);
+          });
+          var nameW = Math.round(Math.min(bw, 420) + 24 + 48), W = tb.getBoundingClientRect().width, each = Math.max(70, Math.floor((W - nameW - 270) / 5));
+          var cg = document.createElement('colgroup');
+          [100, nameW, each, each, each, each, each, 80, 90].forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+          tb.insertBefore(cg, tb.firstChild);
+        });
+      }
+      var rsz; window.addEventListener('resize', function () { clearTimeout(rsz); rsz = setTimeout(layout, 150); });
       function draw() {
         var isList = /list\.html/.test(location.pathname), label = isList ? document.title.split(' - ')[0] : (Q || '전체 상품');
         var h = '<div class="s-rh">「<b>' + esc(label) + '</b>」 ' + (isList ? '상품' : '통합검색 결과') + ' <b>' + hits.length.toLocaleString() + '</b>건 · 국산 ' + hits.filter(function (x) { return x.own; }).length.toLocaleString() + ' · 수입 ' + hits.filter(function (x) { return !x.own; }).length.toLocaleString() + ' · 가격 VAT 포함</div>';
@@ -108,6 +128,7 @@
         var list = filt(null).sort(function (a, b) { return bad(a) - bad(b) || b.score - a.score || (b.no ? 1 : 0) - (a.no ? 1 : 0) || a.pk.localeCompare(b.pk); });
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
         box.firstChild.innerHTML = h;
+        layout();
         // 2줄 넘는 칩은 숨기고 '더보기'(고른 칩은 항상 보임)
         box.querySelectorAll('[data-row]').forEach(function (r) {
           var g = r.dataset.row, cs = [].slice.call(r.querySelectorAll('.s-chips > .s-chip')), tops = [], b = r.querySelector('[data-open]');
