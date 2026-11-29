@@ -64,7 +64,7 @@
         // 한 줄(사용자 지시 2026-11-28): 제품명(유해 태그 + 국문 + 영문) / 둘째 줄 제품코드 · [동의어] · CAS · 제조사 · 등급 | 함유량 | 포장 | 판매가 | 재고 | 수량 | 담기 | MSDS
         var title = (it.krN || it.enN) ? [it.krN, it.enN].filter(Boolean).join(' ') : it.name;
         var tn = link ? '<a class="s-pn" href="' + link + '">' + esc(title) + '</a>' : '<span class="s-pn off" title="상품 등록 준비중">' + esc(title) + '</span>';
-        var tags = (it.ban ? '<span class="s-tag hz">판매불가</span>' : it.hz === 'Y' ? '<span class="s-tag hz">유해</span>' : '<span class="s-tag ok">일반</span>') + (it.hal ? '<span class="s-tag hal">19+</span>' : '') + (it.cls.indexOf('LIM') >= 0 ? '<span class="s-tag lim" title="' + esc(it.lim) + '">용도제한</span>' : '');
+        var tags = it.hz === 'Y' || it.ban ? '<span class="s-tag hz">유해</span>' : '<span class="s-tag ok">일반</span>';   // 목록 구분 칸은 유해·일반만(사용자 지시 2026-11-29). 용도제한·19+는 상세·장바구니·주문서에서 안내
         var sub = (it.hitSyn ? '<mark class="s-syn">' + esc(it.hitSyn) + '</mark>' : '') + (it.cas ? '<span>CAS ' + esc(it.cas) + '</span>' : '') + '<span>' + esc(it.maker) + '</span>' + (it.grade ? '<span>' + esc(it.grade) + '</span>' : '');
         var dot = !it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의' ? 'g' : /^10-|^\d-|^[1-9]$/.test(it.stock) ? 'o' : 'k';
         var stk = '<span class="s-stk ' + dot + '"><i></i>' + esc(!it.price ? '재고납기문의' : (!it.ok ? '재고없음' : it.stock)) + '</span>';
