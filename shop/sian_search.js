@@ -88,7 +88,20 @@
       }
       // 컬럼 폭(사용자 결정 2026-11-29, PC만): 제품명 = 그 표의 가장 긴 이름 + 앞 24px + 뒤 48px(최대 이름 420px, 넘으면 두 줄),
       // 함유량·포장·판매가·재고·수량 = 남는 폭을 똑같이, 구분 100 · 장바구니 80 · MSDS 90 고정. 모바일(768px 이하)은 카드형 그대로
+      // 필터 칩 2줄 접기(고른 칩은 항상 보임). 화면 폭이 바뀌면 layout()에서 다시 계산(2026-11-29 보정)
+      function collapse() {
+        box.querySelectorAll('[data-row]').forEach(function (r) {
+          var g = r.dataset.row, cs = [].slice.call(r.querySelectorAll('.s-chips > .s-chip')), tops = [], b = r.querySelector('[data-open]');
+          cs.forEach(function (c) { c.style.display = ''; });   // 다시 잴 때는 모두 보이게 한 뒤
+          b.hidden = false; b.textContent = '더보기 ▾ (0000)';   // 단추 자리를 먼저 잡고 줄을 셈
+          cs.forEach(function (c) { var t = c.offsetTop; if (tops.indexOf(t) < 0) tops.push(t); }); tops.sort(function (a, b) { return a - b; });
+          if (tops.length <= 2) { b.hidden = true; return; }
+          if (OPEN[g]) { b.textContent = '접기 ▴'; } else { var n = 0; cs.forEach(function (c) { if (c.offsetTop > tops[1] && !c.classList.contains('on')) { c.style.display = 'none'; n++; } }); b.textContent = '더보기 ▾ (' + n.toLocaleString() + ')'; }
+          b.onclick = function () { OPEN[g] = !OPEN[g]; draw(); };
+        });
+      }
       function layout() {
+        collapse();
         var pc = window.matchMedia('(min-width: 769px)').matches;
         box.querySelectorAll('.s-tb').forEach(function (tb) {
           var old = tb.querySelector('colgroup'); if (old) old.remove();
@@ -134,15 +147,7 @@
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
         box.firstChild.innerHTML = h;
         layout();
-        // 2줄 넘는 칩은 숨기고 '더보기'(고른 칩은 항상 보임)
-        box.querySelectorAll('[data-row]').forEach(function (r) {
-          var g = r.dataset.row, cs = [].slice.call(r.querySelectorAll('.s-chips > .s-chip')), tops = [], b = r.querySelector('[data-open]');
-          b.hidden = false; b.textContent = '더보기 ▾ (0000)';   // 단추 자리를 먼저 잡고 줄을 셈
-          cs.forEach(function (c) { var t = c.offsetTop; if (tops.indexOf(t) < 0) tops.push(t); }); tops.sort(function (a, b) { return a - b; });
-          if (tops.length <= 2) { b.hidden = true; return; }
-          if (OPEN[g]) { b.textContent = '접기 ▴'; } else { var n = 0; cs.forEach(function (c) { if (c.offsetTop > tops[1] && !c.classList.contains('on')) { c.style.display = 'none'; n++; } }); b.textContent = '더보기 ▾ (' + n.toLocaleString() + ')'; }
-          b.onclick = function () { OPEN[g] = !OPEN[g]; draw(); };
-        });
+        collapse();
         var mb = box.querySelector('[data-more]'); if (mb) mb.onclick = function () { MKMORE = !(MKMORE || (SEL.maker && SEL.maker.size)); if (!MKMORE && SEL.maker) SEL.maker.clear(); draw(); };
         box.querySelectorAll('.s-chip').forEach(function (b) { b.onclick = function () { var g = b.dataset.g, v = b.dataset.v; SEL[g] = SEL[g] || new Set(); SEL[g].has(v) ? SEL[g].delete(v) : SEL[g].add(v); PAGE = { own: 1, imp: 1 }; draw(); }; });
         box.querySelectorAll('.s-pg button').forEach(function (b) { b.onclick = function () { var low = !!b.closest('.s-pgb'), k = b.dataset.k; PAGE[k] = +b.dataset.p; draw();
