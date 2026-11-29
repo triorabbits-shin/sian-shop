@@ -107,7 +107,10 @@
           tb.insertBefore(cg, tb.firstChild);
         });
       }
-      var rsz; window.addEventListener('resize', function () { clearTimeout(rsz); rsz = setTimeout(layout, 150); });
+      var rsz, lastW = 0, relayout = function () { clearTimeout(rsz); rsz = setTimeout(layout, 120); };
+      window.addEventListener('resize', relayout);
+      // 첫 그리기 때 CSS가 늦게 들어오면 폭을 잘못 잼 -> 목록 영역 폭이 바뀔 때마다 다시 계산
+      if (window.ResizeObserver) new ResizeObserver(function (e) { var w = Math.round(e[0].contentRect.width); if (w !== lastW) { lastW = w; relayout(); } }).observe(box);
       function draw() {
         var isList = /list\.html/.test(location.pathname), label = isList ? document.title.split(' - ')[0] : (Q || '전체 상품');
         var h = '<div class="s-rh">「<b>' + esc(label) + '</b>」 ' + (isList ? '상품' : '통합검색 결과') + ' <b>' + hits.length.toLocaleString() + '</b>건 · 국산 ' + hits.filter(function (x) { return x.own; }).length.toLocaleString() + ' · 수입 ' + hits.filter(function (x) { return !x.own; }).length.toLocaleString() + ' · 가격 VAT 포함</div>';
