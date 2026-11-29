@@ -52,6 +52,20 @@
         ['origin', '제조사', function (it) { return [it.own ? '국내시약' : '해외시약']; }], ['maker', '', function (it) { return [it.maker]; }]];
       function filt(skip) { return hits.filter(function (it) { return G.every(function (g) { return g[0] === skip || !SEL[g[0]] || !SEL[g[0]].size || g[2](it).some(function (v) { return SEL[g[0]].has(v); }); }); }); }
       function won(n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; }
+      // 목록 제품명 = 상품명에서 함유량·포장·뒤쪽 국문 이름을 뺀 국문 + 영문(사용자 결정 2026-11-29). 상품명 데이터는 그대로
+      function cleanTitle(name, content, packing) {
+        var rx = function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+        var s = ' ' + String(name || '') + ' ';
+        s = s.replace(/([A-Za-z]{1,4}|\d)-\s+(?=[A-Za-z(])/g, '$1-');
+        if (content && content !== '-') s = s.split(content).join(' ');
+        s = s.replace(/,?\s*[<>≥≤~]?\s*\d+(\.\d+)?\s*([~-]\s*\d+(\.\d+)?)?\s*\+?\s*(v\/v|w\/w|w\/v|wt\.?|vol\.?)?\s*%(\s*\((Ti|T|GC|cGC|HPLC|CAN|w\/w|v\/v|w\/v)\))?\+?-?/gi, ' ');
+        if (packing) s = s.replace(new RegExp('(^|[\\s,])' + rx(packing) + '(?=$|[\\s,])', 'gi'), ' ');
+        s = s.replace(/(^|\s)-(?=[A-Za-z])/g, '$1').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
+        var w = s.split(' '), last = -1;
+        w.forEach(function (x, i) { if (/[A-Za-z]{2,}/.test(x) && !/[가-힣]/.test(x)) last = i; });
+        if (last >= 0) w = w.slice(0, last + 1).concat(w.slice(last + 1).filter(function (x) { return !/[가-힣]/.test(x) && !/^[\d.]+$/.test(x); }));
+        return w.join(' ').replace(/[,\s-]+$/, '').trim();
+      }
       function row(it) {
         var link = it.no ? P + '/product/detail.html?product_no=' + it.no : '';
         var nm = (link ? '<a class="s-pn" href="' + link + '">' + esc(it.name) + '</a>' : '<span class="s-pn off" title="상품 등록 준비중">' + esc(it.name) + '</span>');
@@ -62,7 +76,7 @@
         var buy = it.ban ? '<span class="s-cart off" title="판매하지 않는 물질(화학물질관리법 제18조)">판매불가</span>' : ask ? '<button type="button" class="s-cart q" data-ask="' + it.pk + '">문의</button>' : !link ? '<span class="s-cart off" title="상품 등록 준비중">준비중</span>' : (!it.ok || it.stock === '재고없음') ? '<span class="s-cart off">품절</span>' : (it.strict || !it.variant ? '<a class="s-cart" href="' + link + '" title="유해화학물질·환각물질은 상세에서 담기">담기</a>' : '<button type="button" class="s-cart" data-add="' + it.pk + '">담기</button>');
         var qty = buy.indexOf('data-add=') >= 0 ? '<span class="s-qty"><button type="button" data-q="-1" aria-label="빼기">−</button><input type="number" min="1" max="999" value="1" inputmode="numeric" data-qty="' + it.pk + '" aria-label="수량"><button type="button" data-q="1" aria-label="더하기">+</button></span>' : '<span class="s-qx">-</span>';   // 수량(사용자 지시 2026-11-27, 기본 1)
         // 한 줄(사용자 지시 2026-11-28): 제품명(유해 태그 + 국문 + 영문) / 둘째 줄 제품코드 · [동의어] · CAS · 제조사 · 등급 | 함유량 | 포장 | 판매가 | 재고 | 수량 | 담기 | MSDS
-        var title = (it.krN || it.enN) ? [it.krN, it.enN].filter(Boolean).join(' ') : it.name;
+        var title = cleanTitle(it.name, it.content, it.packing) || it.name;
         var tn = link ? '<a class="s-pn" href="' + link + '">' + esc(title) + '</a>' : '<span class="s-pn off" title="상품 등록 준비중">' + esc(title) + '</span>';
         var tags = it.hz === 'Y' || it.ban ? '<span class="s-tag hz">유해</span>' : '<span class="s-tag ok">일반</span>';   // 목록 구분 칸은 유해·일반만(사용자 지시 2026-11-29). 용도제한·19+는 상세·장바구니·주문서에서 안내
         var sub = (it.hitSyn ? '<mark class="s-syn">' + esc(it.hitSyn) + '</mark>' : '') + (it.cas ? '<span>CAS ' + esc(it.cas) + '</span>' : '') + '<span>' + esc(it.maker) + '</span>' + (it.grade ? '<span>' + esc(it.grade) + '</span>' : '');
