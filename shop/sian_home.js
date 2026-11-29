@@ -46,7 +46,7 @@
         [['STEP 01', '통합 검색', 'CAS No.·국문/영문 이름·동의어·상품코드 어느 것으로도 찾습니다.'], ['STEP 02', '규격 비교', '메이커·등급·함량·포장별로 같은 물질의 상품을 나란히 비교합니다.'],
          ['STEP 03', 'MSDS·판정 확인', '공급사 MSDS 원문과 유해화학물질 법정 기준 판정을 주문 전에 확인합니다.'], ['STEP 04', '안전 배송', '택배 가능 여부와 재고를 확인하고 규정에 맞게 포장해 보내 드립니다.']]
           .map(function (s) { return '<div><small>' + s[0] + '</small><b>' + s[1] + '</b><p>' + s[2] + '</p></div>'; }).join('') + '</div></div></section>' +
-        '<section class="s-sec"><div class="s-in"><div class="s-head2"><div><span class="s-kicker">POPULAR</span><h2>인기 시약</h2><p class="s-sub">많이 찾고 많이 구매하는 시약입니다.</p></div>' +
+        '<section class="s-sec"><div class="s-in"><div class="s-head2"><div><span class="s-kicker">POPULAR</span><h2>인기 시약</h2><p class="s-sub">지금 가장 많이 찾고 구매하는 시약입니다.</p></div>' +
         '</div><div class="s-prods">' + H.featured.map(prod).join('') + '</div></div></section>' +
         '<section class="s-doc"><div class="s-in"><div><span class="s-kicker" style="color:#9cc2ff;border-color:#9cc2ff">DOCUMENT & COMPLIANCE</span><h2>MSDS 원문과 구매자격 확인도 한곳에서</h2>' +
         '<p>상품마다 공급사 MSDS 원문을 내려받을 수 있고, 유해화학물질은 구매자격 확인 절차를 거쳐 주문합니다.</p></div>' +
