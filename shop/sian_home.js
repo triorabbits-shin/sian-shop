@@ -47,7 +47,7 @@
          ['STEP 03', 'MSDS·판정 확인', '공급사 MSDS 원문과 유해화학물질 법정 기준 판정을 주문 전에 확인합니다.'], ['STEP 04', '안전 배송', '택배 가능 여부와 재고를 확인하고 규정에 맞게 포장해 보내 드립니다.']]
           .map(function (s) { return '<div><small>' + s[0] + '</small><b>' + s[1] + '</b><p>' + s[2] + '</p></div>'; }).join('') + '</div></div></section>' +
         '<section class="s-sec"><div class="s-in"><div class="s-head2"><div><span class="s-kicker">FEATURED</span><h2>추천 시약</h2><p class="s-sub">카페24에 등록된 실제 상품의 판매가·재고입니다.</p></div>' +
-        '<a class="s-btn b" href="' + S.search('') + '">전체 상품 보기 →</a></div><div class="s-prods">' + H.featured.map(prod).join('') + '</div></div></section>' +
+        '</div><div class="s-prods">' + H.featured.map(prod).join('') + '</div></div></section>' +
         '<section class="s-doc"><div class="s-in"><div><span class="s-kicker" style="color:#9cc2ff;border-color:#9cc2ff">DOCUMENT & COMPLIANCE</span><h2>MSDS 원문과 구매자격 확인도 한곳에서</h2>' +
         '<p>상품마다 공급사 MSDS 원문을 내려받을 수 있고, 유해화학물질은 구매자격 확인 절차를 거쳐 주문합니다.</p></div>' +
         '<div style="display:flex;gap:8px"><a class="s-btn w" href="' + P + '/board/free/list.html?board_no=6">문서·견적 문의</a><a class="s-btn o" href="' + S.search('유해') + '">유해화학물질 안내</a></div></div></section>';
