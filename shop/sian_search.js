@@ -11,7 +11,16 @@
     var box = document.createElement('div'); box.id = 'sian-home'; box.innerHTML = '<div class="s-in s-sr"><div class="s-load">검색 데이터를 불러오는 중입니다…</div></div>';
     c.insertBefore(box, c.firstChild);
     var Q = (new URLSearchParams(location.search).get('keyword') || '').trim();
-    function N(s) { return String(s == null ? '' : s).toLowerCase().replace(/[,\-‐‑–]/g, '').replace(/알코올/g, '알콜').replace(/트라이/g, '트리').replace(/다이/g, '디'); }   // 검색 비교용(사용자 지시 2026-12-03): 대소문자 무시, 쉼표·하이픈 무시(N,N- = NN), 알콜=알코올, 다이=디, 트라이=트리
+    // 검색 비교용(사용자 지시 2026-12-03): 대소문자·쉼표·하이픈·띄어쓰기 무시(N,N- = NN), ′=', 알콜=알코올, 다이=디, 트라이=트리
+    // + 표기 차이(A): 하이드=히드, 사이드=시드, 나이트=니트, 아마이드=아미드, 폼=포름, (싸)사이클로=시클로, 아이소=이소, 뷰틸=부틸, 에터=에테르, 에스터=에스테르,
+    //   글라이=글리, 카복=카르복, 싸이오·사이오=티오, -에인=-안(낱말 목록), 알미늄=알루미늄, sulph=sulf, aluminium=aluminum, caesium=cesium
+    // + 원소 이름(C): 소듐=나트륨, 포타슘=칼륨, 아이오딘=요오드, 플루오린=플루오르, 크로뮴=크롬, 망가니즈=망간
+    var NR = [[/알코올/g, '알콜'], [/트라이/g, '트리'], [/다이/g, '디'], [/[싸사]이클로/g, '시클로'], [/[싸사]이오/g, '티오'], [/아이오딘/g, '요오드'], [/아이소/g, '이소'],
+      [/하이드/g, '히드'], [/아마이드/g, '아미드'], [/사이드/g, '시드'], [/나이트/g, '니트'], [/포름/g, '폼'], [/에스테르/g, '에스터'], [/에테르/g, '에터'],
+      [/글라이/g, '글리'], [/카르복/g, '카복'], [/알미늄/g, '알루미늄'], [/소듐/g, '나트륨'], [/포타슘/g, '칼륨'], [/플루오린/g, '플루오르'], [/크로뮴/g, '크롬'], [/망가니즈/g, '망간'],
+      [/디옥세인|메테인|에테인|프로페인|[뷰부]테인|펜테인|헥세인|헵테인|옥테인|노네인|데케인/g, function (m) { return ({ '디옥세인': '디옥산', '메테인': '메탄', '에테인': '에탄', '프로페인': '프로판', '뷰테인': '부탄', '부테인': '부탄', '펜테인': '펜탄', '헥세인': '헥산', '헵테인': '헵탄', '옥테인': '옥탄', '노네인': '노난', '데케인': '데칸' })[m]; }],
+      [/뷰/g, '부'], [/sulph/g, 'sulf'], [/aluminium/g, 'aluminum'], [/caesium/g, 'cesium'], [/[′’]/g, "'"]];
+    function N(s) { var t = String(s == null ? '' : s).toLowerCase().replace(/[,\-‐‑–]/g, '').replace(/[ \t ]+/g, ''); NR.forEach(function (r) { t = t.replace(r[0], r[1]); }); return t; }
     fetch(S.B + 'shop/search.json?v=' + Date.now().toString().slice(0, 7)).then(function (r) { return r.json(); }).then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
         was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '' }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
