@@ -13,7 +13,7 @@
     var Q = (new URLSearchParams(location.search).get('keyword') || '').trim();
     fetch(S.B + 'shop/search.json?v=' + Date.now().toString().slice(0, 7)).then(function (r) { return r.json(); }).then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
-        was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '' }; });
+        was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '' }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.hal = it.cls.indexOf('HAL') >= 0; it.strict = it.hz === 'Y' || it.hal; });
       items.forEach(function (it) { it.h = [it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join('\n').toLowerCase(); });   // 포장(용량)도 검색(2026-11-28)
       var toks = Q.toLowerCase().split(/\s+/).filter(Boolean), ql = Q.toLowerCase();
@@ -66,6 +66,23 @@
         if (last >= 0) w = w.slice(0, last + 1).concat(w.slice(last + 1).filter(function (x) { return !/[가-힣]/.test(x) && !/^[\d.]+$/.test(x); }));
         return w.join(' ').replace(/[,\s-]+$/, '').trim();
       }
+      // 발송 표시(사용자 결정 2026-11-29): 재고 있는 상품만. 마감 전 '오늘발송'(강조), 지나면 '내일오전발송', 다음 영업일이 모레 이후면 '월요일오전발송' 꼴
+      var CUT = { SJ: 13 * 60 + 30, DJ: 10 * 60, DSP: 14 * 60 };
+      var HOLI = ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-05', '2026-05-25', '2026-06-03', '2026-08-17', '2026-09-24', '2026-09-25', '2026-09-28', '2026-10-05', '2026-10-09', '2026-12-25',
+        '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-05', '2027-05-13', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27'];   // 법정공휴일·대체공휴일(주말 제외)
+      function shipTxt(pk) {
+        var sup = (pk.match(/^(SJ|DJ|DSP)_/) || [])[1]; if (!sup) return null;
+        var k = new Date(Date.now() + 9 * 3600e3), ymd = function (d) { return d.toISOString().slice(0, 10); };
+        var biz = function (d) { var w = d.getUTCDay(); return w > 0 && w < 6 && HOLI.indexOf(ymd(d)) < 0; };
+        if (biz(k) && k.getUTCHours() * 60 + k.getUTCMinutes() < CUT[sup]) return ['오늘발송', 1];
+        var d = new Date(k.getTime()), n = 0; do { d = new Date(d.getTime() + 864e5); n++; } while (!biz(d));
+        return [n === 1 ? '내일오전발송' : '일월화수목금토'.charAt(d.getUTCDay()) + '요일오전발송', 0];
+      }
+      function shipTag(it) {
+        if (!it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의') return '';
+        var t = shipTxt(it.pk); return t ? '<span class="s-ship' + (t[1] ? ' today' : '') + '" data-ship="' + it.pk + '">' + t[0] + '</span>' : '';
+      }
+      setInterval(function () { box.querySelectorAll('[data-ship]').forEach(function (e) { var t = shipTxt(e.dataset.ship); if (t) { e.textContent = t[0]; e.classList.toggle('today', !!t[1]); } }); }, 60000);
       function row(it) {
         var link = it.no ? P + '/product/detail.html?product_no=' + it.no : '';
         var nm = (link ? '<a class="s-pn" href="' + link + '">' + esc(it.name) + '</a>' : '<span class="s-pn off" title="상품 등록 준비중">' + esc(it.name) + '</span>');
@@ -83,7 +100,7 @@
         var dot = !it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의' ? 'g' : /^10-|^\d-|^[1-9]$/.test(it.stock) ? 'o' : 'k';
         var stk = '<span class="s-stk ' + dot + '"><i></i>' + esc(!it.price ? '재고납기문의' : (!it.ok ? '재고없음' : it.stock)) + '</span>';
         var mds = it.murl ? '<a class="s-doc3" href="' + it.murl + '" target="_blank" title="MSDS 보기">📄 MSDS</a>' : '<span class="s-doc3 off">📄 MSDS</span>';
-        return '<tr><td class="s-gb"><div class="s-tags">' + tags + '</div><div class="s-code">' + esc(it.pk) + '</div></td><td class="s-nm">' + '<div class="s-l1">' + tn + '</div><div class="s-l2">' + sub + '</div></td>' +
+        return '<tr><td class="s-gb"><div class="s-tags">' + tags + '</div><div class="s-code">' + esc(it.pk) + '</div></td><td class="s-nm">' + '<div class="s-l1">' + shipTag(it) + tn + '</div><div class="s-l2">' + sub + '</div></td>' +
           '<td class="s-l s-big">' + esc(it.content && it.content !== '-' ? it.content : '') + '</td><td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td><td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
       }
       function table(key, title, list) {

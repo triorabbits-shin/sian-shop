@@ -171,6 +171,7 @@
  .s-tb td.s-pr2{grid-column:1/-1;text-align:left}
  .s-tb td.s-c{text-align:left}
 }
+.s-ship{display:inline-block;flex:none;font-size:11px;font-weight:600;line-height:18px;padding:0 6px;border-radius:4px;color:#475569;background:#f1f5f9;white-space:nowrap}.s-ship.today{background:#d9f2e3;color:#14703f}
 .s-alias{font-size:11px;color:var(--s-sub);margin-top:1px}
 .s-pg .s-dot{min-width:18px;text-align:center;color:#94a3b8}.s-pg button.nav{font-size:16px}
 .s-pgb{display:flex;justify-content:center;padding:12px 8px;border-top:1px solid var(--s-line)}.s-pgb .s-pg{margin:0;flex-wrap:wrap;justify-content:center}
