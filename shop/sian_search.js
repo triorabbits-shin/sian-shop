@@ -110,8 +110,8 @@
         var dot = !it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의' ? 'g' : /^10-|^\d-|^[1-9]$/.test(it.stock) ? 'o' : 'k';
         var stk = '<span class="s-stk ' + dot + '"><i></i>' + esc(!it.price ? '재고납기문의' : (!it.ok ? '재고없음' : it.stock)) + '</span>';
         var mds = it.murl ? '<a class="s-doc3" href="' + it.murl + '" target="_blank" title="MSDS 보기">📄 MSDS</a>' : '<span class="s-doc3 off">📄 MSDS</span>';
-        return '<tr><td class="s-gb"><div class="s-tags">' + tags + '</div><div class="s-code">' + esc(it.pk) + '</div></td><td class="s-nm">' + '<div class="s-l1">' + shipTag(it) + tn + '</div><div class="s-l2">' + sub + '</div></td>' +
-          '<td class="s-l s-big">' + esc(it.content && it.content !== '-' ? it.content : '') + '</td><td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td><td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
+        return '<tr><td class="s-gb"><div class="s-tags">' + tags + '</div><div class="s-code">' + esc(it.pk) + '</div></td><td class="s-nm">' + '<div class="s-l1">' + tn + '</div><div class="s-l2">' + sub + '</div></td>' +
+          '<td class="s-l s-big">' + esc(it.content && it.content !== '-' ? it.content : '') + '</td><td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + (shipTag(it) ? '<div class="s-shipw">' + shipTag(it) + '</div>' : '') + '</td><td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
       }
       function table(key, title, list) {
         var size = 20, pages = Math.max(1, Math.ceil(list.length / size)); if (PAGE[key] > pages) PAGE[key] = pages;
