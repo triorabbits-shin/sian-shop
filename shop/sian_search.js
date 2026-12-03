@@ -11,12 +11,13 @@
     var box = document.createElement('div'); box.id = 'sian-home'; box.innerHTML = '<div class="s-in s-sr"><div class="s-load">검색 데이터를 불러오는 중입니다…</div></div>';
     c.insertBefore(box, c.firstChild);
     var Q = (new URLSearchParams(location.search).get('keyword') || '').trim();
+    function N(s) { return String(s == null ? '' : s).toLowerCase().replace(/[,\-‐‑–]/g, '').replace(/알코올/g, '알콜').replace(/트라이/g, '트리').replace(/다이/g, '디'); }   // 검색 비교용(사용자 지시 2026-12-03): 대소문자 무시, 쉼표·하이픈 무시(N,N- = NN), 알콜=알코올, 다이=디, 트라이=트리
     fetch(S.B + 'shop/search.json?v=' + Date.now().toString().slice(0, 7)).then(function (r) { return r.json(); }).then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
         was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '' }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.hal = it.cls.indexOf('HAL') >= 0; it.strict = it.hz === 'Y' || it.hal; });
-      items.forEach(function (it) { it.h = [it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join('\n').toLowerCase(); });   // 포장(용량)도 검색(2026-11-28)
-      var toks = Q.toLowerCase().split(/\s+/).filter(Boolean), ql = Q.toLowerCase();
+      items.forEach(function (it) { it.h = N([it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // 포장(용량)도 검색(2026-11-28)
+      var toks = Q.split(/\s+/).map(N).filter(Boolean), ql = N(Q);
       var hits = toks.length ? items.filter(function (it) { return toks.every(function (t) { return it.h.indexOf(t) >= 0; }); }) : items;
       var krHead = function (nm) { var w = String(nm || '').split(' '), i = 0; while (i < w.length && /[가-힣]/.test(w[i])) i++; return i && i < w.length ? [w.slice(0, i).join(' '), w.slice(i).join(' ')] : null; };
       // 동의어로 걸린 경우(사용자 결정 2026-11-28): 목록 제품명은 상품명 그대로, 걸린 동의어는 아래 작은 줄 맨 앞에 배경색으로.
@@ -26,26 +27,26 @@
         var m = krHead(it.name), kr = m ? m[0] : '', rest = m ? m[1] : it.name;
         var en = rest.split(/,?\s+(?=[\d<>≥~]|\()/)[0].replace(/[,\s]+$/, '');
         // '상품명에서 찾음' 기준 = 화면에 보이는 제품명(국문 + 영문). 끝의 두 번째 국문 이름 등으로 걸리면 동의어로 표시(2026-11-28)
-        var disp = (m ? kr + ' ' + en : it.name).toLowerCase(), other = [it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join(' ').toLowerCase();
+        var disp = N(m ? kr + ' ' + en : it.name), other = N([it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join(' '));
         var miss = toks.filter(function (t) { return disp.indexOf(t) < 0 && other.indexOf(t) < 0; });
         it.krN = kr; it.enN = m ? en : '';
         it.hitSyn = '';
         if (miss.length) {
-          var syns = String(it.syn || '').split('|').map(function (x) { return x.trim(); }).filter(function (x) { var xl = x.toLowerCase(); return x && miss.every(function (t) { return xl.indexOf(t) >= 0; }); });
+          var syns = String(it.syn || '').split('|').map(function (x) { return x.trim(); }).filter(function (x) { var xl = N(x); return x && miss.every(function (t) { return xl.indexOf(t) >= 0; }); });
           var pref = syns.filter(function (x) { return /[가-힣]/.test(x) === KQ; });
           syns = (pref.length ? pref : syns).sort(function (a, b) { return a.length - b.length; });
           it.hitSyn = syns[0] || '';
         }
         var hk = /[가-힣]/.test(it.hitSyn);
         if (KQ) { it.subKr = (it.hitSyn && hk ? it.hitSyn : kr); it.subEn = en; }
-        else { it.subKr = kr; it.subEn = (it.hitSyn && !hk && toks.some(function (t) { return en.toLowerCase().indexOf(t) < 0; })) ? it.hitSyn : en; }
+        else { it.subKr = kr; it.subEn = (it.hitSyn && !hk && toks.some(function (t) { return N(en).indexOf(t) < 0; })) ? it.hitSyn : en; }
         it.subKey = /^\d{2,7}-\d\d-\d$/.test(it.cas || '') ? it.cas : (kr || en || it.pk);
       });
       var SUBL = {};
       hits.forEach(function (it) { var L = SUBL[it.subKey] = SUBL[it.subKey] || { kr: {}, en: {} }; if (it.subKr) L.kr[it.subKr] = (L.kr[it.subKr] || 0) + 1; if (it.subEn) L.en[it.subEn] = (L.en[it.subEn] || 0) + 1; });
       var top1 = function (o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || a.length - b.length; })[0] || ''; };
       Object.keys(SUBL).forEach(function (k) { SUBL[k] = { kr: top1(SUBL[k].kr), en: top1(SUBL[k].en) }; });
-      hits.forEach(function (it) { var nm = it.name.toLowerCase(); it.score = (ql && (it.pk.toLowerCase() === ql || it.cas === ql) ? 100 : 0) + (ql && nm.indexOf(ql) >= 0 ? 20 : 0) + (ql && nm.indexOf(ql) === 0 ? 10 : 0); });
+      hits.forEach(function (it) { var nm = N(it.name); it.score = (ql && (N(it.pk) === ql || N(it.cas) === ql) ? 100 : 0) + (ql && nm.indexOf(ql) >= 0 ? 20 : 0) + (ql && nm.indexOf(ql) === 0 ? 10 : 0); });
       var SEL = {}, PAGE = { own: 1, imp: 1 }, MKMORE = false, OPEN = {};   // OPEN: 검색물질·함유량·포장·등급 펼침(기본 2줄, 사용자 지시 2026-11-28)   // 제조사별은 '더보기'로 펼침(사용자 지시 2026-11-28)
       var G = [['sub', '검색물질', function (it) { return [it.subKey]; }], ['content', '함유량', function (it) { return it.content ? [it.content] : []; }], ['packing', '포장', function (it) { return [it.packing]; }],
         ['grade', '등급', function (it) { return it.grade ? it.grade.split(' | ') : []; }],
