@@ -57,7 +57,8 @@
       Object.keys(SUBL).forEach(function (k) { SUBL[k] = { kr: top1(SUBL[k].kr), en: top1(SUBL[k].en) }; });
       hits.forEach(function (it) { var nm = N(it.name); it.score = (ql && (N(it.pk) === ql || N(it.cas) === ql) ? 100 : 0) + (ql && nm.indexOf(ql) >= 0 ? 20 : 0) + (ql && nm.indexOf(ql) === 0 ? 10 : 0); });
       var SEL = {}, PAGE = { own: 1, imp: 1 }, MKMORE = false, OPEN = {};   // OPEN: 검색물질·함유량·포장·등급 펼침(기본 2줄, 사용자 지시 2026-11-28)   // 제조사별은 '더보기'로 펼침(사용자 지시 2026-11-28)
-      var G = [['sub', '검색물질', function (it) { return [it.subKey]; }], ['content', '함유량', function (it) { return it.content ? [it.content] : []; }], ['packing', '포장', function (it) { return [it.packing]; }],
+      // 배송구분(사용자 지시 2026-12-03): 지금 시각에 오늘 발송되는 재고 상품. 마감이 모두 지나면 0개라 줄이 숨음(고른 상태면 0으로 남겨 풀 수 있게)
+      var G = [['ship', '배송구분', function (it) { var t = shipTag(it) && shipTxt(it.pk); return t && t[1] ? ['오늘발송'] : []; }], ['sub', '검색물질', function (it) { return [it.subKey]; }], ['content', '함유량', function (it) { return it.content ? [it.content] : []; }], ['packing', '포장', function (it) { return [it.packing]; }],
         ['grade', '등급', function (it) { return it.grade ? it.grade.split(' | ') : []; }],
         ['origin', '제조사', function (it) { return [it.own ? '국내시약' : '해외시약']; }], ['maker', '', function (it) { return [it.maker]; }]];
       function filt(skip) { return hits.filter(function (it) { return G.every(function (g) { return g[0] === skip || !SEL[g[0]] || !SEL[g[0]].size || g[2](it).some(function (v) { return SEL[g[0]].has(v); }); }); }); }
@@ -171,7 +172,9 @@
         h += '<div class="s-flt"><div class="s-ft">☷ 시약 필터 <small>검색 결과 안에서 고릅니다 · 같은 줄은 또는, 다른 줄은 그리고</small></div>';
         G.forEach(function (g) {
           var cnt = {}; filt(g[0]).forEach(function (it) { g[2](it).forEach(function (v) { if (v) cnt[v] = (cnt[v] || 0) + 1; }); });
-          var vals = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }); if (!vals.length) return;
+          var vals = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+          if (!vals.length && g[0] === 'ship' && SEL.ship && SEL.ship.size) { vals = ['오늘발송']; cnt['오늘발송'] = 0; }
+          if (!vals.length) return;
           if (g[0] === 'origin') vals = ['국내시약', '해외시약'].filter(function (v) { return cnt[v]; });
           var on = function (v) { return SEL[g[0]] && SEL[g[0]].has(v) ? ' on' : ''; };
           var chip = g[0] === 'sub' ? function (v) { var L = SUBL[v] || {}; return '<button class="s-chip s-sub' + on(v) + '" data-g="sub" data-v="' + esc(v) + '"><span><b>' + esc(L.kr || L.en || v) + '</b><small>' + cnt[v] + '</small></span>' + (L.kr && L.en ? '<em>' + esc(L.en) + '</em>' : '') + '</button>'; }
