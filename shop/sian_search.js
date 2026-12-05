@@ -21,6 +21,31 @@
       [/디옥세인|메테인|에테인|프로페인|[뷰부]테인|펜테인|헥세인|헵테인|옥테인|노네인|데케인/g, function (m) { return ({ '디옥세인': '디옥산', '메테인': '메탄', '에테인': '에탄', '프로페인': '프로판', '뷰테인': '부탄', '부테인': '부탄', '펜테인': '펜탄', '헥세인': '헥산', '헵테인': '헵탄', '옥테인': '옥탄', '노네인': '노난', '데케인': '데칸' })[m]; }],
       [/뷰/g, '부'], [/sulph/g, 'sulf'], [/aluminium/g, 'aluminum'], [/caesium/g, 'cesium'], [/[′’]/g, "'"]];
     function N(s) { var t = String(s == null ? '' : s).toLowerCase().replace(/[,\-‐‑–]/g, '').replace(/[ \t ]+/g, ''); NR.forEach(function (r) { t = t.replace(r[0], r[1]); }); return t; }
+    // 검색어 노란 표시(사용자 지시 2026-12-05): 검색물질 칩 이름(걸린 상품명·동의어)에서 검색어와 맞은 부분. N()과 같은 기준(디=다이, 트리=트라이 …, 쉼표·하이픈·띄어쓰기 무시)
+    var EQ = [['알콜', '알코올'], ['트리', '트라이'], ['디옥산', '다이옥세인', '디옥세인', '다이옥산'], ['디', '다이'], ['시클로', '사이클로', '싸이클로'], ['티오', '사이오', '싸이오'], ['요오드', '아이오딘'], ['이소', '아이소'],
+      ['히드', '하이드'], ['아미드', '아마이드'], ['시드', '사이드'], ['니트', '나이트'], ['폼', '포름'], ['에스터', '에스테르'], ['에터', '에테르'], ['글리', '글라이'], ['카복', '카르복'], ['알루미늄', '알미늄'],
+      ['나트륨', '소듐'], ['칼륨', '포타슘'], ['플루오르', '플루오린'], ['크롬', '크로뮴'], ['망간', '망가니즈'], ['메탄', '메테인'], ['에탄', '에테인'], ['프로판', '프로페인'], ['부탄', '뷰테인', '부테인'],
+      ['펜탄', '펜테인'], ['헥산', '헥세인'], ['헵탄', '헵테인'], ['옥탄', '옥테인'], ['노난', '노네인'], ['데칸', '데케인'], ['부', '뷰'], ['sulf', 'sulph'], ['aluminum', 'aluminium'], ['cesium', 'caesium'], ["'", '′', '’']]
+      .sort(function (a, b) { return b[0].length - a[0].length; });
+    var SEP = '[\\s,\\-‐‑–]*', reE = function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var HLRX = (function () {
+      var ps = Q.split(/\s+/).map(function (w) {
+        var t = N(w), out = [], i = 0;
+        while (i < t.length) {
+          var g = null; for (var k = 0; k < EQ.length; k++) if (t.substr(i, EQ[k][0].length) === EQ[k][0]) { g = EQ[k]; break; }
+          if (g) { out.push('(?:' + g.map(function (x) { return x.split('').map(reE).join(SEP); }).join('|') + ')'); i += g[0].length; }
+          else { out.push(reE(t.charAt(i))); i++; }
+        }
+        return out.join(SEP);
+      }).filter(Boolean);
+      return ps.length ? new RegExp(ps.join('|'), 'gi') : null;
+    })();
+    function hl(s) {
+      s = String(s == null ? '' : s); if (!HLRX) return esc(s);
+      var out = '', last = 0, m; HLRX.lastIndex = 0;
+      while ((m = HLRX.exec(s))) { if (!m[0]) { HLRX.lastIndex++; continue; } out += esc(s.slice(last, m.index)) + '<mark class="s-hl">' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
+      return out + esc(s.slice(last));
+    }
     fetch(S.B + 'shop/search.json?v=' + Date.now().toString().slice(0, 7)).then(function (r) { return r.json(); }).then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
         was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '' }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
@@ -177,7 +202,7 @@
           if (!vals.length) return;
           if (g[0] === 'origin') vals = ['국내시약', '해외시약'].filter(function (v) { return cnt[v]; });
           var on = function (v) { return SEL[g[0]] && SEL[g[0]].has(v) ? ' on' : ''; };
-          var chip = g[0] === 'sub' ? function (v) { var L = SUBL[v] || {}; return '<button class="s-chip s-sub' + on(v) + '" data-g="sub" data-v="' + esc(v) + '"><span><b>' + esc(L.kr || L.en || v) + '</b><small>' + cnt[v] + '</small></span>' + (L.kr && L.en ? '<em>' + esc(L.en) + '</em>' : '') + '</button>'; }
+          var chip = g[0] === 'sub' ? function (v) { var L = SUBL[v] || {}; return '<button class="s-chip s-sub' + on(v) + '" data-g="sub" data-v="' + esc(v) + '"><span><b>' + hl(L.kr || L.en || v) + '</b><small>' + cnt[v] + '</small></span>' + (L.kr && L.en ? '<em>' + hl(L.en) + '</em>' : '') + '</button>'; }
             : g[0] === 'origin' ? function (v) { return '<button class="s-chip s-org' + on(v) + '" data-g="origin" data-v="' + v + '">' + v + '<small>' + cnt[v] + '</small></button>'; }
             : function (v) { return '<button class="s-chip' + on(v) + '" data-g="' + g[0] + '" data-v="' + esc(v) + '">' + esc(v) + '<small>' + cnt[v] + '</small></button>'; };
           if (g[0] === 'maker' && !MKMORE && !(SEL.maker && SEL.maker.size)) return;
