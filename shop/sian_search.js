@@ -52,7 +52,12 @@
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.hal = it.cls.indexOf('HAL') >= 0; it.strict = it.hz === 'Y' || it.hal; });
       items.forEach(function (it) { it.h = N([it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // 포장(용량)도 검색(2026-11-28)
       var toks = Q.split(/\s+/).map(N).filter(Boolean), ql = N(Q);
-      var hits = toks.length ? items.filter(function (it) { return toks.every(function (t) { return it.h.indexOf(t) >= 0; }); }) : items;
+      // CAS 모양 검색어(예 67-64-1)는 CAS 컬럼과만 정확히 비교(사용자 지시 2026-12-05: 하이픈 무시로 상품코드 DJ_7676-4125 등이 걸리던 문제)
+      var CASQ = Q.split(/\s+/).filter(function (w) { return /^\d{2,7}-\d{2}-\d$/.test(w); }), casN = CASQ.map(N);
+      var hits = toks.length ? items.filter(function (it) {
+        var cs = CASQ.length ? String(it.cas || '').split(/[^\d-]+/) : [];
+        return CASQ.every(function (c) { return cs.indexOf(c) >= 0; }) && toks.every(function (t) { return casN.indexOf(t) >= 0 || it.h.indexOf(t) >= 0; });
+      }) : items;
       var krHead = function (nm) { var w = String(nm || '').split(' '), i = 0; while (i < w.length && /[가-힣]/.test(w[i])) i++; return i && i < w.length ? [w.slice(0, i).join(' '), w.slice(i).join(' ')] : null; };
       // 동의어로 걸린 경우(사용자 결정 2026-11-28): 목록 제품명은 상품명 그대로, 걸린 동의어는 아래 작은 줄 맨 앞에 배경색으로.
       // 검색물질 칩 = 국문 검색: 위 국문 동의어(없으면 상품명 국문) / 아래 상품명 영문, 영문 검색: 위 상품명 국문 / 아래 검색어 든 상품명 영문(없으면 영문 동의어)
