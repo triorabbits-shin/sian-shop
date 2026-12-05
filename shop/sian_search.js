@@ -223,12 +223,12 @@
         var subR = Object.keys(subN).sort(function (a, b) { return subN[b] - subN[a] || (a < b ? -1 : 1); }), subI = {}; subR.forEach(function (k, i) { subI[k] = i; });
         var sup = function (x) { return /^SJ_/.test(x.pk) ? 0 : /^DSP_/.test(x.pk) ? 1 : /^DJ_/.test(x.pk) ? 2 : 3; };
         var cnt = function (x) { var m = String(x.content || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : -1; };
-        // 포장 정렬(사용자 결정 2026-12-05): 단위 묶음 ① 무게 mg·g·kg ② 부피 mL·L ③ gal ④ 그 밖(3.8L*4ea 같은 묶음 포장·ea 등), 묶음 안은 실제 양 오름차순, ④는 글자 순
+        // 포장 정렬(사용자 결정 2026-12-05, 포장이 함유량보다 먼저): 단위 묶음 ① 무게 mg·g·kg ② 부피 mL·L ③ gal ④ 그 밖(3.8L*4ea 같은 묶음 포장·ea 등), 묶음 안은 실제 양 오름차순, ④는 글자 순
         var PKU = { mg: [0, 0.001], g: [0, 1], kg: [0, 1000], ml: [1, 1], l: [1, 1000], gal: [2, 1] };
         var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], parseFloat(m[1]) * PKU[m[2]][1]] : [3, 0]; };
         var list = filt(null).sort(function (a, b) {
-          return (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || cnt(b) - cnt(a) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
-            String(a.packing).localeCompare(String(b.packing)) || a.pk.localeCompare(b.pk);
+          return (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
+            String(a.packing).localeCompare(String(b.packing)) || cnt(b) - cnt(a) || a.pk.localeCompare(b.pk);
         });
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
         box.firstChild.innerHTML = h;
