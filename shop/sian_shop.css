@@ -184,7 +184,7 @@
 .s-tb{width:100%;border-collapse:collapse;font-size:13px}
 .s-tb th{background:#eef3fb;color:#2b3a52;padding:10px 8px;text-align:left;border-bottom:1px solid var(--s-line);white-space:nowrap}
 .s-tb td{padding:10px 8px;border-bottom:1px solid var(--s-line);vertical-align:middle}
-.s-tb tr:hover td{background:#fafcff}
+.s-tb tr:hover td{background:#eef4fd}
 .s-mk3{font-size:11px;color:var(--s-sub);margin-top:3px}
 .s-cd{white-space:nowrap;font-size:12px}
 #sian-home .s-pn{font-weight:700;color:var(--s-navy)}
