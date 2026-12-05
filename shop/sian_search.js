@@ -131,7 +131,7 @@
         var ask = !it.ban && (!it.price || it.stock === '재고납기문의');   // 가격·재고 문의 상품(사용자 결정 2026-11-27)
         var st = !it.price ? '<span class="s-st0">재고납기문의</span>' : (!it.ok || it.stock === '재고없음' ? '<span class="s-st0">재고없음</span>' : it.stock === '재고납기문의' ? '<span class="s-st0">재고납기문의</span>' : '<span class="s-st1">' + esc(it.stock) + '</span>');
         var doc = it.murl ? '<a class="s-doc2" href="' + it.murl + '" target="_blank">MSDS</a>' : '<span class="s-doc2 off">MSDS</span>';
-        var buy = it.ban ? '<span class="s-cart off" title="판매하지 않는 물질(화학물질관리법 제18조)">판매불가</span>' : ask ? '<button type="button" class="s-cart q" data-ask="' + it.pk + '">문의</button>' : !link ? '<span class="s-cart off" title="상품 등록 준비중">준비중</span>' : (!it.ok || it.stock === '재고없음') ? '<span class="s-cart off">품절</span>' : (it.strict || !it.variant ? '<a class="s-cart" href="' + link + '" title="유해화학물질·환각물질은 상세에서 담기">담기</a>' : '<button type="button" class="s-cart" data-add="' + it.pk + '">담기</button>');
+        var buy = it.ban ? '<span class="s-cart off" title="판매하지 않는 물질(화학물질관리법 제18조)">판매불가</span>' : ask ? '<button type="button" class="s-cart q" data-ask="' + it.pk + '">문의</button>' : !link ? '<span class="s-cart off" title="상품 등록 준비중">준비중</span>' : (!it.ok || it.stock === '재고없음') ? '<span class="s-cart off">품절</span>' : (it.strict || !it.variant ? '<a class="s-cart" href="' + link + '" title="장바구니 담기(유해화학물질·환각물질은 상세에서 담기)" aria-label="장바구니 담기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg></a>' : '<button type="button" class="s-cart" data-add="' + it.pk + '" title="장바구니 담기" aria-label="장바구니 담기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg></button>');
         var qty = buy.indexOf('data-add=') >= 0 ? '<span class="s-qty"><button type="button" data-q="-1" aria-label="빼기">−</button><input type="number" min="1" max="999" value="1" inputmode="numeric" data-qty="' + it.pk + '" aria-label="수량"><button type="button" data-q="1" aria-label="더하기">+</button></span>' : '<span class="s-qx">-</span>';   // 수량(사용자 지시 2026-11-27, 기본 1)
         // 한 줄(사용자 지시 2026-11-28): 제품명(유해 태그 + 국문 + 영문) / 둘째 줄 제품코드 · [동의어] · CAS · 제조사 · 등급 | 함유량 | 포장 | 판매가 | 재고 | 수량 | 담기 | MSDS
         var title = cleanTitle(it.name, it.content, it.packing) || it.name;
@@ -223,11 +223,11 @@
         var subR = Object.keys(subN).sort(function (a, b) { return subN[b] - subN[a] || (a < b ? -1 : 1); }), subI = {}; subR.forEach(function (k, i) { subI[k] = i; });
         var sup = function (x) { return /^SJ_/.test(x.pk) ? 0 : /^DSP_/.test(x.pk) ? 1 : /^DJ_/.test(x.pk) ? 2 : 3; };
         var cnt = function (x) { var m = String(x.content || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : -1; };
-        var PK1 = ['500g', '500ml', '1kg', '1l'];
-        var pk1 = function (x) { var i = PK1.indexOf(String(x.packing || '').toLowerCase().replace(/\s/g, '')); return i < 0 ? 9 : i; };
-        var pkn = function (x) { var m = String(x.packing || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : -1; };
+        // 포장 정렬(사용자 결정 2026-12-05): 단위 묶음 ① 무게 mg·g·kg ② 부피 mL·L ③ gal ④ 그 밖(3.8L*4ea 같은 묶음 포장·ea 등), 묶음 안은 실제 양 오름차순, ④는 글자 순
+        var PKU = { mg: [0, 0.001], g: [0, 1], kg: [0, 1000], ml: [1, 1], l: [1, 1000], gal: [2, 1] };
+        var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], parseFloat(m[1]) * PKU[m[2]][1]] : [3, 0]; };
         var list = filt(null).sort(function (a, b) {
-          return (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || cnt(b) - cnt(a) || pk1(a) - pk1(b) || pkn(b) - pkn(a) ||
+          return (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || cnt(b) - cnt(a) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
             String(a.packing).localeCompare(String(b.packing)) || a.pk.localeCompare(b.pk);
         });
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
@@ -244,8 +244,8 @@
           w.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { n.value = Math.min(999, Math.max(1, (parseInt(n.value, 10) || 1) + +b.dataset.q)); }; });
           n.onchange = function () { n.value = Math.min(999, Math.max(1, parseInt(n.value, 10) || 1)); }; });
         box.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () {
-          var it = items.filter(function (x) { return x.pk === b.dataset.add; })[0]; b.disabled = true; b.textContent = '담는 중';
-          S.addCart([{ no: it.no, variant: it.variant, name: it.name, price: it.price, qty: Math.max(1, parseInt((b.closest('tr').querySelector('[data-qty]') || {}).value, 10) || 1) }]).then(function () { b.disabled = false; b.textContent = '담기'; });
+          var it = items.filter(function (x) { return x.pk === b.dataset.add; })[0]; var ih = b.innerHTML; b.disabled = true; b.textContent = '…';
+          S.addCart([{ no: it.no, variant: it.variant, name: it.name, price: it.price, qty: Math.max(1, parseInt((b.closest('tr').querySelector('[data-qty]') || {}).value, 10) || 1) }]).then(function () { b.disabled = false; b.innerHTML = ih; });
         }; });
       }
       draw();
