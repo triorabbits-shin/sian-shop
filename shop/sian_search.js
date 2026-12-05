@@ -112,7 +112,7 @@
         var stk = '<span class="s-stk ' + dot + '"><i></i>' + esc(!it.price ? '재고납기문의' : (!it.ok ? '재고없음' : it.stock)) + '</span>';
         var mds = it.murl ? '<a class="s-doc3" href="' + it.murl + '" target="_blank" title="MSDS 보기">📄 MSDS</a>' : '<span class="s-doc3 off">📄 MSDS</span>';
         return '<tr><td class="s-gb"><div class="s-tags">' + tags + '</div><div class="s-code">' + esc(it.pk) + '</div></td><td class="s-nm">' + '<div class="s-l1">' + tn + '</div><div class="s-l2">' + sub + '</div></td>' +
-          '<td class="s-l s-big">' + esc(it.content && it.content !== '-' ? it.content : '') + '</td><td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + (shipTag(it) ? '<div class="s-shipw">' + shipTag(it) + '</div>' : '') + '</td><td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
+          '<td class="s-l s-big">' + esc(it.content && it.content !== '-' ? it.content : '') + '</td><td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td><td class="s-c s-shipc">' + shipTag(it) + '</td><td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
       }
       function table(key, title, list) {
         var size = 20, pages = Math.max(1, Math.ceil(list.length / size)); if (PAGE[key] > pages) PAGE[key] = pages;
@@ -125,11 +125,11 @@
         if (hi < pages) { if (hi < pages - 1) nums.push('<span class="s-dot">…</span>'); nums.push(btn(pages)); }
         var pg = pages < 2 ? '' : (cur > 1 ? btn(cur - 1, '‹', 'nav') : '') + nums.join('') + (cur < pages ? btn(cur + 1, '›', 'nav') : '');
         return '<div class="s-card"><div class="s-ch"><b>' + title + '</b><span>「' + esc(Q || '전체') + '」 ' + list.length.toLocaleString() + '건</span><span class="s-pg">' + pg + '</span></div>' +
-          (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">제품명</th><th class="s-l">함유량</th><th class="s-l">포장</th><th class="s-cc">판매가</th><th class="s-cc">재고</th><th class="s-cc">수량</th><th class="s-cc">장바구니</th><th class="s-cc">MSDS</th></tr></thead><tbody>' +   // 컬럼 타이틀 줄(사용자 지시 2026-12-03, 모바일은 숨김)
+          (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">제품명</th><th class="s-l">함유량</th><th class="s-l">포장</th><th class="s-cc">판매가</th><th class="s-cc">재고</th><th class="s-cc">발송</th><th class="s-cc">수량</th><th class="s-cc">장바구니</th><th class="s-cc">MSDS</th></tr></thead><tbody>' +   // 컬럼 타이틀 줄(사용자 지시 2026-12-03, 모바일은 숨김)
             list.slice((PAGE[key] - 1) * size, PAGE[key] * size).map(row).join('') + '</tbody></table></div>' + (pg ? '<div class="s-pgb"><span class="s-pg">' + pg + '</span></div>' : '') : '<div class="s-empty">조건에 맞는 상품이 없습니다.</div>') + '</div>';
       }
       // 컬럼 폭(사용자 결정 2026-11-29, PC만): 제품명 = 그 표의 가장 긴 이름 + 앞 24px + 뒤 48px(최대 이름 420px, 넘으면 두 줄),
-      // 함유량·포장·판매가·재고·수량 = 남는 폭을 똑같이, 구분 100 · 장바구니 80 · MSDS 90 고정. 모바일(768px 이하)은 카드형 그대로
+      // 함유량·포장·판매가·재고·수량 = 남는 폭을 똑같이, 구분 100 · 발송 110 · 장바구니 80 · MSDS 90 고정. 모바일(768px 이하)은 카드형 그대로
       // 필터 칩 2줄 접기(고른 칩은 항상 보임). 화면 폭이 바뀌면 layout()에서 다시 계산(2026-11-29 보정)
       function collapse() {
         box.querySelectorAll('[data-row]').forEach(function (r) {
@@ -155,10 +155,10 @@
             var t = 0; if (l2) [].slice.call(l2.children).forEach(function (c) { t += c.getBoundingClientRect().width + 8; }); bw = Math.max(bw, t - 8);
           });
           var W = tb.parentNode.getBoundingClientRect().width, nameW = Math.round(Math.min(bw, 420) + 24 + 48);
-          nameW = Math.max(200, Math.min(nameW, W - 270 - 5 * 72));   // 화면이 좁으면 제품명 칸을 줄여(두 줄) 표가 넘치지 않게
-          var each = Math.floor((W - nameW - 270) / 5);
+          nameW = Math.max(200, Math.min(nameW, W - 380 - 5 * 72));   // 화면이 좁으면 제품명 칸을 줄여(두 줄) 표가 넘치지 않게
+          var each = Math.floor((W - nameW - 380) / 5);
           var cg = document.createElement('colgroup');
-          [100, nameW, each, each, each, each, each, 80, 90].forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+          [100, nameW, each, each, each, each, 110, each, 80, 90].forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); });
           tb.insertBefore(cg, tb.firstChild);
         });
       }
