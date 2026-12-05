@@ -207,7 +207,7 @@
           if (!vals.length) return;
           if (g[0] === 'origin') vals = ['국내시약', '해외시약'].filter(function (v) { return cnt[v]; });
           var on = function (v) { return SEL[g[0]] && SEL[g[0]].has(v) ? ' on' : ''; };
-          var chip = g[0] === 'sub' ? function (v) { var L = SUBL[v] || {}; return '<button class="s-chip s-sub' + on(v) + '" data-g="sub" data-v="' + esc(v) + '"><span><b>' + hl(L.kr || L.en || v) + '</b><small>' + cnt[v] + '</small></span>' + (L.kr && L.en ? '<em>' + hl(L.en) + '</em>' : '') + '</button>'; }
+          var chip = g[0] === 'sub' ? function (v) { var L = SUBL[v] || {}; return '<button class="s-chip s-sub' + on(v) + '" data-g="sub" data-v="' + esc(v) + '"><span><b>' + hl(L.kr || L.en || v) + '</b><small>' + cnt[v] + '</small></span>' + (CASQ.length ? '<em><mark class="s-hl">' + esc(CASQ.join(' ')) + '</mark></em>' : L.kr && L.en ? '<em>' + hl(L.en) + '</em>' : '') + '</button>'; }
             : g[0] === 'origin' ? function (v) { return '<button class="s-chip s-org' + on(v) + '" data-g="origin" data-v="' + v + '">' + v + '<small>' + cnt[v] + '</small></button>'; }
             : function (v) { return '<button class="s-chip' + on(v) + '" data-g="' + g[0] + '" data-v="' + esc(v) + '">' + esc(v) + '<small>' + cnt[v] + '</small></button>'; };
           if (g[0] === 'maker' && !MKMORE && !(SEL.maker && SEL.maker.size)) return;
