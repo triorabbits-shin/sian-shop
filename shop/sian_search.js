@@ -86,6 +86,7 @@
       var top1 = function (o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || a.length - b.length; })[0] || ''; };
       Object.keys(SUBL).forEach(function (k) { SUBL[k] = { kr: top1(SUBL[k].kr), en: top1(SUBL[k].en) }; });
       hits.forEach(function (it) { var nm = N(it.name); it.score = (ql && (N(it.pk) === ql || N(it.cas) === ql) ? 100 : 0) + (ql && nm.indexOf(ql) >= 0 ? 20 : 0) + (ql && nm.indexOf(ql) === 0 ? 10 : 0); });
+      var SORT = { k: '', d: 1 };   // 머리 ▲▼ 정렬(사용자 지시 2026-12-05): 누를 때마다 오름 → 내림 → 기본
       var SEL = {}, PAGE = { own: 1, imp: 1 }, MKMORE = false, OPEN = {};   // OPEN: 검색물질·함유량·포장·등급 펼침(기본 2줄, 사용자 지시 2026-11-28)   // 제조사별은 '더보기'로 펼침(사용자 지시 2026-11-28)
       // 배송구분(사용자 지시 2026-12-03): 지금 시각에 오늘 발송되는 재고 상품. 마감이 모두 지나면 0개라 줄이 숨음(고른 상태면 0으로 남겨 풀 수 있게)
       var G = [['ship', '배송구분', function (it) { var t = shipTag(it) && shipTxt(it.pk); return t && t[1] ? ['오늘발송'] : []; }], ['sub', '검색물질', function (it) { return [it.subKey]; }], ['content', '함유량', function (it) { return it.content ? [it.content] : []; }], ['packing', '포장', function (it) { return [it.packing]; }],
@@ -155,9 +156,10 @@
         if (hi < pages) { if (hi < pages - 1) nums.push('<span class="s-dot">…</span>'); nums.push(btn(pages)); }
         var pg = pages < 2 ? '' : (cur > 1 ? btn(cur - 1, '‹', 'nav') : '') + nums.join('') + (cur < pages ? btn(cur + 1, '›', 'nav') : '');
         return '<div class="s-card"><div class="s-ch"><b>' + title + '</b><span>「' + esc(Q || '전체') + '」 ' + list.length.toLocaleString() + '건</span><span class="s-pg">' + pg + '</span></div>' +
-          (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">제품명</th><th class="s-l">함유량</th><th class="s-l">포장</th><th class="s-cc">판매가</th><th class="s-cc">재고</th><th class="s-cc">발송</th><th class="s-cc">수량</th><th class="s-cc">장바구니</th><th class="s-cc">MSDS</th></tr></thead><tbody>' +   // 컬럼 타이틀 줄(사용자 지시 2026-12-03, 모바일은 숨김)
+          (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">' + sh('name', '제품명') + '</th><th class="s-l">' + sh('cnt', '함유량') + '</th><th class="s-l">' + sh('pk', '포장') + '</th><th class="s-cc">' + sh('price', '판매가') + '</th><th class="s-cc">재고</th><th class="s-cc">발송</th><th class="s-cc">수량</th><th class="s-cc">장바구니</th><th class="s-cc">MSDS</th></tr></thead><tbody>' +   // 컬럼 타이틀 줄(사용자 지시 2026-12-03, 모바일은 숨김)
             list.slice((PAGE[key] - 1) * size, PAGE[key] * size).map(row).join('') + '</tbody></table></div>' + (pg ? '<div class="s-pgb"><span class="s-pg">' + pg + '</span></div>' : '') : '<div class="s-empty">조건에 맞는 상품이 없습니다.</div>') + '</div>';
       }
+      function sh(k, t) { var on = SORT.k === k; return '<span class="s-sort' + (on ? ' on' : '') + '" data-sort="' + k + '" title="정렬">' + t + '<i><b class="' + (on && SORT.d > 0 ? 'on' : '') + '">▲</b><b class="' + (on && SORT.d < 0 ? 'on' : '') + '">▼</b></i></span>'; }
       // 컬럼 폭(사용자 결정 2026-11-29, PC만): 제품명 = 그 표의 가장 긴 이름 + 앞 24px + 뒤 48px(최대 이름 420px, 넘으면 두 줄),
       // 함유량·포장·판매가·재고·수량 = 남는 폭을 똑같이, 구분 100 · 발송 110 · 장바구니 80 · MSDS 90 고정. 모바일(768px 이하)은 카드형 그대로
       // 필터 칩 2줄 접기(고른 칩은 항상 보임). 화면 폭이 바뀌면 layout()에서 다시 계산(2026-11-29 보정)
@@ -230,12 +232,21 @@
           return (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
             String(a.packing).localeCompare(String(b.packing)) || cnt(b) - cnt(a) || a.pk.localeCompare(b.pk);
         });
+        if (SORT.k) {   // 머리 정렬: 값 없는 상품(함유량 표기 없음·가격문의)은 방향과 상관없이 맨 뒤, 같으면 기본 순서
+          var dflt = {}; list.forEach(function (x, i) { dflt[x.pk] = i; });
+          var key = { name: function (x) { return [0, String(cleanTitle(x.name, x.content, x.packing) || x.name || '')]; }, cnt: function (x) { var c = cnt(x); return c < 0 ? [1, 0] : [0, c]; },
+            pk: function (x) { var q = pkp(x); return [0, q[0] * 1e12 + q[1], q[0] === 3 ? String(x.packing || '') : '']; }, price: function (x) { return x.price ? [0, +x.price] : [1, 0]; } }[SORT.k];
+          var cmp = function (u, v) { return typeof u === 'string' ? u.localeCompare(v, 'ko') : u - v; };
+          list.sort(function (a, b) { var p = key(a), q = key(b); return (p[0] - q[0]) || SORT.d * cmp(p[1], q[1]) || (p[2] !== undefined ? SORT.d * cmp(p[2], q[2]) : 0) || dflt[a.pk] - dflt[b.pk]; });
+        }
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
         box.firstChild.innerHTML = h;
         layout();
         collapse();
         var mb = box.querySelector('[data-more]'); if (mb) mb.onclick = function () { MKMORE = !(MKMORE || (SEL.maker && SEL.maker.size)); if (!MKMORE && SEL.maker) SEL.maker.clear(); draw(); };
         box.querySelectorAll('.s-chip').forEach(function (b) { b.onclick = function () { var g = b.dataset.g, v = b.dataset.v; SEL[g] = SEL[g] || new Set(); SEL[g].has(v) ? SEL[g].delete(v) : SEL[g].add(v); PAGE = { own: 1, imp: 1 }; draw(); }; });
+        box.querySelectorAll('[data-sort]').forEach(function (b) { b.onclick = function () { var k = b.dataset.sort;
+          if (SORT.k !== k) SORT = { k: k, d: 1 }; else if (SORT.d > 0) SORT.d = -1; else SORT = { k: '', d: 1 }; PAGE = { own: 1, imp: 1 }; draw(); }; });
         box.querySelectorAll('.s-pg button').forEach(function (b) { b.onclick = function () { var low = !!b.closest('.s-pgb'), k = b.dataset.k; PAGE[k] = +b.dataset.p; draw();
           if (low) { var c = box.querySelector('.s-pg button[data-k="' + k + '"]'); c = c && c.closest('.s-card'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }; });
         box.querySelectorAll('[data-ask]').forEach(function (b) { b.onclick = function () {

@@ -157,6 +157,9 @@
 .s-tb .s-l2{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:12px;color:var(--s-sub);align-items:center}
 .s-tb .s-l2 .s-code{color:#7b8696}
 .s-tb td.s-c,.s-tb th{text-align:center;white-space:nowrap}
+.s-sort{cursor:pointer;display:inline-flex;align-items:center;gap:4px;user-select:none}
+.s-sort i{display:inline-flex;flex-direction:column;font-style:normal;line-height:7px;font-size:8px;color:#b8c2d0}
+.s-sort i b{font-weight:400}.s-sort i b.on{color:#1e3a6e}.s-sort:hover i{color:#7d8ba0}
 .s-stk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}.s-stk i{width:7px;height:7px;border-radius:50%;background:#1f8a4c}
 .s-stk.k{color:#1f8a4c}.s-stk.o{color:#c2610c}.s-stk.o i{background:#c2610c}.s-stk.g{color:#8a94a3}.s-stk.g i{background:#c3cad4}
 .s-tb .s-cart{background:#0f6e63;border-color:#0f6e63;color:#fff;border-radius:6px}
