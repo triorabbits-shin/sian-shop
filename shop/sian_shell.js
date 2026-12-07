@@ -66,7 +66,7 @@
     var CB = h.querySelector('.s-cartb'), POP = document.createElement('div'), FR = null, CI = null, BUSY = false, num = function (t) { return +String(t || '').replace(/[^0-9]/g, '') || 0; };
     POP.id = 'sian-cpop'; POP.hidden = true; document.body.appendChild(POP);
     var won = function (n) { return n.toLocaleString() + '원'; };
-    var place = function () { var r = CB.getBoundingClientRect(); POP.style.top = (r.bottom + 8) + 'px'; POP.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px'; };
+    var place = function () { CB.classList.toggle('on', !POP.hidden); var r = CB.getBoundingClientRect(); POP.style.top = (r.bottom - 1) + 'px'; POP.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px'; POP.style.setProperty('--cw', (r.width - 1.5) + 'px'); };   // 카트가 탭처럼 팝업과 이어짐(사용자 결정 2026-12-07, 시안 1)
     var parse = function (d) {
       return [].slice.call(d.querySelectorAll('.xans-order-list .prdBox')).map(function (b) {
         var a = b.querySelector('.prdName a'), m = ((a && a.getAttribute('href')) || '').match(/product_no=(\d+)|\/(\d+)\/category\//), q = b.querySelector('input[id^="quantity_id"]'), c = b.querySelector('input[type="checkbox"]');
@@ -83,11 +83,11 @@
         POP.innerHTML = '<div class="s-cph"><span>🛒 장바구니 <small>' + L.length + '개</small></span><button type="button" class="s-cpx" title="닫기">✕</button></div>' +
           (!L.length ? '<div class="s-cpe">장바구니가 비어 있습니다.</div>' :
           '<div class="s-cpl">' + L.map(function (x, i) { var o = I[x.no] || {};
-            return '<div class="s-cpc"><span class="s-cpn"><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><a href="' + P + '/product/detail.html?product_no=' + x.no + '">' + esc(x.name) + '</a>' +
-              '<small>' + [o.cas ? 'CAS ' + o.cas : '', o.grade, o.pk].filter(Boolean).map(esc).join(' · ') + '</small></span><b class="s-cpm">' + won(x.sum) + '</b>' +
+            return '<div class="s-cpc"><span class="s-cpn"><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><a href="' + P + '/product/detail.html?product_no=' + x.no + '">' + esc(o.nm || x.name) + '</a></span>' +
+              '<span class="s-cpu">' + won(x.unit) + ' / 개</span>' +
               '<span><span class="s-cpq"><button type="button" data-cq="-1" data-i="' + i + '"' + (x.qty <= 1 ? ' disabled' : '') + '>−</button><b>' + x.qty + '</b><button type="button" data-cq="1" data-i="' + i + '">+</button></span><button type="button" class="s-cpd" data-cd="' + i + '">삭제</button></span>' +
-              '<span class="s-cpu">' + won(x.unit) + ' / 개</span></div>'; }).join('') + '</div>' +
-          '<div class="s-cps"><span>상품금액<b>' + won(goods) + '</b></span><span>배송비<b>' + won(ship) + '</b></span><span class="t">결제 예정<b>' + won(tot || goods + ship) + '</b></span></div>') +
+              '<b class="s-cpm">' + won(x.sum) + '</b></div>'; }).join('') + '</div>' +
+          '') +   // 상품금액·배송비·결제예정 칸은 뺌(사용자 지시 2026-12-07)
           '<div class="s-cpb"><a href="' + P + '/order/basket.html">장바구니 상세보기</a>' + (L.length ? '<a class="o" href="' + P + '/order/basket.html#sian-order">주문하기</a>' : '') + '</div>';
         POP._L = L; if (!POP.hidden) place();
       });
@@ -106,12 +106,12 @@
     };
     POP.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
-      if (t.classList.contains('s-cpx')) { POP.hidden = true; return; }
+      if (t.classList.contains('s-cpx')) { POP.hidden = true; CB.classList.remove('on'); return; }
       var L = POP._L || [];
       if (t.dataset.cq) { var x = L[+t.dataset.i]; if (!x) return; var v = Math.max(1, x.qty + +t.dataset.cq); act(function (w, d) { d.getElementById(x.qid).value = v; w.Basket.modifyQuantity(); }); }
       if (t.dataset.cd) { var y = L[+t.dataset.cd]; if (!y) return; act(function (w, d) { [].slice.call(d.querySelectorAll('.xans-order-list input[type="checkbox"]')).forEach(function (c) { c.checked = c.id === y.cid; }); w.Basket.deleteBasket(); }); }
     });
-    window.SIAN.cartOpen = function (show) { if (show === undefined) show = POP.hidden; POP.hidden = !show; if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; load(); } };
+    window.SIAN.cartOpen = function (show) { if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; load(); } };
     CB.addEventListener('click', function (e) { e.preventDefault(); window.SIAN.cartOpen(); });
     window.addEventListener('resize', function () { if (!POP.hidden) place(); });
     if (/(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie)) load();   // 담긴 게 있으면 목록 '담김' 표시용으로 미리 읽음
