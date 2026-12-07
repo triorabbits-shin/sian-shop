@@ -137,6 +137,7 @@
         // 한 줄(사용자 지시 2026-11-28): 제품명(유해 태그 + 국문 + 영문) / 둘째 줄 제품코드 · [동의어] · CAS · 제조사 · 등급 | 함유량 | 포장 | 판매가 | 재고 | 수량 | 담기 | MSDS
         var title = cleanTitle(it.name, it.content, it.packing) || it.name;
         var tn = link ? '<a class="s-pn" href="' + link + '">' + esc(title) + '</a>' : '<span class="s-pn off" title="상품 등록 준비중">' + esc(title) + '</span>';
+        if (it.no && S.cart && S.cart[it.no]) tn += '<span class="s-intag">✓ 담김 ' + S.cart[it.no] + '개</span>';   // 장바구니에 있는 상품(사용자 결정 2026-12-07);
         var tags = it.hz === 'Y' || it.ban ? '<span class="s-tag hz">유해</span>' : '<span class="s-tag ok">일반</span>';   // 목록 구분 칸은 유해·일반만(사용자 지시 2026-11-29). 용도제한·19+는 상세·장바구니·주문서에서 안내
         var sub = (it.hitSyn ? '<mark class="s-syn">' + esc(it.hitSyn) + '</mark>' : '') + (it.cas ? '<span>CAS ' + CASQ.reduce(function (h, c) { return h.split(c).join('<mark class="s-hl">' + c + '</mark>'); }, esc(it.cas)) + '</span>' : '') + '<span>' + esc(it.maker) + '</span>' + (it.grade ? '<span>' + esc(it.grade) + '</span>' : '');
         var dot = !it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의' ? 'g' : /^10-|^\d-|^[1-9]$/.test(it.stock) ? 'o' : 'k';
@@ -196,9 +197,11 @@
       }
       var rsz, lastW = 0, relayout = function () { clearTimeout(rsz); rsz = setTimeout(layout, 120); };
       window.addEventListener('resize', relayout);
+      var DRAWN = false; window.addEventListener('sian-cart', function () { if (DRAWN) draw(); });   // 장바구니가 바뀌면 '담김' 표시 다시
       // 첫 그리기 때 CSS가 늦게 들어오면 폭을 잘못 잼 -> 목록 영역 폭이 바뀔 때마다 다시 계산
       if (window.ResizeObserver) new ResizeObserver(function (e) { var w = Math.round(e[0].contentRect.width); if (w !== lastW) { lastW = w; relayout(); } }).observe(box);
       function draw() {
+        DRAWN = true;
         var isList = /list\.html/.test(location.pathname), label = isList ? document.title.split(' - ')[0] : (Q || '전체 상품');
         var h = '';   // 결과 줄은 검색필터 제목 줄로 합침(사용자 지시 2026-12-07)
         var rh = '<span class="s-rh">「<b>' + esc(label) + '</b>」 ' + (isList ? '상품' : '통합검색 결과') + ' <b>' + hits.length.toLocaleString() + '</b>건</span>';

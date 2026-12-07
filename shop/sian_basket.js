@@ -3,6 +3,13 @@
    유해화학물질이 있으면 구매자격 안내, 비었으면 시약 검색 안내 */
 (function () {
   if (window.SIAN_BASKET) return; window.SIAN_BASKET = 1;
+  if (location.hash === '#sian-frame') return;   // 장바구니 팝업이 쓰는 숨은 창에서는 꾸미지 않음(2026-12-07)
+  function autoOrder() {   // 장바구니 팝업 '주문하기'(#sian-order) -> 카페24 전체상품주문 단추를 눌러 줌(우리 잠금 처리도 그대로 거침)
+    if (location.hash !== '#sian-order') return;
+    var t = 0, go = function () { var b = document.querySelector('a[onclick*="Basket.orderAll"]'); if (b && document.querySelector('#sian-cart-head .s-cnote')) { /* 금지·문의 상품 잠금이 걸린 뒤에 누름 */ history.replaceState(null, '', location.pathname + location.search); setTimeout(function () { b.click(); }, 400); } else if (++t < 40) setTimeout(go, 150); };
+    go();
+  }
+  autoOrder();
   function run() {
     var S = window.SIAN; if (!S) return setTimeout(run, 80);
     var esc = S.esc, P = S.P, c = document.getElementById('contents'); if (!c) return;
