@@ -31,6 +31,18 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cpop{position:fixed;z-index:1001;width:400px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 16px 40px rgba(15,39,71,.22);font:13px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);overflow:hidden;text-align:left}
 #sian-cpop[hidden]{display:none}
 #sian-cpop::after{content:"";position:absolute;top:-2px;right:0;width:var(--cw,60px);height:4px;background:#f7f9fc}
+#sian-cpk{position:fixed;z-index:1001;width:400px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 10px 24px rgba(28,36,48,.12);font:13px/1.4 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);padding:10px 0 18px;cursor:pointer;text-align:left}
+#sian-cpk[hidden]{display:none}
+#sian-cpk::after{content:"";position:absolute;top:-2px;right:0;width:var(--cw,60px);height:4px;background:#fff}
+#sian-cpk .w{height:38px;overflow:hidden}#sian-cpk.m .w{height:78px;-webkit-mask-image:linear-gradient(#000 0,#000 52%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.1) 100%);mask-image:linear-gradient(#000 0,#000 52%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.1) 100%)}
+#sian-cpk .t.go{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+#sian-cpk .c{height:38px;box-sizing:border-box;margin:0 12px 6px;padding:0 11px;border:1px solid var(--s-line);border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:opacity .6s}
+#sian-cpk .c>span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sian-cpk .q{font-weight:700;white-space:nowrap;color:var(--s-red);background:#fff5f5;border-radius:6px;padding:1px 8px}
+#sian-cpk .h{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:#fff;color:var(--s-red);border:1px solid #f0b4b4;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 14px;box-shadow:0 2px 6px rgba(28,36,48,.10);white-space:nowrap}
+#sian-cpk .h i{font-style:normal;display:inline-block;margin-right:3px;animation:sianbob 1.4s ease-in-out infinite}
+@keyframes sianbob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
+#sian-head .s-cartb.pk{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
 #sian-head .s-cartb.on{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
 .s-cph{border-radius:11px 0 0 0}#sian-cpop.busy{opacity:.6;pointer-events:none}
 #sian-cpop a{color:inherit;text-decoration:none}
