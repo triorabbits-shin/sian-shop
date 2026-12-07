@@ -70,7 +70,7 @@
     var parse = function (d) {
       return [].slice.call(d.querySelectorAll('.xans-order-list .prdBox')).map(function (b) {
         var a = b.querySelector('.prdName a'), m = ((a && a.getAttribute('href')) || '').match(/product_no=(\d+)|\/(\d+)\/category\//), q = b.querySelector('input[id^="quantity_id"]'), c = b.querySelector('input[type="checkbox"]');
-        return { no: m ? (m[1] || m[2]) : '', name: a ? a.textContent.trim() : '', qty: q ? (+q.value || 1) : 1, qid: q ? q.id : '', cid: c ? c.id : '', unit: num((b.querySelector('.price strong') || {}).textContent), sum: num((b.querySelector('.sumPrice strong') || {}).textContent) };
+        return { no: m ? (m[1] || m[2]) : '', name: a ? a.textContent.trim() : '', qty: q ? (+q.value || 1) : 1, qid: q ? q.id : '', cid: c ? c.id : '', unit: Math.round(num((b.querySelector('.price strong') || {}).textContent) / (q ? (+q.value || 1) : 1)), sum:   /* 카페24 .price 는 단가×수량 -> 개당으로 */ num((b.querySelector('.sumPrice strong') || {}).textContent) };
       });
     };
     var info = function () { return CI ? Promise.resolve(CI) : fetch(B + 'shop/cartinfo.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { return (CI = j); }).catch(function () { return (CI = {}); }); };
