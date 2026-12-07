@@ -79,7 +79,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-home .hm2 .rank a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;padding:10px 18px;border-top:1px solid #eef1f5;font-size:13px;align-items:center}
 #sian-home .hm2 .rank a:hover{background:#eef4fd}
 #sian-home .hm2 .rank a i{font-style:normal;font-weight:800;color:var(--s-blue)}#sian-home .hm2 .rank a span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#sian-home .hm2 .rank a b{white-space:nowrap}
-#sian-home .hm2 .sec{padding:48px 0}#sian-home .hm2 .sec.alt{background:var(--s-bg)}
+#sian-home .hm2 .sec{padding:48px 0}#sian-home .hm2 .sec.alt,#sian-home .hm2 .sec.alt2{background:var(--s-bg)}
 #sian-home .hm2 h2{font-size:26px}#sian-home .hm2 .sub{margin:0 0 20px}
 #sian-home .hm2 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}#sian-home .hm2 .two.w{gap:40px}
 #sian-home .hm2 .vt{background:#fff;border:1px solid var(--s-line);border-radius:12px;padding:20px 22px}
