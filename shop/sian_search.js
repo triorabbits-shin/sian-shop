@@ -162,15 +162,15 @@
       function sh(k, t) { var on = SORT.k === k; return '<span class="s-sort' + (on ? ' on' : '') + '" data-sort="' + k + '" title="정렬">' + t + '<i><b class="' + (on && SORT.d > 0 ? 'on' : '') + '">▲</b><b class="' + (on && SORT.d < 0 ? 'on' : '') + '">▼</b></i></span>'; }
       // 컬럼 폭(사용자 결정 2026-11-29, PC만): 제품명 = 그 표의 가장 긴 이름 + 앞 24px + 뒤 48px(최대 이름 420px, 넘으면 두 줄),
       // 함유량·포장·판매가·재고·수량 = 남는 폭을 똑같이, 구분 100 · 발송 110 · 장바구니 80 · MSDS 90 고정. 모바일(768px 이하)은 카드형 그대로
-      // 필터 칩 2줄 접기(고른 칩은 항상 보임). 화면 폭이 바뀌면 layout()에서 다시 계산(2026-11-29 보정)
+      // 필터 칩 1줄 접기(사용자 지시 2026-12-07, 예전 2줄; 고른 칩은 항상 보임). 화면 폭이 바뀌면 layout()에서 다시 계산(2026-11-29 보정)
       function collapse() {
         box.querySelectorAll('[data-row]').forEach(function (r) {
           var g = r.dataset.row, cs = [].slice.call(r.querySelectorAll('.s-chips > .s-chip')), tops = [], b = r.querySelector('[data-open]');
           cs.forEach(function (c) { c.style.display = ''; });   // 다시 잴 때는 모두 보이게 한 뒤
           b.hidden = false; b.textContent = '더보기 ▾ (0000)';   // 단추 자리를 먼저 잡고 줄을 셈
           cs.forEach(function (c) { var t = c.offsetTop; if (tops.indexOf(t) < 0) tops.push(t); }); tops.sort(function (a, b) { return a - b; });
-          if (tops.length <= 2) { b.hidden = true; return; }
-          if (OPEN[g]) { b.textContent = '접기 ▴'; } else { var n = 0; cs.forEach(function (c) { if (c.offsetTop > tops[1] && !c.classList.contains('on')) { c.style.display = 'none'; n++; } }); b.textContent = '더보기 ▾ (' + n.toLocaleString() + ')'; }
+          if (tops.length <= 1) { b.hidden = true; return; }
+          if (OPEN[g]) { b.textContent = '접기 ▴'; } else { var n = 0; cs.forEach(function (c) { if (c.offsetTop > tops[0] && !c.classList.contains('on')) { c.style.display = 'none'; n++; } }); b.textContent = '더보기 ▾ (' + n.toLocaleString() + ')'; }
           b.onclick = function () { OPEN[g] = !OPEN[g]; draw(); };
         });
       }
@@ -201,7 +201,7 @@
       function draw() {
         var isList = /list\.html/.test(location.pathname), label = isList ? document.title.split(' - ')[0] : (Q || '전체 상품');
         var h = '<div class="s-rh">「<b>' + esc(label) + '</b>」 ' + (isList ? '상품' : '통합검색 결과') + ' <b>' + hits.length.toLocaleString() + '</b>건 · 국산 ' + hits.filter(function (x) { return x.own; }).length.toLocaleString() + ' · 수입 ' + hits.filter(function (x) { return !x.own; }).length.toLocaleString() + ' · 가격 VAT 포함</div>';
-        h += '<div class="s-flt"><div class="s-ft">☷ 시약 필터 <small>검색 결과 안에서 고릅니다 · 같은 줄은 또는, 다른 줄은 그리고</small></div>';
+        h += '<div class="s-flt"><div class="s-ft">☷ 시약 필터 <small>검색 결과 내 재검색</small></div>';
         G.forEach(function (g) {
           var cnt = {}; filt(g[0]).forEach(function (it) { g[2](it).forEach(function (v) { if (v) cnt[v] = (cnt[v] || 0) + 1; }); });
           var vals = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
