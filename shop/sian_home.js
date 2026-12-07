@@ -6,7 +6,7 @@
     var esc = S.esc, P = S.P;
     document.documentElement.classList.add('sian-home');
     fetch(S.B + 'shop/home.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (H) {
-      /* 홈 (사용자 결정 2026-12-07, 시안 3 '좌측 제목'): 메이커 영역 없앰. 소개·검색 -> 규모 -> 장점 -> 주문 과정(일반/유해) -> 결제 -> 인기 시약. 이모티콘 대신 선 아이콘 */
+      /* 홈 (사용자 결정 2026-12-07, 시안 2 '인기 먼저'): 메이커 영역 없앰. 남색 머리(소개·검색·숫자 | 인기 TOP 5) -> 인기 시약 카드 -> 주문 과정(일반/유해 나란히) -> 장점 | 결제. 이모티콘 대신 선 아이콘 */
       var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
       var sv = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
       var IC = { search: sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'), cmp: sv('<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>'),
@@ -22,24 +22,24 @@
         ['결제', '편한 방법으로 결제합니다.', ['법인·연구비카드', '무통장', '학교·기관 후불']], ['배송', '재고 확인 후 포장해 보내 드립니다.', ['구매안전(에스크로)']]];
       var HZ = [['MSDS·판정 확인', '상세에서 MSDS 원문과 유해물질 분류를 확인합니다.', ['유해 태그']], ['본인인증 후 담기', '휴대폰 본인인증을 마친 뒤 담을 수 있습니다.', ['환각물질 19세 미만 불가']], ['목적·용도 입력', '주문 목적과 사용 용도·기관 정보를 적습니다.', ['화학물질관리법 고지']],
         ['결제·서류', '일반 시약과 같은 방법으로 결제하고 서류를 받습니다.', ['거래명세서', '견적서']], ['규정 포장 출고', '관련 규정에 맞게 포장해 보냅니다.', ['택배 가능 여부 안내']]];
-      var lane = function (c, t, d, L) {
-        return '<div class="lane ' + c + '"><div class="lh"><b>' + t + '</b><small>' + d + '</small></div><div class="steps">' + L.map(function (x, i) {
-          return '<div><small>STEP 0' + (i + 1) + '</small><b>' + x[0] + '</b><p>' + x[1] + '</p><div class="chips">' + x[2].map(function (c2) { return '<span>' + c2 + '</span>'; }).join('') + '</div></div>'; }).join('') + '</div></div>';
-      };
-      var row = function (k, t, d, body) { return '<div class="row2"><div class="t"><span class="kk">' + k + '</span><h2>' + t + '</h2><p class="sub">' + d + '</p></div><div>' + body + '</div></div>'; };
       var pcard = function (p) { return '<a class="pc" href="' + P + '/product/detail.html?product_no=' + p.no + '"><span class="tg ' + (p.hz === 'Y' ? 'h' : 'g') + '">' + (p.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(p.name) + '</b><small>CAS ' + esc(p.cas) + ' · ' + esc(p.maker) + '</small><div class="pr">' + (p.price ? won(p.price) : '가격문의') + '</div></a>'; };
-      var html = '<div class="hm3">' +
-        '<div class="hero"><div class="in"><div class="l"><span class="kk">JIIN SCIENCE · REAGENT STORE</span><h1>찾기 어려운 시약도<br><em>이름 하나로</em> 찾아 드립니다</h1>' +
-        '<p class="lead">지인과학은 국내 3대 시약 공급사와 해외 메이커의 시약을 한곳에 모았습니다. 같은 물질의 여러 이름을 정리해 두어 어떤 이름으로 검색해도 같은 시약이 나옵니다.</p></div>' +
-        '<div class="r"><span class="kk">REAGENT SEARCH</span><h3>CAS No.나 이름으로 바로 찾기</h3><form class="srch" action="' + P + '/product/search.html"><input name="keyword" placeholder="CAS No. · 시약명 · 동의어 · 상품코드" autocomplete="off"><button>검색</button></form>' +
-        '<div class="pop"><span>인기 검색</span>' + H.popular.map(function (k) { return '<a href="' + S.search(k) + '">' + esc(k) + '</a>'; }).join('') + '</div></div></div></div>' +
-        '<div class="in">' +
-        row('SCALE & VARIETY', '규모와 다양성', '범용 시약부터 HPLC·분석용, 대용량 드럼까지', '<div class="nl">' + H.stats.map(function (x) { return '<div class="num"><small>' + esc(x[0] === '메이커' ? '취급 메이커' : x[0]) + '</small><b>' + esc(x[1]) + '</b><small>' + (sub[x[0]] || '') + '</small></div>'; }).join('') + '</div>').replace('class="row2"', 'class="row2 first"') +
-        row('WHY JIIN', '지인과학은 이런 곳입니다', '실험실 구매 담당자의 일을 줄여 드립니다.', '<div class="wl">' + why.map(function (x) { return '<div><div class="ico">' + IC[x[0]] + '</div><div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></div>'; }).join('') + '</div>') +
-        row('HOW TO ORDER', '주문 과정', '일반 시약과 유해화학물질은 단계가 다릅니다.', lane('g', '일반 시약', '목록에서 바로 담아 주문', GEN) + lane('h', '유해화학물질', '본인인증·사용 용도 확인 후 주문', HZ)) +
-        row('PAYMENT', '결제 방법', '개인·법인·연구비·학교 예산 모두', '<div class="pt">' + pays.map(function (x) { return '<div><div class="ico">' + IC[x[0]] + '</div><div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></div>'; }).join('') + '</div>') +
-        row('POPULAR', '인기 시약', '최근 30일 많이 본 시약입니다.', '<div class="pg">' + H.featured.slice(0, 8).map(pcard).join('') + '</div>') +
-        '</div></div>';
+      var vt = function (c, t, d, L) { return '<div class="vt ' + c + '"><h3>' + t + '</h3><p>' + d + '</p><ol>' + L.map(function (x, i) { return '<li data-n="' + (i + 1) + '"><b>' + x[0] + '</b><p>' + x[1] + '</p></li>'; }).join('') + '</ol></div>'; };
+      var head = function (k, t, d) { return '<span class="kk">' + k + '</span><h2>' + t + '</h2><p class="sub">' + d + '</p>'; };
+      var html = '<div class="hm3 hm2">' +
+        '<div class="hero2"><div class="in"><div><span class="kk">ABOUT JIIN SCIENCE</span><h1>찾기 어려운 시약도<br><em>이름 하나로</em> 찾아 드립니다</h1>' +
+        '<p class="lead">지인과학은 국내 3대 시약 공급사와 해외 메이커의 시약을 한곳에 모았습니다. 같은 물질의 여러 이름을 정리해 두어 어떤 이름으로 검색해도 같은 시약이 나옵니다.</p>' +
+        '<form class="srch" action="' + P + '/product/search.html"><input name="keyword" placeholder="CAS No. · 시약명 · 동의어 · 상품코드" autocomplete="off"><button>검색</button></form>' +
+        '<div class="pop"><span>인기 검색</span>' + H.popular.map(function (k) { return '<a href="' + S.search(k) + '">' + esc(k) + '</a>'; }).join('') + '</div>' +
+        '<div class="nums">' + H.stats.map(function (x) { return '<div><small>' + esc(x[0] === '메이커' ? '취급 메이커' : x[0]) + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div></div>' +
+        '<div class="rank"><h4>인기 시약 TOP 5 <small>최근 30일</small></h4>' + H.featured.slice(0, 5).map(function (p, i) {
+          return '<a href="' + P + '/product/detail.html?product_no=' + p.no + '"><i>' + (i + 1) + '</i><span><span class="tg ' + (p.hz === 'Y' ? 'h' : 'g') + '">' + (p.hz === 'Y' ? '유해' : '일반') + '</span> ' + esc(p.name) + '</span><b>' + (p.price ? won(p.price) : '가격문의') + '</b></a>'; }).join('') + '</div></div></div>' +
+        '<div class="sec"><div class="in">' + head('POPULAR', '인기 시약', '최근 30일 많이 본 시약입니다.') + '<div class="pg">' + H.featured.slice(0, 8).map(pcard).join('') + '</div></div></div>' +
+        '<div class="sec alt"><div class="in">' + head('HOW TO ORDER', '주문 과정', '일반 시약과 유해화학물질은 주문 단계가 다릅니다.') +
+        '<div class="two">' + vt('g', '일반 시약', '목록에서 바로 담아 주문합니다.', GEN) + vt('h', '유해화학물질', '본인인증과 사용 용도 확인을 거쳐 주문합니다.', HZ) + '</div></div></div>' +
+        '<div class="sec"><div class="in two w">' +
+        '<div>' + head('WHY JIIN', '지인과학은 이런 곳입니다', '학교·연구소·기업 실험실을 위한 시약 전문 쇼핑몰입니다.') + '<div class="plist">' + why.map(function (x) { return '<div class="prow"><div class="ico">' + IC[x[0]] + '</div><div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></div>'; }).join('') + '</div></div>' +
+        '<div>' + head('PAYMENT', '기관 구매에 맞춘 결제 방법', '편한 방법으로 결제하고 필요한 서류를 바로 받습니다.') + '<div class="pays">' + pays.map(function (x) { return '<div class="pay"><div class="ico">' + IC[x[0]] + '</div><b>' + x[1] + '</b><p>' + x[2] + '</p></div>'; }).join('') + '</div></div>' +
+        '</div></div></div>';
       var box = document.createElement('div'); box.id = 'sian-home'; box.innerHTML = html;
       var c = document.getElementById('contents') || document.body; c.insertBefore(box, c.firstChild);
     }).catch(function (e) { console.error('sian home', e); document.documentElement.classList.remove('sian-home'); });

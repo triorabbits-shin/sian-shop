@@ -65,7 +65,40 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-adm{display:inline-block;margin:8px 0;font-size:11px;color:#9aa4b2!important}
 /* 홈 */
 #sian-home{background:#fff}
-/* 홈 (시안 3 좌측 제목, 2026-12-07) */
+/* 홈 시안 2 '인기 먼저' (2026-12-07) */
+#sian-home .hm2 .hero2{background:var(--s-navy);color:#fff;padding:40px 0}
+#sian-home .hm2 .hero2 .in{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:stretch}
+#sian-home .hm2 .hero2 .kk{color:#8fb8ff}
+#sian-home .hm2 .hero2 h1{font-size:38px;line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em;font-weight:800;color:#fff}
+#sian-home .hm2 .hero2 h1 em{font-style:normal;color:#8fb8ff}
+#sian-home .hm2 .hero2 .lead{color:#c5d3e8;margin:0 0 22px}
+#sian-home .hm2 .nums{display:flex;gap:28px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.15)}
+#sian-home .hm2 .nums small{display:block;color:#9fb3cf;font-size:12px}#sian-home .hm2 .nums b{font-size:24px;font-weight:800}
+#sian-home .hm2 .rank{background:#fff;color:var(--s-text);border-radius:14px;padding:6px 0;align-self:start}
+#sian-home .hm2 .rank h4{margin:0;padding:12px 18px;font-size:14px;display:flex;justify-content:space-between}#sian-home .hm2 .rank h4 small{color:var(--s-sub);font-weight:400}
+#sian-home .hm2 .rank a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;padding:10px 18px;border-top:1px solid #eef1f5;font-size:13px;align-items:center}
+#sian-home .hm2 .rank a:hover{background:#eef4fd}
+#sian-home .hm2 .rank a i{font-style:normal;font-weight:800;color:var(--s-blue)}#sian-home .hm2 .rank a span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#sian-home .hm2 .rank a b{white-space:nowrap}
+#sian-home .hm2 .sec{padding:48px 0}#sian-home .hm2 .sec.alt{background:var(--s-bg)}
+#sian-home .hm2 h2{font-size:26px}#sian-home .hm2 .sub{margin:0 0 20px}
+#sian-home .hm2 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}#sian-home .hm2 .two.w{gap:40px}
+#sian-home .hm2 .vt{background:#fff;border:1px solid var(--s-line);border-radius:12px;padding:20px 22px}
+#sian-home .hm2 .vt h3{margin:0 0 4px;font-size:17px}#sian-home .hm2 .vt.g h3{color:var(--s-green)}#sian-home .hm2 .vt.h h3{color:var(--s-red)}
+#sian-home .hm2 .vt>p{margin:0 0 14px;color:var(--s-sub);font-size:13px}
+#sian-home .hm2 .vt ol{list-style:none;margin:0;padding:0}
+#sian-home .hm2 .vt li{position:relative;padding:0 0 16px 38px}
+#sian-home .hm2 .vt li:before{content:attr(data-n);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#sian-home .hm2 .vt.g li:before{background:#e3f4ea;color:var(--s-green)}#sian-home .hm2 .vt.h li:before{background:#fde8e8;color:var(--s-red)}
+#sian-home .hm2 .vt li:after{content:"";position:absolute;left:12px;top:28px;bottom:2px;border-left:2px dotted var(--s-line)}#sian-home .hm2 .vt li:last-child:after{display:none}
+#sian-home .hm2 .vt li b{display:block;font-size:14px}#sian-home .hm2 .vt li p{margin:2px 0 0;font-size:12.5px;color:var(--s-sub);line-height:1.55}
+#sian-home .hm2 .prow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #eef1f5}#sian-home .hm2 .prow:first-child{border-top:0}
+#sian-home .hm2 .prow b{display:block;font-size:14px}#sian-home .hm2 .prow p{margin:2px 0 0;font-size:12.5px;color:var(--s-sub)}
+#sian-home .hm2 .pays{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#sian-home .hm2 .pay{background:#fff;border:1px solid var(--s-line);border-radius:12px;text-align:center;padding:16px 10px}
+#sian-home .hm2 .pay .ico{margin:0 auto 8px}#sian-home .hm2 .pay b{display:block;font-size:14px}#sian-home .hm2 .pay p{margin:4px 0 0;font-size:12px;color:var(--s-sub)}
+@media (max-width:900px){#sian-home .hm2 .hero2{padding:28px 0}#sian-home .hm2 .hero2 .in{grid-template-columns:1fr;padding:0 20px}#sian-home .hm2 .hero2 h1{font-size:28px}
+#sian-home .hm2 .nums{flex-wrap:wrap;gap:14px 24px}#sian-home .hm2 .two,#sian-home .hm2 .two.w{grid-template-columns:1fr;gap:20px}#sian-home .hm2 .pays{grid-template-columns:1fr 1fr}#sian-home .hm2 .sec{padding:32px 0}}
+/* 홈 공통(시안 3에서 시작, 2026-12-07) */
 #sian-home .hm3 .in{max-width:1240px;margin:0 auto;padding:0 24px}
 #sian-home .hm3 .kk{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--s-blue)}
 #sian-home .hm3 h2{font-size:22px;font-weight:800;margin:6px 0 6px;letter-spacing:-.02em;color:var(--s-text)}
