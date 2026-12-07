@@ -20,7 +20,7 @@
         return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
           .then(function (r) { return okn + (r.ok ? 1 : 0); });
       });
-    }, Promise.resolve(0)).then(function (n) { window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); return n; });
+    }, Promise.resolve(0)).then(function (n) { window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); if (window.SIAN.cartCount) setTimeout(window.SIAN.cartCount, 300); return n; });
   };
   /* 사업자등록증(고유번호증) 제출 — 하나의 공통 과정(2026-11-25 사용자 결정): 메일 첨부로 받음(게시판 안 씀).
      주문서(나중에 제출)·주문 완료·주문내역·안내 메일이 모두 이 상자를 씀. 받은 메일은 관리자 PC 프로그램이 관리자메뉴\사업자등록증\ 에 저장 */
@@ -39,15 +39,33 @@
   function head() {
     var q = new URLSearchParams(location.search).get('keyword') || '';
     var h = document.createElement('div'); h.id = 'sian-head';
+    // 머리글 한 줄(사용자 지시 2026-12-07, 월드시약 머리글 모양): 로고 | 검색 | 회원 상태 | 문의함 | 장바구니(개수) | 주문조회 | 로그인·회원가입(로그인 뒤 마이페이지·로그아웃)
+    // 로그인 여부 = 카페24 원래 머리글의 xans-layout-statelogon 유무, 장바구니 개수 = 쿠키 basketcount_1 (없으면 카페24 EC-Layout-Basket-count)
+    var on = !!document.querySelector('.xans-layout-statelogon');
+    var SV = function (d) { return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var I = { find: SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'), shield: SV('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+      box: SV('<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>'), cart: SV('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/>'),
+      list: SV('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>'), user: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>') };
     h.innerHTML =
-      '<div class="s-top"><div class="s-in"><span><b>국내 3사 시약</b> · MSDS 원문 · 유해화학물질 판정까지 한 번에</span>' +
-      '<span class="s-links"><a href="' + P + '/board/free/list.html?board_no=1">공지</a><a href="' + P + '/myshop/order/list.html">주문조회</a><a href="' + P + '/member/login.html">로그인</a><a class="s-adm" href="http://127.0.0.1:8025/" title="관리자 PC에서만 열립니다">관리자메뉴</a></span></div></div>' +
       '<div class="s-main"><div class="s-in"><a class="s-logo" href="' + P + '/"><i>JS</i><span>지인과학<small>REAGENT STORE</small></span></a>' +
-      '<form class="s-search" action="' + P + '/product/search.html"><input name="keyword" value="' + esc(q) + '" placeholder="CAS No. · 시약명 · 동의어 · 상품코드 통합검색" autocomplete="off"><button>검색</button></form>' +
-      '<div class="s-icons"><a href="' + P + '/myshop/index.html">마이페이지</a><a href="' + P + '/order/basket.html">장바구니</a><a class="s-strong" href="' + P + '/member/agreement.html">회원가입</a></div></div></div>' +
-      '<div class="s-nav"><div class="s-in"><span class="s-lbl">MAKERS</span>' +
-      ['삼전순약', '대정화금', '덕산약품', 'Junsei', 'Kanto', 'Wako', 'Acros', 'Alfa Aesar'].map(function (m) { return '<a href="' + window.SIAN.search(m) + '">' + esc(m) + '</a>'; }).join('') +
-      '<span class="s-sp"></span><a class="s-r" href="' + P + '/shopinfo/guide.html#sian-notice">유해화학물질 구매안내</a><a class="s-r" href="' + P + '/board/free/list.html?board_no=6">상품문의</a></div></div>';
+      '<div class="s-sw"><form class="s-search" action="' + P + '/product/search.html"><span class="s-sic">' + I.find + '</span><input name="keyword" value="' + esc(q) + '" placeholder="CAS No. · 시약명 · 동의어 · 상품코드 통합검색" autocomplete="off"><button>검색</button></form>' +
+      '<div class="s-sub"><a href="' + P + '/shopinfo/guide.html#sian-notice">유해화학물질 구매안내</a><a href="' + P + '/board/free/list.html?board_no=1">공지</a></div></div>' +
+      '<div class="s-icons"><span class="s-state">' + I.shield + '<b>' + (on ? '회원' : '비회원') + '</b><i>' + (on ? '로그인됨' : '미로그인') + '</i></span>' +
+      '<a class="s-ic" href="' + P + '/board/free/list.html?board_no=6">' + I.box + '문의함</a>' +
+      '<a class="s-cartb" href="' + P + '/order/basket.html" title="장바구니">' + I.cart + '<b data-sian-cnt>0</b></a>' +
+      '<a class="s-ic" href="' + P + '/myshop/order/list.html">' + I.list + '주문조회</a>' +
+      (on ? '<a class="s-bx" href="' + P + '/myshop/index.html">' + I.user + '마이페이지</a><a class="s-bx" href="' + P + '/exec/front/Member/logout/">로그아웃</a>'
+          : '<a class="s-bx" href="' + P + '/member/login.html">' + I.user + '로그인</a><a class="s-bx s-strong" href="' + P + '/member/agreement.html">회원가입</a>') + '</div></div></div>';
+    window.SIAN.cartCount = function () {
+      var m = document.cookie.match(/(?:^|;\s*)basketcount_1=(\d+)/), el = document.querySelector('.EC-Layout-Basket-count');
+      var n = m ? m[1] : (el ? el.textContent.trim() : '0'); h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = n || '0'; });
+    };
+    window.SIAN.cartCount(); setTimeout(window.SIAN.cartCount, 1500);
+    var adm = function () {   // 관리자메뉴는 하단 정보로(관리자 PC에서만 열림)
+      var ft = document.querySelector('.xans-layout-footer') || document.getElementById('footer'); if (!ft) return;
+      if (ft.querySelector('.s-adm')) return; var a = document.createElement('a'); a.className = 's-adm'; a.href = 'http://127.0.0.1:8025/'; a.title = '관리자 PC에서만 열립니다'; a.textContent = '관리자메뉴'; ft.appendChild(a);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', adm); else adm();
     var hd = document.getElementById('header');
     (hd ? hd.parentNode : document.body).insertBefore(h, hd ? hd : document.body.firstChild);
     document.documentElement.classList.add('sian-on');
