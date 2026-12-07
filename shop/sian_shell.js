@@ -49,7 +49,7 @@
     h.innerHTML =
       '<div class="s-main"><div class="s-in"><a class="s-logo" href="' + P + '/"><i>JS</i><span>지인과학<small>REAGENT STORE</small></span></a>' +
       '<div class="s-sw"><form class="s-search" action="' + P + '/product/search.html"><span class="s-sic">' + I.find + '</span><input name="keyword" value="' + esc(q) + '" placeholder="CAS No. · 시약명 · 동의어 · 상품코드 통합검색" autocomplete="off"><button>검색</button></form>' +
-      '<div class="s-sub"><a href="' + P + '/shopinfo/guide.html#sian-notice">유해화학물질 구매안내</a><a href="' + P + '/board/free/list.html?board_no=1">공지</a></div></div>' +
+      '</div>' +
       '<div class="s-icons"><span class="s-state">' + I.shield + '<b>' + (on ? '회원' : '비회원') + '</b><i>' + (on ? '로그인됨' : '미로그인') + '</i></span>' +
       '<a class="s-ic" href="' + P + '/board/free/list.html?board_no=6">' + I.box + '문의함</a>' +
       '<a class="s-cartb" href="' + P + '/order/basket.html" title="장바구니">' + I.cart + '<b data-sian-cnt>0</b></a>' +
