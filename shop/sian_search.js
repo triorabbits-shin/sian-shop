@@ -214,9 +214,11 @@
             : g[0] === 'origin' ? function (v) { return '<button class="s-chip s-org' + on(v) + '" data-g="origin" data-v="' + v + '">' + v + '<small>' + cnt[v] + '</small></button>'; }
             : function (v) { return '<button class="s-chip' + on(v) + '" data-g="' + g[0] + '" data-v="' + esc(v) + '">' + esc(v) + '<small>' + cnt[v] + '</small></button>'; };
           if (g[0] === 'maker' && !MKMORE && !(SEL.maker && SEL.maker.size)) return;
-          var more = g[0] === 'origin' ? '<button type="button" class="s-more" data-more="1">' + (MKMORE || (SEL.maker && SEL.maker.size) ? '제조사 접기 ▴' : '제조사별 더보기 ▾') + '</button>' : '';
+          // 제조사 더보기: 다른 줄과 같은 모양·자리(사용자 지시 2026-12-07), N = 지금 결과의 제조사 수
+          var mkN = {}; if (g[0] === 'origin') filt('maker').forEach(function (it) { if (it.maker) mkN[it.maker] = 1; });
+          var more = g[0] === 'origin' ? '<button type="button" class="s-more s-rmore" data-more="1">' + (MKMORE || (SEL.maker && SEL.maker.size) ? '접기 ▴' : '더보기 ▾ (' + Object.keys(mkN).length.toLocaleString() + ')') + '</button>' : '';
           var clip = ['sub', 'content', 'packing', 'grade'].indexOf(g[0]) >= 0;
-          h += '<div class="s-fr' + (g[0] === 'maker' ? ' s-fr2' : '') + (g[0] === 'sub' && OPEN.sub ? ' s-frscroll' : '') + '"' + (clip ? ' data-row="' + g[0] + '"' : '') + '><span>' + g[1] + '</span><div class="s-chips">' + vals.map(chip).join('') + more + '</div>' + (clip ? '<button type="button" class="s-more s-rmore" data-open="' + g[0] + '" hidden></button>' : '') + '</div>';
+          h += '<div class="s-fr' + (g[0] === 'maker' ? ' s-fr2' : '') + (g[0] === 'sub' && OPEN.sub ? ' s-frscroll' : '') + '"' + (clip ? ' data-row="' + g[0] + '"' : '') + '><span>' + g[1] + '</span><div class="s-chips">' + vals.map(chip).join('') + '</div>' + more + (clip ? '<button type="button" class="s-more s-rmore" data-open="' + g[0] + '" hidden></button>' : '') + '</div>';
         });
         h += '</div>';
         var bad = function (x) { return (!x.price || !x.ok || x.stock === '재고없음' || x.stock === '재고납기문의') ? 1 : 0; };   // 재고없음·가격문의·재고납기문의는 맨 뒤(사용자 지시 2026-11-27)
@@ -229,8 +231,9 @@
         // 포장 정렬(사용자 결정 2026-12-05, 포장이 함유량보다 먼저): 단위 묶음 ① 무게 mg·g·kg ② 부피 mL·L ③ gal ④ 그 밖(3.8L*4ea 같은 묶음 포장·ea 등), 묶음 안은 실제 양 오름차순, ④는 글자 순
         var PKU = { mg: [0, 0.001], g: [0, 1], kg: [0, 1000], ml: [1, 1], l: [1, 1000], gal: [2, 1] };
         var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], parseFloat(m[1]) * PKU[m[2]][1]] : [3, 0]; };
+        var tod = function (x) { var t = shipTag(x) && shipTxt(x.pk); return t && t[1] ? 0 : 1; };   // 오늘발송 먼저(사용자 지시 2026-12-07)
         var list = filt(null).sort(function (a, b) {
-          return (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
+          return tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
             String(a.packing).localeCompare(String(b.packing)) || cnt(b) - cnt(a) || a.pk.localeCompare(b.pk);
         });
         if (SORT.k) {   // 머리 정렬: 값 없는 상품(함유량 표기 없음·가격문의)은 방향과 상관없이 맨 뒤, 같으면 기본 순서
