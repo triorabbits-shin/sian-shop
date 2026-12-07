@@ -6,69 +6,42 @@
     var esc = S.esc, P = S.P;
     document.documentElement.classList.add('sian-home');
     fetch(S.B + 'shop/home.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (H) {
+      /* 홈 (사용자 결정 2026-12-07, 시안 3 '좌측 제목'): 메이커 영역 없앰. 소개·검색 -> 규모 -> 장점 -> 주문 과정(일반/유해) -> 결제 -> 인기 시약. 이모티콘 대신 선 아이콘 */
       var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
-      var flag = { '한국': 'KOREA', '일본': 'JAPAN', '미국': 'USA', '유럽': 'EUROPE', '기타': 'OTHERS' };
-      var desk = H.makers.slice(0, 9).map(function (m) { return '<a class="s-mk" href="' + S.search(m.name) + '"><small>' + flag[m.country] + '</small><b>' + esc(m.name) + '</b><span>' + m.n.toLocaleString() + '개 품목</span></a>'; }).join('');
-      var regions = ['한국', '일본', '미국', '유럽', '기타'];
-      var cnt = {}; regions.forEach(function (r) { cnt[r] = H.makers.filter(function (m) { return m.country === r; }).length; });
-      var prod = function (p) {
-        var stock = !p.price ? '<span class="s-tag no">재고납기문의</span>' : (!p.ok ? '<span class="s-tag no">재고없음</span>' : '<span class="s-tag ok">' + (/^\d/.test(p.stock) ? '재고 ' : '') + esc(p.stock) + '</span>');
-        return '<a class="s-prod" href="' + P + '/product/detail.html?product_no=' + p.no + '"><span class="s-mk2">' + esc(p.pk) + '</span>' +
-          '<span class="s-nm">' + esc(p.name) + '</span><span class="s-sp2">' + [p.cas && 'CAS ' + p.cas, p.grade, p.packing, p.maker].filter(Boolean).map(esc).join(' · ') + '</span>' +
-          '<span>' + (p.hz === 'Y' ? '<span class="s-tag hz">유해화학물질</span> ' : '') + stock + '</span>' +
-          '<span class="s-pr">' + (p.price ? '<del>' + won(p.was) + '</del><em>' + p.rate + '%</em><b>' + won(p.price) + '</b>' : '<b>가격문의</b>') + '</span></a>';
+      var sv = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+      var IC = { search: sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'), cmp: sv('<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>'),
+        doc: sv('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'), truck: sv('<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'),
+        card: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'), bank: sv('<path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'),
+        school: sv('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'), rcpt: sv('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+        file: sv('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'), shield: sv('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>') };
+      var sub = { '등록 시약': '개 품목', '메이커': '곳 (국내·일본·미국·유럽)', 'MSDS 원문': '건 바로 보기', '유해화학물질 판정': '개 품목 법정 기준 판정' };
+      var why = [['search', 'CAS·동의어 통합검색', '국문·영문 이름, 동의어, CAS No., 상품코드 어느 것으로도 같은 물질을 찾습니다.'], ['cmp', '한 화면에서 비교', '삼전순약·대정화금·덕산약품 등 메이커·등급·함량·포장을 나란히 비교합니다.'],
+        ['doc', 'MSDS·유해물질 확인', '공급사 MSDS 원문과 유해화학물질 법정 판정을 주문 전에 확인합니다.'], ['truck', '재고·발송일 표시', '재고 수량과 오늘발송·내일발송을 목록에서 바로 봅니다.']];
+      var pays = [['card', '법인·연구비카드', '카드결제(할부 불가)'], ['bank', '무통장입금', '국민은행 계좌'], ['school', '학교·기관 후불', '출고 후 30일 결제'], ['rcpt', '거래명세서', '결제 전 바로 출력'], ['file', '견적서', '장바구니에서 발급'], ['shield', '구매안전 서비스', '토스페이먼츠 에스크로']];
+      var GEN = [['검색·담기', '목록에서 바로 장바구니에 담습니다.', ['비회원 주문']], ['서류 받기', '결제 전에 거래명세서·견적서를 내려받아 결재에 씁니다.', ['거래명세서', '견적서']], ['주문 목적 선택', '연구·분석·검사 중 목적을 고릅니다.', ['모든 주문 필수']],
+        ['결제', '편한 방법으로 결제합니다.', ['법인·연구비카드', '무통장', '학교·기관 후불']], ['배송', '재고 확인 후 포장해 보내 드립니다.', ['구매안전(에스크로)']]];
+      var HZ = [['MSDS·판정 확인', '상세에서 MSDS 원문과 유해물질 분류를 확인합니다.', ['유해 태그']], ['본인인증 후 담기', '휴대폰 본인인증을 마친 뒤 담을 수 있습니다.', ['환각물질 19세 미만 불가']], ['목적·용도 입력', '주문 목적과 사용 용도·기관 정보를 적습니다.', ['화학물질관리법 고지']],
+        ['결제·서류', '일반 시약과 같은 방법으로 결제하고 서류를 받습니다.', ['거래명세서', '견적서']], ['규정 포장 출고', '관련 규정에 맞게 포장해 보냅니다.', ['택배 가능 여부 안내']]];
+      var lane = function (c, t, d, L) {
+        return '<div class="lane ' + c + '"><div class="lh"><b>' + t + '</b><small>' + d + '</small></div><div class="steps">' + L.map(function (x, i) {
+          return '<div><small>STEP 0' + (i + 1) + '</small><b>' + x[0] + '</b><p>' + x[1] + '</p><div class="chips">' + x[2].map(function (c2) { return '<span>' + c2 + '</span>'; }).join('') + '</div></div>'; }).join('') + '</div></div>';
       };
-      var html =
-        '<section class="s-hero"><div class="s-in"><div><span class="s-kicker">REAGENT SEARCH</span>' +
-        '<h1>시약 찾기부터<br><em>MSDS·유해물질 확인까지</em></h1>' +
-        '<p class="s-lead">삼전순약·대정화금·덕산약품과 Junsei·Kanto·Wako 등 국내외 메이커 시약을 CAS No.와 동의어로 찾고, 공급사 MSDS 원문과 법정 유해화학물질 판정을 바로 확인합니다.</p>' +
-        '<form class="s-search" action="' + P + '/product/search.html"><input name="keyword" placeholder="CAS No. · 시약명 · 동의어 · 상품코드" autocomplete="off"><button>검색</button></form>' +
-        '<div class="s-pop"><span>POPULAR</span>' + H.popular.map(function (k) { return '<a href="' + S.search(k) + '">' + esc(k) + '</a>'; }).join('') + '</div></div>' +
-        '<div class="s-desk"><div class="s-dk">MAKER DESK</div><h3>많이 찾는 메이커의<br>시약을 바로 둘러보세요</h3><div class="s-grid">' + desk + '</div>' +
-        '<div class="s-btns"><a class="s-btn w" href="#s-makers">전체 메이커</a><a class="s-btn o" href="' + P + '/board/free/list.html?board_no=6">견적 문의</a></div></div></div></section>' +
-        '<section class="s-stats"><div class="s-in">' + H.stats.map(function (s) { return '<div class="s-st"><small>' + esc(s[0]) + '</small><b>' + esc(s[1]) + '</b></div>'; }).join('') + '</div></section>' +
-        (function () {
-          var spots = { '미국': [18, 40], '유럽': [46, 30], '기타': [66, 62], '한국': [79, 42], '일본': [91, 38] };   // 지도 위 자리(%) 손으로 배치(겹치지 않게)
-          var tot = {}; H.makers.forEach(function (m) { tot[m.country] = (tot[m.country] || 0) + m.n; });
-          var max = Math.max.apply(null, Object.keys(tot).map(function (k) { return tot[k]; }));
-          var dots = Object.keys(spots).map(function (r) {
-            var x = spots[r][0], y = spots[r][1], sz = 14 + 30 * Math.sqrt((tot[r] || 0) / max);
-            return '<button class="s-dot" data-r="' + r + '" style="left:' + x + '%;top:' + y + '%;width:' + sz + 'px;height:' + sz + 'px"><span>' + r + '<b>' + (tot[r] || 0).toLocaleString() + '</b></span></button>';
-          }).join('');
-          return '<section class="s-atlas"><div class="s-in"><div class="s-atl"><span class="s-kicker" style="color:#9cc2ff;border-color:#9cc2ff">MAKER ATLAS</span>' +
-            '<h2>지역마다 어떤 메이커가 있는지<br>지도에서 골라 보세요</h2><p>점의 크기는 등록된 시약 수입니다. 점을 누르면 그 지역 메이커가 나옵니다.</p><div id="s-atlas-list" class="s-atll"></div></div>' +
-            '<div class="s-map">' + dots + '</div></div></section>';
-        })() +
-        '<section class="s-sec" id="s-makers"><div class="s-in"><span class="s-kicker">MAKERS BY REGION</span><h2>국가별 메이커로 시약을 찾아보세요</h2>' +
-        '<p class="s-sub">취급하는 메이커를 국가별로 묶었습니다. 메이커를 누르면 해당 메이커 상품을 검색합니다.</p>' +
-        '<div class="s-tabs">' + regions.map(function (r, i) { return '<button data-r="' + r + '"' + (i ? '' : ' class="on"') + '>' + r + '<b>' + cnt[r] + '</b></button>'; }).join('') + '</div><div class="s-mks" id="s-mks"></div></div></section>' +
-        '<section class="s-sec alt"><div class="s-in"><span class="s-kicker">HOW TO ORDER</span><h2>주문 과정을 한눈에</h2><p class="s-sub">검색부터 배송까지 단계마다 필요한 정보를 함께 보여 드립니다.</p><div class="s-steps">' +
-        [['STEP 01', '통합 검색', 'CAS No.·국문/영문 이름·동의어·상품코드 어느 것으로도 찾습니다.'], ['STEP 02', '규격 비교', '메이커·등급·함량·포장별로 같은 물질의 상품을 나란히 비교합니다.'],
-         ['STEP 03', 'MSDS·판정 확인', '공급사 MSDS 원문과 유해화학물질 법정 기준 판정을 주문 전에 확인합니다.'], ['STEP 04', '안전 배송', '택배 가능 여부와 재고를 확인하고 규정에 맞게 포장해 보내 드립니다.']]
-          .map(function (s) { return '<div><small>' + s[0] + '</small><b>' + s[1] + '</b><p>' + s[2] + '</p></div>'; }).join('') + '</div></div></section>' +
-        '<section class="s-sec"><div class="s-in"><div class="s-head2"><div><span class="s-kicker">POPULAR</span><h2>인기 시약</h2><p class="s-sub">지금 가장 많이 찾고 구매하는 시약입니다.</p></div>' +
-        '</div><div class="s-prods">' + H.featured.map(prod).join('') + '</div></div></section>' +
-        '<section class="s-doc"><div class="s-in"><div><span class="s-kicker" style="color:#9cc2ff;border-color:#9cc2ff">DOCUMENT & COMPLIANCE</span><h2>MSDS 원문과 구매자격 확인도 한곳에서</h2>' +
-        '<p>상품마다 공급사 MSDS 원문을 내려받을 수 있고, 유해화학물질은 구매자격 확인 절차를 거쳐 주문합니다.</p></div>' +
-        '<div style="display:flex;gap:8px"><a class="s-btn w" href="' + P + '/board/free/list.html?board_no=6">문서·견적 문의</a><a class="s-btn o" href="' + S.search('유해') + '">유해화학물질 안내</a></div></div></section>';
+      var row = function (k, t, d, body) { return '<div class="row2"><div class="t"><span class="kk">' + k + '</span><h2>' + t + '</h2><p class="sub">' + d + '</p></div><div>' + body + '</div></div>'; };
+      var pcard = function (p) { return '<a class="pc" href="' + P + '/product/detail.html?product_no=' + p.no + '"><span class="tg ' + (p.hz === 'Y' ? 'h' : 'g') + '">' + (p.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(p.name) + '</b><small>CAS ' + esc(p.cas) + ' · ' + esc(p.maker) + '</small><div class="pr">' + (p.price ? won(p.price) : '가격문의') + '</div></a>'; };
+      var html = '<div class="hm3">' +
+        '<div class="hero"><div class="in"><div class="l"><span class="kk">JIIN SCIENCE · REAGENT STORE</span><h1>찾기 어려운 시약도<br><em>이름 하나로</em> 찾아 드립니다</h1>' +
+        '<p class="lead">지인과학은 국내 3대 시약 공급사와 해외 메이커의 시약을 한곳에 모았습니다. 같은 물질의 여러 이름을 정리해 두어 어떤 이름으로 검색해도 같은 시약이 나옵니다.</p></div>' +
+        '<div class="r"><span class="kk">REAGENT SEARCH</span><h3>CAS No.나 이름으로 바로 찾기</h3><form class="srch" action="' + P + '/product/search.html"><input name="keyword" placeholder="CAS No. · 시약명 · 동의어 · 상품코드" autocomplete="off"><button>검색</button></form>' +
+        '<div class="pop"><span>인기 검색</span>' + H.popular.map(function (k) { return '<a href="' + S.search(k) + '">' + esc(k) + '</a>'; }).join('') + '</div></div></div></div>' +
+        '<div class="in">' +
+        row('SCALE & VARIETY', '규모와 다양성', '범용 시약부터 HPLC·분석용, 대용량 드럼까지', '<div class="nl">' + H.stats.map(function (x) { return '<div class="num"><small>' + esc(x[0] === '메이커' ? '취급 메이커' : x[0]) + '</small><b>' + esc(x[1]) + '</b><small>' + (sub[x[0]] || '') + '</small></div>'; }).join('') + '</div>').replace('class="row2"', 'class="row2 first"') +
+        row('WHY JIIN', '지인과학은 이런 곳입니다', '실험실 구매 담당자의 일을 줄여 드립니다.', '<div class="wl">' + why.map(function (x) { return '<div><div class="ico">' + IC[x[0]] + '</div><div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></div>'; }).join('') + '</div>') +
+        row('HOW TO ORDER', '주문 과정', '일반 시약과 유해화학물질은 단계가 다릅니다.', lane('g', '일반 시약', '목록에서 바로 담아 주문', GEN) + lane('h', '유해화학물질', '본인인증·사용 용도 확인 후 주문', HZ)) +
+        row('PAYMENT', '결제 방법', '개인·법인·연구비·학교 예산 모두', '<div class="pt">' + pays.map(function (x) { return '<div><div class="ico">' + IC[x[0]] + '</div><div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></div>'; }).join('') + '</div>') +
+        row('POPULAR', '인기 시약', '최근 30일 많이 본 시약입니다.', '<div class="pg">' + H.featured.slice(0, 8).map(pcard).join('') + '</div>') +
+        '</div></div>';
       var box = document.createElement('div'); box.id = 'sian-home'; box.innerHTML = html;
       var c = document.getElementById('contents') || document.body; c.insertBefore(box, c.firstChild);
-      function showRegion(r) {
-        document.getElementById('s-mks').innerHTML = H.makers.filter(function (m) { return m.country === r; }).slice(0, 24)
-          .map(function (m) { return '<a href="' + S.search(m.name) + '"><small>' + flag[m.country] + '</small><b>' + esc(m.name) + '</b><span>' + m.n.toLocaleString() + '개 품목 →</span></a>'; }).join('');
-      }
-      box.querySelectorAll('.s-tabs button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.s-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); showRegion(b.dataset.r); }; });
-      showRegion('한국');
-      function atlas(r) {
-        box.querySelectorAll('.s-dot').forEach(function (d) { d.classList.toggle('on', d.dataset.r === r); });
-        var ms = H.makers.filter(function (m) { return m.country === r; }).slice(0, 8);
-        document.getElementById('s-atlas-list').innerHTML = '<b>' + r + '</b>' + ms.map(function (m) { return '<a href="' + S.search(m.name) + '">' + esc(m.name) + ' <small>' + m.n.toLocaleString() + '</small></a>'; }).join('') +
-          '<a class="s-all" href="#s-makers">' + r + ' 메이커 전체 보기 →</a>';
-        var all = document.querySelector('#s-atlas-list .s-all');
-        all.onclick = function () { var t = box.querySelector('.s-tabs button[data-r="' + r + '"]'); if (t) t.click(); };
-      }
-      box.querySelectorAll('.s-dot').forEach(function (d) { d.onclick = function () { atlas(d.dataset.r); }; });
-      atlas('한국');
     }).catch(function (e) { console.error('sian home', e); document.documentElement.classList.remove('sian-home'); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
