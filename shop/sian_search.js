@@ -46,11 +46,11 @@
       while ((m = HLRX.exec(s))) { if (!m[0]) { HLRX.lastIndex++; continue; } out += esc(s.slice(last, m.index)) + '<mark class="s-hl">' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
       return out + esc(s.slice(last));
     }
-    fetch(S.B + 'shop/search.json?v=' + Date.now().toString().slice(0, 7)).then(function (r) { return r.json(); }).then(function (rows) {
+    fetch(S.B + 'shop/search.json?v=13dc760838')   /* 13dc760838 = search.json 내용 해시(build가 넣음): 데이터가 바뀔 때만 다시 받음(2026-12-08, 예전엔 17분마다) */.then(function (r) { return r.json(); }).then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
-        was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '' }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
+        was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '', h: r[23] }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.hal = it.cls.indexOf('HAL') >= 0; it.strict = it.hz === 'Y' || it.hal; });
-      items.forEach(function (it) { it.h = N([it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // 포장(용량)도 검색(2026-11-28)
+      items.forEach(function (it) { if (it.h == null) it.h = N([it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // r[23] = 미리 만든 N() 값(search_norm, 2026-12-08), 없을 때만 여기서   // 포장(용량)도 검색(2026-11-28)
       var toks = Q.split(/\s+/).map(N).filter(Boolean), ql = N(Q);
       // CAS 모양 검색어(예 67-64-1)는 CAS 컬럼과만 정확히 비교(사용자 지시 2026-12-05: 하이픈 무시로 상품코드 DJ_7676-4125 등이 걸리던 문제)
       var CASQ = Q.split(/\s+/).filter(function (w) { return /^\d{2,7}-\d{2}-\d$/.test(w); }), casN = CASQ.map(N);
