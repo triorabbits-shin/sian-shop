@@ -175,6 +175,12 @@
       '<button type="button" class="s-pbtn x" data-p="close" aria-label="닫기">✕</button></div><div class="s-pdfb"><div class="s-load">MSDS를 불러오는 중입니다…</div></div></div>';
     document.body.appendChild(w); document.documentElement.style.overflow = 'hidden';
     var body = w.querySelector('.s-pdfb'), frame = null;
+    if (/\.txt$/i.test(url)) {   /* 웹FTP의 .txt(내용은 PDF, 2026-12-08): 읽어서 PDF로 바꿔 보여 주고 저장도 .pdf 로 */
+      return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+        w.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', esc1);
+        window.SIAN.msds(URL.createObjectURL(new Blob([b], { type: 'application/pdf' })), name);
+      }).catch(function () { body.innerHTML = '<div class="s-load">MSDS를 불러오지 못했습니다.</div>'; });
+    }
     var close = function () { w.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', esc1); };
     var esc1 = function (e) { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', esc1);
     w.onclick = function (e) {
@@ -202,6 +208,14 @@
     var row = a.closest('tr, .s-ctag, .s-pd, li, .prdBox'), pk = row && ((row.innerText || '').match(/\b(SJ|DJ|DSP)_[A-Za-z0-9-]+/) || [])[0];
     window.SIAN.msds(h, 'MSDS' + (pk ? ' ' + pk : ''));
   }, true);
+  /* MSDS 내려받기(2026-12-08): 웹FTP .txt 도 PDF로 바꿔 'MSDS_상품코드.pdf' 로 저장 */
+  window.SIAN.msdsSave = function (url, name) {
+    var file = (name || 'MSDS').replace(/[\/:*?"<>|]/g, '_').replace(/\s+/g, '_') + '.pdf';
+    fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      var u = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })), a = document.createElement('a');
+      a.href = u; a.download = file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    }).catch(function () { window.open(url, '_blank'); });
+  };
   /* 상품 문의(재고·납기·가격·규격) — 사용자 결정 2026-11-26: 문의 단추 -> 카페24 '상품 Q&A'(6번) 비밀글, 연락받을 번호(카페24 이메일 칸 옆에 한 칸 추가)를 본문 첫 줄 `[연락받을번호]`로 저장, 메일은 카페24 이메일 칸(writer_email).
      관리자가 답변하면 관리자 PC 프로그램(admin_ask.py)이 문자·메일로 회신. it = {pk, name, packing, no}, kind = 재고납기문의|가격문의|규격·COA 문의 */
   window.SIAN.ask = function (kind, it) {

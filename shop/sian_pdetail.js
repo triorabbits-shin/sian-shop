@@ -61,7 +61,7 @@
           ['함유량', me.content || '-'], ['배송안내', me.ship || '일반 택배 발송']];
         var left = '<div class="s-dl"><div class="s-ban"><img src="' + img + '" alt=""><div><small>REAGENT · BRAND</small><b>' + esc(me.maker) + '</b><span>' + (me.own ? '국산시약 · 공급사 직송' : '수입시약 · 공급사 입고') + '</span></div></div>' +
           '<h1 class="s-ttl">' + esc(me.name) + '</h1><div class="s-st2">' + esc(me.orig) + '</div>' +
-          '<div class="s-dbtn">' + (me.murl ? '<a href="' + me.murl + '" target="_blank">MSDS 보기</a>' : '<span class="off">MSDS 없음</span>') +
+          '<div class="s-dbtn">' + (me.murl ? '<a href="' + me.murl + '" target="_blank">MSDS 보기</a><a href="#none" data-msave="' + me.murl + '">MSDS 받기(PDF)</a>' : '<span class="off">MSDS 없음</span>') +
           '<a href="#none" data-ask="규격·COA 문의">규격·COA 문의</a></div>' +
           '<div class="s-info">' + info.map(function (r) { return '<div><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
           cond.join('') + '</div>';
@@ -106,6 +106,7 @@
         };
         var AK = { pk: me.pk, name: me.name, packing: me.packing, cas: me.cas, content: me.content, state: me.state, no: (location.search.match(/product_no=(\d+)/) || location.pathname.match(/\/(\d+)\/category\//) || [])[1] || me.no };   // 문의 글에 이 상품 연결
         box.querySelectorAll('[data-ask]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); S.ask(a.dataset.ask, AK); }; });
+        box.querySelectorAll('[data-msave]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); if (S.msdsSave) S.msdsSave(a.dataset.msave, 'MSDS_' + me.pk); }; });
         var off = !me.price || !me.ok || me.stock === '재고없음';
         box.querySelectorAll('.s-bb button').forEach(function (b, i) {
           if (!me.price && !BAN) {   // 가격문의: 첫 단추는 문의 게시판으로, 둘째는 숨김
