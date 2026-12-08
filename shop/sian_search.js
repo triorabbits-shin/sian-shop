@@ -181,12 +181,15 @@
         box.querySelectorAll('.s-tb').forEach(function (tb) {
           var old = tb.querySelector('colgroup'); if (old) old.remove();
           tb.classList.toggle('s-fixed', pc); if (!pc) return;
-          var bw = 0;
-          tb.querySelectorAll('tbody tr').forEach(function (r) {
-            var pn = r.querySelector('.s-pn'), l2 = r.querySelector('.s-l2'); if (!pn) return;
-            pn.style.whiteSpace = 'nowrap'; bw = Math.max(bw, pn.getBoundingClientRect().width); pn.style.whiteSpace = '';
-            var t = 0; if (l2) [].slice.call(l2.children).forEach(function (c) { t += c.getBoundingClientRect().width + 8; }); bw = Math.max(bw, t - 8);
+          // 줄마다 '바꾸기 -> 재기'를 번갈아 하면 브라우저가 줄 수만큼 화면을 다시 계산함 -> 모두 바꾼 뒤 한꺼번에 재고 한꺼번에 되돌림(2026-12-08, 같은 결과)
+          var bw = 0, pns = [], l2s = [];
+          tb.querySelectorAll('tbody tr').forEach(function (r) { var pn = r.querySelector('.s-pn'); if (pn) { pns.push(pn); l2s.push(r.querySelector('.s-l2')); } });
+          pns.forEach(function (pn) { pn.style.whiteSpace = 'nowrap'; });
+          pns.forEach(function (pn, i) {
+            bw = Math.max(bw, pn.getBoundingClientRect().width);
+            var l2 = l2s[i], t = 0; if (l2) [].slice.call(l2.children).forEach(function (c) { t += c.getBoundingClientRect().width + 8; }); bw = Math.max(bw, t - 8);
           });
+          pns.forEach(function (pn) { pn.style.whiteSpace = ''; });
           var W = tb.parentNode.getBoundingClientRect().width, nameW = Math.round(Math.min(bw, 420) + 24 + 48);
           nameW = Math.max(200, Math.min(nameW, W - 380 - 5 * 72));   // 화면이 좁으면 제품명 칸을 줄여(두 줄) 표가 넘치지 않게
           var each = Math.floor((W - nameW - 380) / 5);
@@ -248,8 +251,7 @@
         }
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
         box.firstChild.innerHTML = h;
-        layout();
-        collapse();
+        layout();   // layout()이 collapse()도 함(예전엔 여기서 한 번 더 불러 두 번 쟀음, 2026-12-08)
         var mb = box.querySelector('[data-more]'); if (mb) mb.onclick = function () { MKMORE = !(MKMORE || (SEL.maker && SEL.maker.size)); if (!MKMORE && SEL.maker) SEL.maker.clear(); draw(); };
         box.querySelectorAll('.s-chip').forEach(function (b) { b.onclick = function () { var g = b.dataset.g, v = b.dataset.v; SEL[g] = SEL[g] || new Set(); SEL[g].has(v) ? SEL[g].delete(v) : SEL[g].add(v); PAGE = { own: 1, imp: 1 }; draw(); }; });
         box.querySelectorAll('[data-sort]').forEach(function (b) { b.onclick = function () { var k = b.dataset.sort;
