@@ -46,7 +46,7 @@
       while ((m = HLRX.exec(s))) { if (!m[0]) { HLRX.lastIndex++; continue; } out += esc(s.slice(last, m.index)) + '<mark class="s-hl">' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
       return out + esc(s.slice(last));
     }
-    fetch(S.B + 'shop/search.json?v=13dc760838')   /* 13dc760838 = search.json 내용 해시(build가 넣음): 데이터가 바뀔 때만 다시 받음(2026-12-08, 예전엔 17분마다) */.then(function (r) { return r.json(); }).then(function (rows) {
+    fetch(S.B + 'shop/search.json?v=890fb97ccf')   /* 890fb97ccf = search.json 내용 해시(build가 넣음): 데이터가 바뀔 때만 다시 받음(2026-12-08, 예전엔 17분마다) */.then(function (r) { return r.json(); }).then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
         was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '', h: r[23] }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.hal = it.cls.indexOf('HAL') >= 0; it.strict = it.hz === 'Y' || it.hal; });
@@ -165,13 +165,19 @@
       // 함유량·포장·판매가·재고·수량 = 남는 폭을 똑같이, 구분 100 · 발송 110 · 장바구니 80 · MSDS 90 고정. 모바일(768px 이하)은 카드형 그대로
       // 필터 칩 1줄 접기(사용자 지시 2026-12-07, 예전 2줄; 고른 칩은 항상 보임). 화면 폭이 바뀌면 layout()에서 다시 계산(2026-11-29 보정)
       function collapse() {
-        box.querySelectorAll('[data-row]').forEach(function (r) {
-          var g = r.dataset.row, cs = [].slice.call(r.querySelectorAll('.s-chips > .s-chip')), tops = [], b = r.querySelector('[data-open]');
-          cs.forEach(function (c) { c.style.display = ''; });   // 다시 잴 때는 모두 보이게 한 뒤
-          b.hidden = false; b.textContent = '더보기 ▾ (0000)';   // 단추 자리를 먼저 잡고 줄을 셈
-          cs.forEach(function (c) { var t = c.offsetTop; if (tops.indexOf(t) < 0) tops.push(t); }); tops.sort(function (a, b) { return a - b; });
-          if (tops.length <= 1) { b.hidden = true; return; }
-          if (OPEN[g]) { b.textContent = '접기 ▴'; } else { var n = 0; cs.forEach(function (c) { if (c.offsetTop > tops[0] && !c.classList.contains('on')) { c.style.display = 'none'; n++; } }); b.textContent = '더보기 ▾ (' + n.toLocaleString() + ')'; }
+        // 필터 줄마다 '바꾸기 -> 재기 -> 바꾸기'를 하면 줄 수만큼 화면을 다시 계산함 -> 모든 줄을 먼저 바꾸고, 한꺼번에 재고, 한꺼번에 숨김(2026-12-08, 같은 결과)
+        var rs = [].slice.call(box.querySelectorAll('[data-row]')).map(function (r) {
+          return { g: r.dataset.row, cs: [].slice.call(r.querySelectorAll('.s-chips > .s-chip')), b: r.querySelector('[data-open]') };
+        });
+        rs.forEach(function (o) {
+          o.cs.forEach(function (c) { c.style.display = ''; });   // 다시 잴 때는 모두 보이게 한 뒤
+          o.b.hidden = false; o.b.textContent = '더보기 ▾ (0000)';   // 단추 자리를 먼저 잡고 줄을 셈
+        });
+        rs.forEach(function (o) { o.top = o.cs.map(function (c) { return c.offsetTop; }); });
+        rs.forEach(function (o) {
+          var g = o.g, b = o.b, first = Math.min.apply(null, o.top.length ? o.top : [0]);
+          if (!o.top.some(function (t) { return t > first; })) { b.hidden = true; return; }   // 한 줄이면 단추 없음
+          if (OPEN[g]) { b.textContent = '접기 ▴'; } else { var n = 0; o.cs.forEach(function (c, i) { if (o.top[i] > first && !c.classList.contains('on')) { c.style.display = 'none'; n++; } }); b.textContent = '더보기 ▾ (' + n.toLocaleString() + ')'; }
           b.onclick = function () { OPEN[g] = !OPEN[g]; draw(); };
         });
       }
