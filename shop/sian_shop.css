@@ -44,7 +44,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 @keyframes sianbob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
 #sian-head .s-cartb.pk{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
 #sian-head .s-cartb.on{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
-.s-cph{border-radius:11px 0 0 0}#sian-cpop.busy{opacity:.6;pointer-events:none}
+.s-cph{border-radius:11px 0 0 0}#sian-cpop.busy{pointer-events:none}#sian-cpop.busy::after{content:"처리 중…";position:absolute;inset:0;z-index:5;background:rgba(255,255,255,.78);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--s-text);border-radius:inherit}
 #sian-cpop a{color:inherit;text-decoration:none}
 .s-cph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:14px;font-weight:700;border-bottom:1px solid var(--s-line);background:#f7f9fc}.s-cph small{font-weight:400;color:var(--s-sub)}
 .s-cpx{border:0;background:none;color:#9aa4b2;font-size:16px;cursor:pointer}
