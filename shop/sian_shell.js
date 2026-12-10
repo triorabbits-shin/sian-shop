@@ -101,10 +101,11 @@
               '<span><span class="s-cpq"><button type="button" data-cq="-1" data-i="' + i + '"' + (x.qty <= 1 ? ' disabled' : '') + '>−</button><b>' + x.qty + '</b><button type="button" data-cq="1" data-i="' + i + '">+</button></span><button type="button" class="s-cpd" data-cd="' + i + '">삭제</button></span>' +
               '<b class="s-cpm">' + won(x.sum) + '</b></div>'; }).join('') + '</div>' +
           '') +   // 상품금액·배송비·결제예정 칸은 뺌(사용자 지시 2026-12-07)
-          '<div class="s-cpb"><a href="' + P + '/order/basket.html">장바구니 상세보기</a>' + (L.length ? '<a class="o" href="' + P + '/order/basket.html#sian-order">주문하기</a>' : '') + '</div>';
+          '<div class="s-cpb"><a href="' + P + '/order/basket.html">장바구니 상세보기</a>' + (L.length ? '<a class="o" href="' + P + '/order/basket.html#sian-order">주문하기</a>' : '') + '</div>' +
+          '<div class="s-cpf"><button type="button" class="s-cpfold"><i>▴</i>장바구니 상품보기 접기</button></div>';   // 2026-12-10 사용자 지시
         POP._L = L; if (!POP.hidden) place();
         PK.innerHTML = '<div class="w"><div class="t">' + L.map(function (x) { var o = I[x.no] || {};
-          return '<div class="c"><span><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(o.nm || x.name) + '</b></span><span class="q">' + x.qty + '개</span></div>'; }).join('') + '</div></div><span class="h"><i>▾</i>펼쳐서 수량·주문</span>';
+          return '<div class="c"><span><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(o.nm || x.name) + '</b></span><span class="q">' + x.qty + '개</span></div>'; }).join('') + '</div></div><span class="h"><i>▾</i>펼쳐서 장바구니 상품 확인</span>';
         peek();
       });
     };
@@ -126,7 +127,7 @@
     };
     POP.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
-      if (t.classList.contains('s-cpx')) { POP.hidden = true; CB.classList.remove('on'); peek(); return; }
+      if (t.classList.contains('s-cpx') || t.classList.contains('s-cpfold')) { POP.hidden = true; CB.classList.remove('on'); peek(); return; }
       var L = POP._L || [];
       if (t.dataset.cq) { var x = L[+t.dataset.i]; if (!x) return; var v = Math.max(1, x.qty + +t.dataset.cq); act(function (w, d) { d.getElementById(x.qid).value = v; w.Basket.modifyQuantity(); }); }
       if (t.dataset.cd) { var y = L[+t.dataset.cd]; if (!y) return; act(function (w, d) { [].slice.call(d.querySelectorAll('.xans-order-list input[type="checkbox"]')).forEach(function (c) { c.checked = c.id === y.cid; }); w.Basket.deleteBasket(); }); }
