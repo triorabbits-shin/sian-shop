@@ -41,7 +41,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cpk .q{font-weight:700;white-space:nowrap;color:var(--s-red);background:#fff5f5;border-radius:6px;padding:1px 8px}
 #sian-cpk .h{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:#fff;color:var(--s-red);border:1px solid #f0b4b4;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 14px;box-shadow:0 2px 6px rgba(28,36,48,.10);white-space:nowrap}
 #sian-cpk .h i{font-style:normal;display:inline-block;margin-right:3px;animation:sianbob 1.4s ease-in-out infinite}
-#sian-cpop .s-cpf{text-align:center;padding:0 0 12px}#sian-cpop .s-cpfold{background:#fff;color:var(--s-red);border:1px solid #f0b4b4;font:600 11.5px/1.4 inherit;border-radius:999px;padding:3px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(28,36,48,.10)}#sian-cpop .s-cpfold i{font-style:normal;display:inline-block;margin-right:3px}
+#sian-cpop .s-cpf{text-align:center;padding:0 0 12px}#sian-cpop .s-cpfold{background:#fff;color:var(--s-red);border:1px solid #f0b4b4;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.4;border-radius:999px;padding:3px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(28,36,48,.10)}#sian-cpop .s-cpfold i{font-style:normal;display:inline-block;margin-right:3px}
 @keyframes sianbob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
 #sian-head .s-cartb.pk{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
 #sian-head .s-cartb.on{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
