@@ -8,7 +8,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.SIAN.esc = esc;
   window.SIAN.search = function (q) { return P + '/product/search.html?keyword=' + encodeURIComponent(q); };
-  /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해화학물질은 부르지 않음(상세에서 본인인증) */
+  /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 본인인증·사업자등록증은 결제할 때(사용자 지시 2026-12-10) */
   window.SIAN.addCart = function (items) {
     return items.reduce(function (pr, it) {
       return pr.then(function (okn) {
