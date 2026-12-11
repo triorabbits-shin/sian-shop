@@ -10,6 +10,85 @@
   window.SIAN.search = function (q) { return P + '/product/search.html?keyword=' + encodeURIComponent(q); };
   // 검색어 길이(사용자 지시 2026-12-11): 한글이 있으면 1글자 이상, 영문만·숫자만(또는 섞임)은 2글자 이상일 때만 검색(띄어쓰기는 세지 않음, 예: 7·a는 검색 안 함, 물·a1은 검색).
   // 모자라면 보내지 않고 안내. 쇼핑몰 모든 검색창(keyword 입력칸)에 적용
+  window.SIAN.N = (function () {
+    var NR = [[/알코올/g, '알콜'], [/트라이/g, '트리'], [/다이/g, '디'], [/[싸사]이클로/g, '시클로'], [/[싸사]이오/g, '티오'], [/아이오딘/g, '요오드'], [/아이소/g, '이소'],
+      [/하이드/g, '히드'], [/아마이드/g, '아미드'], [/사이드/g, '시드'], [/나이트/g, '니트'], [/포름/g, '폼'], [/에스테르/g, '에스터'], [/에테르/g, '에터'],
+      [/글라이/g, '글리'], [/카르복/g, '카복'], [/알미늄/g, '알루미늄'], [/소듐/g, '나트륨'], [/포타슘/g, '칼륨'], [/플루오린/g, '플루오르'], [/크로뮴/g, '크롬'], [/망가니즈/g, '망간'],
+      [/디옥세인|메테인|에테인|프로페인|[뷰부]테인|펜테인|헥세인|헵테인|옥테인|노네인|데케인/g, function (m) { return ({ '디옥세인': '디옥산', '메테인': '메탄', '에테인': '에탄', '프로페인': '프로판', '뷰테인': '부탄', '부테인': '부탄', '펜테인': '펜탄', '헥세인': '헥산', '헵테인': '헵탄', '옥테인': '옥탄', '노네인': '노난', '데케인': '데칸' })[m]; }],
+      [/뷰/g, '부'], [/sulph/g, 'sulf'], [/aluminium/g, 'aluminum'], [/caesium/g, 'cesium'], [/[′’]/g, "'"]];
+    function N(s) { var t = String(s == null ? '' : s).toLowerCase().replace(/[,\-‐‑–]/g, '').replace(/[ \t ]+/g, ''); NR.forEach(function (r) { t = t.replace(r[0], r[1]); }); return t; }
+    return N;
+  })();
+  /* 검색어 추천(사용자 지시 2026-12-11, 네이버처럼): 검색창에 치는 동안 아래에 추천 최대 8개. 이름 = shop/suggest.json(상품 노출동의어, 상품 수 많은 순).
+     영문 자판으로 친 한글(tkdlzmffh = 사이클로)도 두벌식으로 바꿔 찾음(영문 그대로 맞는 이름 먼저). 길이 규칙은 qok와 같음 */
+  var KO = { q: 'ㅂ', w: 'ㅈ', e: 'ㄷ', r: 'ㄱ', t: 'ㅅ', y: 'ㅛ', u: 'ㅕ', i: 'ㅑ', o: 'ㅐ', p: 'ㅔ', a: 'ㅁ', s: 'ㄴ', d: 'ㅇ', f: 'ㄹ', g: 'ㅎ', h: 'ㅗ', j: 'ㅓ', k: 'ㅏ', l: 'ㅣ',
+    z: 'ㅋ', x: 'ㅌ', c: 'ㅊ', v: 'ㅍ', b: 'ㅠ', n: 'ㅜ', m: 'ㅡ', Q: 'ㅃ', W: 'ㅉ', E: 'ㄸ', R: 'ㄲ', T: 'ㅆ', O: 'ㅒ', P: 'ㅖ' };
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+  var VV = { 'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ' }, CC = { 'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ' };
+  window.SIAN.en2ko = function (q) {   // 영문 자판 글자 -> 한글(두벌식). 영문 글자가 아닌 것(숫자·기호·띄어쓰기)은 그대로
+    var j = String(q).split('').map(function (c) { return KO[c] || KO[c.toLowerCase()] || c; }), out = '', i = 0;
+    var isV = function (c) { return c && JUNG.indexOf(c) >= 0; }, isC = function (c) { return c && CHO.indexOf(c) >= 0; }, isJ = function (c) { return c && c !== ' ' && JONG.indexOf(c) > 0; };
+    while (i < j.length) {
+      var c = j[i];
+      if (isC(c) && isV(j[i + 1])) {
+        var v = j[i + 1]; i += 2;
+        if (isV(j[i]) && VV[v + j[i]]) { v = VV[v + j[i]]; i++; }
+        var t = '';
+        if (isC(j[i]) && !isV(j[i + 1])) {
+          if (isC(j[i + 1]) && CC[j[i] + j[i + 1]] && !isV(j[i + 2])) { t = CC[j[i] + j[i + 1]]; i += 2; }
+          else if (isJ(j[i])) { t = j[i]; i++; }
+        }
+        out += String.fromCharCode(0xAC00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + (t ? JONG.indexOf(t) : 0));
+      } else if (isV(c) && isV(j[i + 1]) && VV[c + j[i + 1]]) { out += VV[c + j[i + 1]]; i += 2; }
+      else { out += c; i++; }
+    }
+    return out;
+  };
+  var SUG = null, SUGP = null;
+  function sugLoad() {
+    if (!SUGP) SUGP = fetch(B + 'shop/suggest.json?v=159814e4ad').then(function (r) { return r.json(); }).then(function (L) { SUG = L.map(function (x) { return [x[0], x[1], window.SIAN.N(x[0])]; }); return SUG; }).catch(function () { SUGP = null; return null; });
+    return SUGP;
+  }
+  function sugFind(q) {
+    var k = window.SIAN.N(q); if (!k) return [];
+    var a = [], b = [];
+    for (var i = 0; i < SUG.length && a.length < 8; i++) { var p = SUG[i][2].indexOf(k); if (p === 0) a.push(SUG[i]); else if (p > 0 && b.length < 8) b.push(SUG[i]); }
+    return a.concat(b).slice(0, 8);   // 앞부분이 맞는 이름 먼저, 그다음 중간에 든 이름(각각 상품 수 많은 순)
+  }
+  function sugList(q) {
+    var raw = q.replace(/\s+/g, ' ').trim(); if (!window.SIAN.qok(raw)) return [];
+    var L = sugFind(raw);
+    if (L.length < 8 && /[a-zA-Z]/.test(raw) && !/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(raw)) {   // 영문 자판으로 친 한글
+      var ko = window.SIAN.en2ko(raw);
+      if (/[가-힣]/.test(ko)) { var seen = {}; L.forEach(function (x) { seen[x[0]] = 1; }); sugFind(ko).forEach(function (x) { if (!seen[x[0]] && L.length < 8) L.push(x); }); }
+    }
+    return L;
+  }
+  function sugBox(f) { var d = f.querySelector('.s-sug'); if (!d) { d = document.createElement('div'); d.className = 's-sug'; d.hidden = true; if (!f.style.position) f.style.position = 'relative'; f.appendChild(d); } return d; }
+  function sugShow(k) {
+    var f = k.form, d = sugBox(f), q = k.value;
+    var go = function () {
+      var L = SUG ? sugList(q) : []; d._L = L; d._i = -1;
+      if (!L.length || k.value !== q || document.activeElement !== k) { d.hidden = true; return; }
+      d.innerHTML = L.map(function (x, i) { return '<a href="#none" data-i="' + i + '"><span class="s-sug-ic">⌕</span><span>' + esc(x[0]) + '</span><small>' + x[1] + '</small></a>'; }).join('');
+      d.hidden = false;
+    };
+    if (SUG) go(); else sugLoad().then(go);
+  }
+  function sugPick(k, name) { k.value = name; var d = k.form.querySelector('.s-sug'); if (d) d.hidden = true; if (k.form.requestSubmit) k.form.requestSubmit(); else k.form.submit(); }
+  var isKw = function (e) { return e.target && e.target.matches && e.target.matches('form input[name="keyword"]'); };
+  document.addEventListener('focusin', function (e) { if (isKw(e)) { sugLoad(); if (e.target.value) sugShow(e.target); } });
+  document.addEventListener('input', function (e) { if (isKw(e)) sugShow(e.target); });
+  document.addEventListener('focusout', function (e) { if (isKw(e)) { var d = e.target.form.querySelector('.s-sug'); if (d) setTimeout(function () { d.hidden = true; }, 150); } });
+  document.addEventListener('keydown', function (e) {
+    if (!isKw(e)) return; var k = e.target, d = k.form.querySelector('.s-sug'); if (!d || d.hidden || !d._L) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); var n = d._L.length; d._i = e.key === 'ArrowDown' ? (d._i + 1) % n : (d._i <= 0 ? n - 1 : d._i - 1);
+      d.querySelectorAll('a').forEach(function (a, i) { a.classList.toggle('on', i === d._i); });
+    } else if (e.key === 'Enter' && d._i >= 0) { e.preventDefault(); sugPick(k, d._L[d._i][0]); }
+    else if (e.key === 'Escape') d.hidden = true;
+  });
+  document.addEventListener('mousedown', function (e) { var a = e.target.closest && e.target.closest('.s-sug a'); if (!a) return; e.preventDefault(); var f = a.closest('form'), k = f.querySelector('input[name="keyword"]'), d = a.closest('.s-sug'); sugPick(k, d._L[+a.dataset.i][0]); });
   window.SIAN.qok = function (q) { var t = String(q || '').replace(/\s+/g, ''); return /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(t) ? t.length >= 1 : t.length >= 2; };
   document.addEventListener('submit', function (e) {
     var f = e.target, k = f && f.querySelector && f.querySelector('input[name="keyword"]'); if (!k) return;
