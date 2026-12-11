@@ -223,6 +223,10 @@
     var row = a.closest('tr, .s-ctag, .s-pd, li, .prdBox'), pk = row && ((row.innerText || '').match(/\b(SJ|DJ|DSP)_[A-Za-z0-9-]+/) || [])[0];
     window.SIAN.msds(h, 'MSDS' + (pk ? ' ' + pk : ''));
   }, true);
+  /* 상세설명 MSDS 단추(사용자 지시 2026-12-11): 'MSDS 받기(PDF)' 단추 삭제, 'MSDS 보기' -> 'MSDS'. 이미 카페24에 올린 상세설명도 화면에서 바로 고침 */
+  function msdsBtnFix() { document.querySelectorAll('.sian-msds-btn').forEach(function (p) { p.querySelectorAll('a[download]').forEach(function (a) { a.remove(); }); p.querySelectorAll('a').forEach(function (a) { if (/MSDS\s*보기/.test(a.textContent)) a.textContent = 'MSDS'; }); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
+  setTimeout(msdsBtnFix, 1500);
   /* MSDS 내려받기(2026-12-08): 웹FTP .txt 도 PDF로 바꿔 'MSDS_상품코드.pdf' 로 저장 */
   window.SIAN.msdsSave = function (url, name) {
     var file = (name || 'MSDS').replace(/[\/:*?"<>|]/g, '_').replace(/\s+/g, '_') + '.pdf';
