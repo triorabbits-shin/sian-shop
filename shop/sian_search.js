@@ -104,7 +104,7 @@
         if (KQ) { it.subKr = (it.hitSyn && hk ? it.hitSyn : kr); it.subEn = en; }
         else { it.subKr = kr; it.subEn = (it.hitSyn && !hk && toks.some(function (t) { return N(en).indexOf(t) < 0; })) ? it.hitSyn : en; }
         var ph = (it.name.match(/\bpH\s*(\d+(?:\.\d+)?)/) || [])[1];
-        it.subKey = (/^\d{2,7}-\d\d-\d$/.test(it.cas || '') ? it.cas : (kr || en || it.pk)) + (ph ? ' pH' + parseFloat(ph) : '');   // pH가 다르면 다른 칩(pH 7 = pH 7.00)
+        it.subKey = ph ? (kr || en || it.pk) + ' pH' + parseFloat(ph) : /^\d{2,7}-\d\d-\d$/.test(it.cas || '') ? it.cas : (kr || en || it.pk);   // pH 든 상품(완충용액 등)은 CAS와 관계없이 이름 + pH로 한 칩(pH 7 = pH 7.00, 사용자 지시 2026-12-11)
       });
       var SUBL = {};
       hits.forEach(function (it) { var L = SUBL[it.subKey] = SUBL[it.subKey] || { kr: {}, en: {} }; if (it.subKr) L.kr[it.subKr] = (L.kr[it.subKr] || 0) + 1; if (it.subEn) L.en[it.subEn] = (L.en[it.subEn] || 0) + 1; });
