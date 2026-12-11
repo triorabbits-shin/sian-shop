@@ -69,10 +69,10 @@
       }
       function pctDist(it) { var r = pctOf(it.content) || [0, 0], lo = Math.floor(r[0]), hi = Math.floor(r[1]), d = 0; PCTQ.forEach(function (q) { d += q.v < lo ? lo - q.v : q.v > hi ? q.v - hi : 0; }); return d; }
       var toks = Q.split(/\s+/).filter(function (w) { return PCTW.indexOf(w) < 0; }).map(N).filter(Boolean), ql = N(Q);
-      // 숫자만 검색어(사용자 지시 2026-12-11): 다른 숫자의 일부가 아닌 온전한 숫자로만 맞춤(7 = 7·7.0, 3705·17·0.7은 아님, 1000 = 1,000). 하이픈 든 상품코드 꼴(2059-3705)은 지금처럼 글자로
+      // 숫자만 검색어(사용자 지시 2026-12-11): 다른 숫자의 일부가 아닌 온전한 숫자로만 맞춤(7 = 7·7.0, 3705·17·0.7은 아님, 1000 = 1,000). 하이픈 든 상품코드 꼴(2059-3705)은 지금처럼 글자로. CAS 숫자(877-24-7의 7)는 안 셈(CAS는 따로 검색)
       var NUMQ = Q.split(/\s+/).filter(function (w) { return /^\d+(\.\d+)?$/.test(w); }).map(function (w) { return N(w); });
       function nums(it) {
-        if (!it.nums) { it.nums = {}; String([it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join(' ')).replace(/\d+(?:,\d{3})*(?:\.\d+)?/g, function (x) { it.nums[parseFloat(x.replace(/,/g, ''))] = 1; return x; }); }
+        if (!it.nums) { it.nums = {}; String([it.name, it.syn, it.pk, it.maker, it.grade, it.content, it.packing].join(' ')).replace(/\d+(?:,\d{3})*(?:\.\d+)?/g, function (x) { it.nums[parseFloat(x.replace(/,/g, ''))] = 1; return x; }); }
         return it.nums;
       }
       // CAS 모양 검색어(예 67-64-1)는 CAS 컬럼과만 정확히 비교(사용자 지시 2026-12-05: 하이픈 무시로 상품코드 DJ_7676-4125 등이 걸리던 문제)
