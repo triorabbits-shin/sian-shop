@@ -340,7 +340,11 @@
   function msdsBtnFix() { document.querySelectorAll('.sian-msds-btn').forEach(function (p) { p.querySelectorAll('a[download]').forEach(function (a) { a.remove(); }); p.querySelectorAll('a').forEach(function (a) { if (/MSDS\s*보기/.test(a.textContent)) a.textContent = 'MSDS'; }); }); }
   /* 상세설명 '기본정보·배송·교환·문의' 상자(사용자 지시 2026-12-11: 위쪽 정보와 겹침): 탭·기본정보 표 삭제, 법정 고지·분류표시가 없으면 시약 용도 안내만 남김 */
   function infoBoxFix() { document.querySelectorAll('#sian-detail section.card').forEach(function (sec) { var t = sec.querySelector(':scope > .tabs'); if (!t || !/기본정보/.test(t.textContent)) return; t.remove(); var kv = sec.querySelector(':scope > dl.kv'); if (kv) kv.remove(); if (!sec.querySelector('h3')) { var n = sec.querySelector('.note'); if (n) sec.replaceWith(n); else sec.remove(); } }); }
-  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); };
+  /* 판정 근거(사용자 지시 2026-12-11): 맨 위 유해물질 막대의 '판정 근거 보기'를 누르면 막대 바로 아래에서 펼침(기본 접힘). 이미 올린 상세설명도 화면에서 옮김 */
+  function judgeFix() { var d = document.getElementById('sian-detail'); if (!d) return; var j = d.querySelector('#judge'), hz = d.querySelector('.hzbar'); if (!j || !hz || j.dataset.fold) return;
+    j.dataset.fold = '1'; hz.parentNode.insertBefore(j, hz.nextSibling); j.hidden = true;
+    hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; a.textContent = j.hidden ? '판정 근거 보기 ↓' : '판정 근거 접기 ↑'; }; }); }
+  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
   setTimeout(msdsBtnFix, 1500);
   /* MSDS 내려받기(2026-12-08): 웹FTP .txt 도 PDF로 바꿔 'MSDS_상품코드.pdf' 로 저장 */
