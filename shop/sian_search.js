@@ -105,7 +105,8 @@
         s = s.replace(/(^|\s)-(?=[A-Za-z])/g, '$1').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
         var w = s.split(' '), last = -1;
         w.forEach(function (x, i) { if (/[A-Za-z]{2,}/.test(x) && !/[가-힣]/.test(x)) last = i; });
-        if (last >= 0) w = w.slice(0, last + 1).concat(w.slice(last + 1).filter(function (x) { return !/[가-힣]/.test(x) && !/^[\d.]+$/.test(x); }));
+        // 마지막 영문 낱말 뒤는 첫 국문 낱말 앞까지만 남김(뒤쪽 국문 별칭과 그 숫자·글자 '세라이트 545'·'클로르아민 T'를 뺌). 예전엔 숫자만 낱말을 다 지워 'pH 13'·'Tween 20'·'PEG 400'의 숫자가 빠졌음(2026-12-11, 338개)
+        if (last >= 0) { var tail = w.slice(last + 1), k = tail.findIndex(function (x) { return /[가-힣]/.test(x); }); w = w.slice(0, last + 1).concat(k < 0 ? tail : tail.slice(0, k)); }
         return w.join(' ').replace(/[,\s-]+$/, '').trim();
       }
       // 발송 표시(사용자 결정 2026-11-29): 재고 있는 상품만. 마감 전 '오늘발송'(강조), 지나면 '내일오전발송', 다음 영업일이 모레 이후면 '월요일오전발송' 꼴. 화면 표시(2026-12-11): 오늘발송은 늘, 내일·○요일오전발송은 영업일 16시부터·주말·공휴일은 하루 종일
