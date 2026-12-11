@@ -108,7 +108,7 @@
         if (last >= 0) w = w.slice(0, last + 1).concat(w.slice(last + 1).filter(function (x) { return !/[가-힣]/.test(x) && !/^[\d.]+$/.test(x); }));
         return w.join(' ').replace(/[,\s-]+$/, '').trim();
       }
-      // 발송 표시(사용자 결정 2026-11-29): 재고 있는 상품만. 마감 전 '오늘발송'(강조), 지나면 '내일오전발송', 다음 영업일이 모레 이후면 '월요일오전발송' 꼴
+      // 발송 표시(사용자 결정 2026-11-29): 재고 있는 상품만. 마감 전 '오늘발송'(강조), 지나면 '내일오전발송', 다음 영업일이 모레 이후면 '월요일오전발송' 꼴. 화면에는 '오늘발송'만(2026-12-11)
       var CUT = { SJ: 13 * 60 + 30, DJ: 10 * 60, DSP: 14 * 60 };
       var HOLI = ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-05', '2026-05-25', '2026-06-03', '2026-08-17', '2026-09-24', '2026-09-25', '2026-09-28', '2026-10-05', '2026-10-09', '2026-12-25',
         '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-05', '2027-05-13', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27'];   // 법정공휴일·대체공휴일(주말 제외)
@@ -122,9 +122,9 @@
       }
       function shipTag(it) {
         if (!it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의') return '';
-        var t = shipTxt(it.pk); return t ? '<span class="s-ship' + (t[1] ? ' today' : '') + '" data-ship="' + it.pk + '">' + t[0] + '</span>' : '';
+        var t = shipTxt(it.pk); return t && t[1] ? '<span class="s-ship today" data-ship="' + it.pk + '">' + t[0] + '</span>' : '';   // '오늘발송'만 표시(사용자 지시 2026-12-11: 내일·월요일오전발송은 판매에 도움 안 됨)
       }
-      setInterval(function () { box.querySelectorAll('[data-ship]').forEach(function (e) { var t = shipTxt(e.dataset.ship); if (t) { e.textContent = t[0]; e.classList.toggle('today', !!t[1]); } }); }, 60000);
+      setInterval(function () { box.querySelectorAll('[data-ship]').forEach(function (e) { var t = shipTxt(e.dataset.ship); if (!t || !t[1]) e.remove(); else e.textContent = t[0]; }); }, 60000);
       function row(it) {
         var link = it.no ? P + '/product/detail.html?product_no=' + it.no : '';
         var nm = (link ? '<a class="s-pn" href="' + link + '">' + esc(it.name) + '</a>' : '<span class="s-pn off" title="상품 등록 준비중">' + esc(it.name) + '</span>');
@@ -162,7 +162,7 @@
       }
       function sh(k, t) { var on = SORT.k === k; return '<span class="s-sort' + (on ? ' on' : '') + '" data-sort="' + k + '" title="정렬">' + t + '<i><b class="' + (on && SORT.d > 0 ? 'on' : '') + '">▲</b><b class="' + (on && SORT.d < 0 ? 'on' : '') + '">▼</b></i></span>'; }
       // 컬럼 폭(사용자 결정 2026-11-29, PC만): 제품명 = 그 표의 가장 긴 이름 + 앞 24px + 뒤 48px(최대 이름 420px, 넘으면 두 줄),
-      // 함유량·포장·판매가·재고·수량 = 남는 폭을 똑같이, 구분 100 · 발송 110 · 장바구니 80 · MSDS 90 고정. 모바일(768px 이하)은 카드형 그대로
+      // 함유량·포장·판매가·재고 = 남는 폭을 똑같이(최소 80), 구분 100 · 발송 92 · 수량 96 · 장바구니 64 · MSDS 84 고정(내용 폭 + 좌우 여백 8px씩, 사용자 지시 2026-12-11 '컬럼이 너무 붙었다'). 모바일(768px 이하)은 카드형 그대로
       // 필터 칩 1줄 접기(사용자 지시 2026-12-07, 예전 2줄; 고른 칩은 항상 보임). 화면 폭이 바뀌면 layout()에서 다시 계산(2026-11-29 보정)
       function collapse() {
         // 필터 줄마다 '바꾸기 -> 재기 -> 바꾸기'를 하면 줄 수만큼 화면을 다시 계산함 -> 모든 줄을 먼저 바꾸고, 한꺼번에 재고, 한꺼번에 숨김(2026-12-08). 예전엔 숨기면서 다시 재서 둘째 줄의 짧은 칩이 첫 줄 빈자리로 올라오면 보였는데, 이제는 처음 잰 첫 줄 칩만 순서대로 보임(칩 1~2개 차이)
@@ -197,10 +197,11 @@
           });
           pns.forEach(function (pn) { pn.style.whiteSpace = ''; });
           var W = tb.parentNode.getBoundingClientRect().width, nameW = Math.round(Math.min(bw, 420) + 24 + 48);
-          nameW = Math.max(200, Math.min(nameW, W - 380 - 5 * 72));   // 화면이 좁으면 제품명 칸을 줄여(두 줄) 표가 넘치지 않게
-          var each = Math.floor((W - nameW - 380) / 5);
+          var FIX = [100, 92, 96, 64, 84], fixW = FIX.reduce(function (a, b) { return a + b; }, 0);   // 구분 · 발송 · 수량 · 장바구니 · MSDS
+          nameW = Math.max(200, Math.min(nameW, W - fixW - 4 * 80));   // 화면이 좁으면 제품명 칸을 줄여(두 줄) 표가 넘치지 않게
+          var each = Math.floor((W - nameW - fixW) / 4);
           var cg = document.createElement('colgroup');
-          [100, nameW, each, each, each, each, 110, each, 80, 90].forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+          [FIX[0], nameW, each, each, each, each, FIX[1], FIX[2], FIX[3], FIX[4]].forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); });
           tb.insertBefore(cg, tb.firstChild);
         });
       }
