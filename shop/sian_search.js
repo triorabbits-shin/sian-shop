@@ -30,6 +30,7 @@
     var SEP = '[\\s,\\-‐‑–]*', reE = function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
     var HLRX = (function () {
       var ps = Q.split(/\s+/).filter(function (w) { return !/^\d+(\.\d+)?%$/.test(w); }).map(function (w) {   // 함유량 % 검색어는 글자 강조 안 함(2026-12-11: 80%가 99.80%에 칠해지던 문제)
+        if (/^\d+(\.\d+)?$/.test(w)) return '(?<![\\d.,])' + reE(w) + '(?![\\d]|[.,]\\d)';   // 숫자만 검색어는 온전한 숫자에만 칠함(2026-12-11)
         var t = N(w), out = [], i = 0;
         while (i < t.length) {
           var g = null; for (var k = 0; k < EQ.length; k++) if (t.substr(i, EQ[k][0].length) === EQ[k][0]) { g = EQ[k]; break; }
@@ -46,7 +47,7 @@
       while ((m = HLRX.exec(s))) { if (!m[0]) { HLRX.lastIndex++; continue; } out += esc(s.slice(last, m.index)) + '<mark class="s-hl">' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
       return out + esc(s.slice(last));
     }
-    fetch(S.B + 'shop/search.json?v=79a94a35b8')   /* 79a94a35b8 = search.json 내용 해시(build가 넣음): 데이터가 바뀔 때만 다시 받음(2026-12-08, 예전엔 17분마다) */.then(function (r) { return r.json(); }).then(function (rows) {
+    fetch(S.B + 'shop/search.json?v=a029171b49')   /* a029171b49 = search.json 내용 해시(build가 넣음): 데이터가 바뀔 때만 다시 받음(2026-12-08, 예전엔 17분마다) */.then(function (r) { return r.json(); }).then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
         was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '', h: r[23] }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.hal = it.cls.indexOf('HAL') >= 0; it.strict = it.hz === 'Y' || it.hal; });
@@ -68,11 +69,17 @@
       }
       function pctDist(it) { var r = pctOf(it.content) || [0, 0], lo = Math.floor(r[0]), hi = Math.floor(r[1]), d = 0; PCTQ.forEach(function (q) { d += q.v < lo ? lo - q.v : q.v > hi ? q.v - hi : 0; }); return d; }
       var toks = Q.split(/\s+/).filter(function (w) { return PCTW.indexOf(w) < 0; }).map(N).filter(Boolean), ql = N(Q);
+      // 숫자만 검색어(사용자 지시 2026-12-11): 다른 숫자의 일부가 아닌 온전한 숫자로만 맞춤(7 = 7·7.0, 3705·17·0.7은 아님, 1000 = 1,000). 하이픈 든 상품코드 꼴(2059-3705)은 지금처럼 글자로
+      var NUMQ = Q.split(/\s+/).filter(function (w) { return /^\d+(\.\d+)?$/.test(w); }).map(function (w) { return N(w); });
+      function nums(it) {
+        if (!it.nums) { it.nums = {}; String([it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join(' ')).replace(/\d+(?:,\d{3})*(?:\.\d+)?/g, function (x) { it.nums[parseFloat(x.replace(/,/g, ''))] = 1; return x; }); }
+        return it.nums;
+      }
       // CAS 모양 검색어(예 67-64-1)는 CAS 컬럼과만 정확히 비교(사용자 지시 2026-12-05: 하이픈 무시로 상품코드 DJ_7676-4125 등이 걸리던 문제)
       var CASQ = Q.split(/\s+/).filter(function (w) { return /^\d{2,7}-\d{2}-\d$/.test(w); }), casN = CASQ.map(N);
       var hits = toks.length || PCTQ.length ? items.filter(function (it) {
         var cs = CASQ.length ? String(it.cas || '').split(/[^\d-]+/) : [];
-        return CASQ.every(function (c) { return cs.indexOf(c) >= 0; }) && toks.every(function (t) { return casN.indexOf(t) >= 0 || it.h.indexOf(t) >= 0; });
+        return CASQ.every(function (c) { return cs.indexOf(c) >= 0; }) && toks.every(function (t) { return casN.indexOf(t) >= 0 || (NUMQ.indexOf(t) >= 0 ? !!nums(it)[parseFloat(t)] : it.h.indexOf(t) >= 0); });
       }) : items;
       if (PCTQ.length) {   // 정확히 맞는 함유량 먼저, 없고 모두 정수 검색이면 ±5%p
         var pex = hits.filter(function (it) { return PCTQ.every(function (q) { return pctHit(it, q, false); }); });
@@ -262,8 +269,8 @@
           h += '<div class="s-fr' + (g[0] === 'maker' ? ' s-fr2' : '') + (g[0] === 'sub' && OPEN.sub ? ' s-frscroll' : '') + '"' + (clip ? ' data-row="' + g[0] + '"' : '') + '><span>' + g[1] + '</span><div class="s-chips">' + vals.map(chip).join('') + '</div>' + more + (clip ? '<button type="button" class="s-more s-rmore" data-open="' + g[0] + '" hidden></button>' : '') + '</div>';
         });
         h += '</div>';
-        var bad = function (x) { return (!x.price || !x.ok || x.stock === '재고없음' || x.stock === '재고납기문의') ? 1 : 0; };   // 재고없음·가격문의·재고납기문의는 맨 뒤(사용자 지시 2026-11-27)
-        // 정렬(사용자 결정 2026-11-29): 1 검색물질(필터 칩 순 = 상품 수 많은 순) 2 같은 물질 안에서 재고없음·가격문의·재고납기문의는 뒤
+        var bad = function (x) { return (!x.price || !x.ok || x.stock === '재고없음' || x.stock === '재고납기문의') ? 1 : 0; };   // 재고없음·가격문의·재고납기문의는 맨 뒤(사용자 지시 2026-11-27, 2026-12-11부터 물질 묶음과 상관없이 목록 전체의 뒤, 머리 정렬 때도)
+        // 정렬(사용자 결정 2026-11-29, 2026-12-11 바꿈): 0 재고없음·가격문의·재고납기문의는 목록 전체의 맨 뒤 1 검색물질(필터 칩 순 = 상품 수 많은 순) 2 (예전: 같은 물질 안에서만 뒤)
         // 3 공급사 삼전 > 덕산 > 대정 4 함유량 내림차순(없으면 뒤) 5 포장: 500g · 500mL · 1kg · 1L 먼저, 나머지는 숫자 내림차순(2026-11-29)
         var subN = {}; hits.forEach(function (x) { subN[x.subKey] = (subN[x.subKey] || 0) + 1; });
         var subR = Object.keys(subN).sort(function (a, b) { return subN[b] - subN[a] || (a < b ? -1 : 1); }), subI = {}; subR.forEach(function (k, i) { subI[k] = i; });
@@ -274,7 +281,7 @@
         var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], parseFloat(m[1]) * PKU[m[2]][1]] : [3, 0]; };
         var tod = function (x) { var t = shipTag(x) && shipTxt(x.pk); return t && t[1] ? 0 : 1; };   // 오늘발송 먼저(사용자 지시 2026-12-07)
         var list = filt(null).sort(function (a, b) {
-          return (PCTNEAR ? pctDist(a) - pctDist(b) : 0) || tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
+          return bad(a) - bad(b) || (PCTNEAR ? pctDist(a) - pctDist(b) : 0) || tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
             String(a.packing).localeCompare(String(b.packing)) || cnt(b) - cnt(a) || a.pk.localeCompare(b.pk);
         });
         if (SORT.k) {   // 머리 정렬: 값 없는 상품(함유량 표기 없음·가격문의)은 방향과 상관없이 맨 뒤, 같으면 기본 순서
@@ -282,7 +289,7 @@
           var key = { name: function (x) { return [0, String(cleanTitle(x.name, x.content, x.packing) || x.name || '')]; }, cnt: function (x) { var c = cnt(x); return c < 0 ? [1, 0] : [0, c]; },
             pk: function (x) { var q = pkp(x); return [0, q[0] * 1e12 + q[1], q[0] === 3 ? String(x.packing || '') : '']; }, price: function (x) { return x.price ? [0, +x.price] : [1, 0]; } }[SORT.k];
           var cmp = function (u, v) { return typeof u === 'string' ? u.localeCompare(v, 'ko') : u - v; };
-          list.sort(function (a, b) { var p = key(a), q = key(b); return (p[0] - q[0]) || SORT.d * cmp(p[1], q[1]) || (p[2] !== undefined ? SORT.d * cmp(p[2], q[2]) : 0) || dflt[a.pk] - dflt[b.pk]; });
+          list.sort(function (a, b) { var p = key(a), q = key(b); return bad(a) - bad(b) || (p[0] - q[0]) || SORT.d * cmp(p[1], q[1]) || (p[2] !== undefined ? SORT.d * cmp(p[2], q[2]) : 0) || dflt[a.pk] - dflt[b.pk]; });
         }
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
         box.firstChild.innerHTML = h;
