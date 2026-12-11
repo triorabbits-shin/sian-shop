@@ -347,6 +347,12 @@
     j.dataset.fold = '1'; hz.parentNode.insertBefore(j, hz.nextSibling); j.hidden = true;
     // 법정 고지·분류표시 상자도 판정 근거 안으로(사용자 지시 2026-12-11: '판정 근거 보기'를 누르면 함께 보임). 시약 용도 안내 줄은 원래 자리에 남김
     [].slice.call(d.querySelectorAll('section.card')).forEach(function (sec) { var h = sec.querySelector('h3'); if (j.contains(sec) || !h || !/법정 고지|분류표시/.test(h.textContent)) return; var nt = sec.querySelector(':scope > .note'); if (nt) sec.parentNode.insertBefore(nt, sec); j.appendChild(sec); });
+    // 구매인증 묶음(사용자 지시 2026-12-11): 막대의 '구매인증 필요' 태그를 빼고, 판정 근거 안의 구매절차 상자를 같은 막대 모양 묶음으로 바꿔 판정 근거 바로 다음에
+    var at = hz.querySelector('.t.auth'); if (at) at.remove();
+    [].slice.call(j.querySelectorAll('section.card')).forEach(function (sec) { var h = sec.querySelector('h2'); if (!h || h.textContent.indexOf('구매절차') < 0) return; var st = sec.querySelector('.steps'); if (!st) return;
+      var bx = document.createElement('div'); bx.className = 'hzbar y sian-auth'; bx.style.cssText = 'flex-direction:column;align-items:stretch;gap:10px';
+      bx.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="main">🔒 구매인증 필요</span><span style="font-size:12px;color:#8a3b3b">유해화학물질은 아래 절차를 거친 뒤 주문할 수 있습니다</span></div>';
+      bx.appendChild(st); sec.remove(); j.parentNode.insertBefore(bx, j.nextSibling); });
     hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; a.textContent = j.hidden ? '판정 근거 보기 ↓' : '판정 근거 접기 ↑'; }; }); }
   var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
