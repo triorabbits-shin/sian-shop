@@ -38,6 +38,25 @@
           (d.murl ? '<a href="' + d.murl + '" target="_blank">MSDS</a>' : '');
         var desc = b.querySelector('.description') || b; desc.appendChild(t);
       });
+      // 수량 한도(사용자 지시 2026-12-11, SIAN.qmax: 50+ 무제한, 10- = 9, 숫자 = 그 수): 카페24 수량 칸의 + 단추·직접 입력·변경 단추를 한도 안으로
+      var QM = {}, over = 0;
+      items.forEach(function (b) {
+        var a = b.querySelector('a[href*="product_no="], .prdName a'), m = a && (a.getAttribute('href') || '').match(/product_no=(\d+)|\/(\d+)\/category\//);
+        var no = m && (m[1] || m[2]), d = no && I[no], q = b.querySelector('input[id^="quantity_id"]'); if (!d || !q) return;
+        var mx = S.qmax ? S.qmax(d.stock) : 999; QM[q.id] = mx;
+        if ((+q.value || 1) > mx) { q.value = mx; over++; }
+      });
+      var clampAll = function () { var n = 0; Object.keys(QM).forEach(function (id) { var q = document.getElementById(id); if (q && (parseInt(q.value, 10) || 1) > QM[id]) { q.value = QM[id]; n++; } }); return n; };
+      document.addEventListener('click', function (e) {
+        var up = e.target.closest && e.target.closest('.ec-base-qty .up');
+        if (up) { var q = up.parentElement.querySelector('input[id^="quantity_id"]'); if (q && QM[q.id] && (parseInt(q.value, 10) || 1) >= QM[q.id]) { e.preventDefault(); e.stopImmediatePropagation(); S.toast('재고 ' + QM[q.id] + '개까지 주문할 수 있습니다'); } return; }
+        var ch = e.target.closest && e.target.closest('[onclick*="modifyQuantity"], [onclick*="Basket.order"]');
+        if (ch && clampAll()) S.toast('재고보다 많은 수량은 재고 수로 줄였습니다');
+      }, true);
+      document.addEventListener('change', function (e) { var q = e.target; if (q.id && QM[q.id] && (parseInt(q.value, 10) || 1) > QM[q.id]) { q.value = QM[q.id]; S.toast('재고 ' + QM[q.id] + '개까지 주문할 수 있습니다'); } }, true);
+      if (over && !sessionStorage.getItem('sian-qfix') && window.Basket && Basket.modifyQuantity) {   // 이미 재고보다 많이 담긴 상품은 재고 수로 줄여 저장(한 번만)
+        sessionStorage.setItem('sian-qfix', '1'); S.toast('재고보다 많이 담긴 상품의 수량을 재고 수로 줄였습니다'); setTimeout(function () { Basket.modifyQuantity(); }, 300);
+      } else sessionStorage.removeItem('sian-qfix');
       var n = document.createElement('div');
       n.className = 's-cnote' + (hz || hal || ban || ask ? ' hz' : '');
       var L = [];

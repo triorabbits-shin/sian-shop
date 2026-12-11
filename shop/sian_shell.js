@@ -100,7 +100,24 @@
     t.textContent = '2글자 이상 입력해 주세요.'; clearTimeout(t._h); t._h = setTimeout(function () { t.remove(); }, 2500); k.focus();
   }, true);
   /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 본인인증·사업자등록증은 결제할 때(사용자 지시 2026-12-10) */
+  // 담기 전에 장바구니에 이미 있는 수량까지 더해 재고 한도(SIAN.qmax)를 넘지 않게(사용자 지시 2026-12-11). 넘는 만큼은 줄이고, 더 담을 수 없으면 빼고 안내
   window.SIAN.addCart = function (items) {
+    var hasCart = /(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie);
+    var cartNow = window.SIAN.cart ? Promise.resolve(window.SIAN.cart) : hasCart && window.SIAN.cartLoad ? window.SIAN.cartLoad().then(function () { return window.SIAN.cart || {}; }) : Promise.resolve({});
+    var ci = fetch(B + 'shop/cartinfo.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+    return Promise.all([cartNow, ci]).then(function (a) {
+      var have = a[0] || {}, I = a[1] || {}, msg = [], ok = [];
+      items.forEach(function (it) {
+        var o = I[String(it.no)] || {}, mx = window.SIAN.qmax(o.stock), h = have[String(it.no)] || 0, q = it.qty || 1;
+        if (h + q > mx) { var can = mx - h; msg.push((o.nm || it.name) + ': 재고 ' + mx + '개' + (h ? ' 중 ' + h + '개 담김' : '') + (can > 0 ? ', ' + can + '개만 담음' : ', 더 담을 수 없음')); if (can <= 0) return; it = Object.assign({}, it, { qty: can }); }
+        ok.push(it);
+      });
+      if (msg.length) window.SIAN.toast(msg.join(' / '));
+      if (!ok.length) return 0;
+      return addCartRaw(ok, msg.length > 0);
+    });
+  };
+  var addCartRaw = function (items, quiet) {
     return items.reduce(function (pr, it) {
       return pr.then(function (okn) {
         var f = new URLSearchParams();
@@ -111,7 +128,7 @@
         return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
           .then(function (r) { return okn + (r.ok ? 1 : 0); });
       });
-    }, Promise.resolve(0)).then(function (n) { window.SIAN._cartDirty = true; window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); if (window.SIAN.cartOpen) window.SIAN.cartOpen(true); return n; });
+    }, Promise.resolve(0)).then(function (n) { window.SIAN._cartDirty = true; window.SIAN.cart = null; if (!quiet) window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); if (window.SIAN.cartOpen) window.SIAN.cartOpen(true); return n; });
   };
   /* 사업자등록증(고유번호증) 제출 — 하나의 공통 과정(2026-11-25 사용자 결정): 메일 첨부로 받음(게시판 안 씀).
      주문서(나중에 제출)·주문 완료·주문내역·안내 메일이 모두 이 상자를 씀. 받은 메일은 관리자 PC 프로그램이 관리자메뉴\사업자등록증\ 에 저장 */
@@ -237,6 +254,7 @@
         clearTimeout(PT); PT = setTimeout(commit, 500); return; }
       if (t.dataset.cd) { var y = L[+t.dataset.cd]; if (!y) return; t.closest('.s-cpc').style.opacity = '.4'; var del = function () { if (!act(function (w, d) { [].slice.call(d.querySelectorAll('.xans-order-list input[type="checkbox"]')).forEach(function (c) { c.checked = c.id === y.cid; }); w.Basket.deleteBasket(); })) setTimeout(del, 400); }; clearTimeout(PT); PT = null; if (Object.keys(PEND).length) { commit(); setTimeout(del, 400); } else del(); }
     });
+    window.SIAN.cartLoad = function () { return load(); };
     window.SIAN.cartOpen = function (show) { if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; load(); if (!FR) frame(); } };
     CB.addEventListener('click', function (e) { e.preventDefault(); window.SIAN.cartOpen(); });
     window.addEventListener('resize', function () { if (!POP.hidden) place(); else peek(); });
