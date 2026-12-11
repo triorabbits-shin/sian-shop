@@ -88,7 +88,7 @@
       var KQ = toks.some(function (t) { return /[가-힣]/.test(t); });
       hits.forEach(function (it) {
         var m = krHead(it.name), kr = m ? m[0] : '', rest = m ? m[1] : it.name;
-        var en = rest.split(/,?\s+(?=[\d<>≥~]|\()/)[0].replace(/[,\s]+$/, '');
+        var en = rest.split(/(?<!\bpH),?\s+(?=[\d<>≥~]|\()/)[0].replace(/[,\s]+$/, '');   // 'pH 9.18'은 자르지 않음(사용자 지시 2026-12-11: 완충용액은 pH가 중요)
         // '상품명에서 찾음' 기준 = 화면에 보이는 제품명(국문 + 영문). 끝의 두 번째 국문 이름 등으로 걸리면 동의어로 표시(2026-11-28)
         var disp = N(m ? kr + ' ' + en : it.name), other = N([it.pk, it.maker, it.grade, it.content, it.packing].join(' '));
         var miss = toks.filter(function (t) { return disp.indexOf(t) < 0 && other.indexOf(t) < 0; });
@@ -103,7 +103,8 @@
         var hk = /[가-힣]/.test(it.hitSyn);
         if (KQ) { it.subKr = (it.hitSyn && hk ? it.hitSyn : kr); it.subEn = en; }
         else { it.subKr = kr; it.subEn = (it.hitSyn && !hk && toks.some(function (t) { return N(en).indexOf(t) < 0; })) ? it.hitSyn : en; }
-        it.subKey = /^\d{2,7}-\d\d-\d$/.test(it.cas || '') ? it.cas : (kr || en || it.pk);
+        var ph = (it.name.match(/\bpH\s*(\d+(?:\.\d+)?)/) || [])[1];
+        it.subKey = (/^\d{2,7}-\d\d-\d$/.test(it.cas || '') ? it.cas : (kr || en || it.pk)) + (ph ? ' pH' + parseFloat(ph) : '');   // pH가 다르면 다른 칩(pH 7 = pH 7.00)
       });
       var SUBL = {};
       hits.forEach(function (it) { var L = SUBL[it.subKey] = SUBL[it.subKey] || { kr: {}, en: {} }; if (it.subKr) L.kr[it.subKr] = (L.kr[it.subKr] || 0) + 1; if (it.subEn) L.en[it.subEn] = (L.en[it.subEn] || 0) + 1; });
