@@ -225,6 +225,9 @@
   }, true);
   /* 상세설명 MSDS 단추(사용자 지시 2026-12-11): 'MSDS 받기(PDF)' 단추 삭제, 'MSDS 보기' -> 'MSDS'. 이미 카페24에 올린 상세설명도 화면에서 바로 고침 */
   function msdsBtnFix() { document.querySelectorAll('.sian-msds-btn').forEach(function (p) { p.querySelectorAll('a[download]').forEach(function (a) { a.remove(); }); p.querySelectorAll('a').forEach(function (a) { if (/MSDS\s*보기/.test(a.textContent)) a.textContent = 'MSDS'; }); }); }
+  /* 상세설명 '기본정보·배송·교환·문의' 상자(사용자 지시 2026-12-11: 위쪽 정보와 겹침): 탭·기본정보 표 삭제, 법정 고지·분류표시가 없으면 시약 용도 안내만 남김 */
+  function infoBoxFix() { document.querySelectorAll('#sian-detail section.card').forEach(function (sec) { var t = sec.querySelector(':scope > .tabs'); if (!t || !/기본정보/.test(t.textContent)) return; t.remove(); var kv = sec.querySelector(':scope > dl.kv'); if (kv) kv.remove(); if (!sec.querySelector('h3')) { var n = sec.querySelector('.note'); if (n) sec.replaceWith(n); else sec.remove(); } }); }
+  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
   setTimeout(msdsBtnFix, 1500);
   /* MSDS 내려받기(2026-12-08): 웹FTP .txt 도 PDF로 바꿔 'MSDS_상품코드.pdf' 로 저장 */
