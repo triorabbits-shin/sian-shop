@@ -94,7 +94,7 @@
         document.documentElement.classList.add('sian-pd-on');
         // 수량 -> 원래 수량 칸, 단추 -> 원래 단추
         var nq = document.getElementById('quantity'), q = box.querySelector('#s-q'), tot = box.querySelector('#s-tot');
-        var QMAX = /^\d+$/.test(String(me.stock)) ? Math.max(1, +me.stock) : 999;   // 재고가 정확한 숫자(덕산)면 그 수까지만(사용자 지시 2026-12-11)
+        var QMAX = S.qmax ? S.qmax(me.stock) : 999;   // 수량 한도: 50+ 무제한, 10- = 9, 숫자 = 그 수(사용자 지시 2026-12-11, SIAN.qmax)
         var setQ = function (v) { v = Math.max(1, parseInt(v, 10) || 1); if (v > QMAX) { v = QMAX; if (S.toast) S.toast('재고 ' + QMAX + '개까지 주문할 수 있습니다'); } q.value = v; if (nq) { nq.value = v; nq.dispatchEvent(new Event('change', { bubbles: true })); } if (me.price) tot.textContent = won(me.price * v); };
         box.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { setQ((+q.value || 1) + +b.dataset.q); }; });
         q.onchange = function () { setQ(q.value); };

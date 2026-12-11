@@ -89,6 +89,8 @@
     else if (e.key === 'Escape') d.hidden = true;
   });
   document.addEventListener('mousedown', function (e) { var a = e.target.closest && e.target.closest('.s-sug a'); if (!a) return; e.preventDefault(); var f = a.closest('form'), k = f.querySelector('input[name="keyword"]'), d = a.closest('.s-sug'); sugPick(k, d._L[+a.dataset.i][0]); });
+  // 수량 한도(사용자 지시 2026-12-11): 재고 50+ = 무제한(999), 10- = 9, 정확한 숫자(덕산) = 그 수. 목록·상세·장바구니가 같이 씀
+  window.SIAN.qmax = function (st) { st = String(st == null ? '' : st).trim(); return /^\d+$/.test(st) ? Math.max(1, +st) : /^10-$/.test(st) ? 9 : 999; };
   window.SIAN.qok = function (q) { var t = String(q || '').replace(/\s+/g, ''); return /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(t) ? t.length >= 1 : t.length >= 2; };
   document.addEventListener('submit', function (e) {
     var f = e.target, k = f && f.querySelector && f.querySelector('input[name="keyword"]'); if (!k) return;
@@ -109,7 +111,7 @@
         return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
           .then(function (r) { return okn + (r.ok ? 1 : 0); });
       });
-    }, Promise.resolve(0)).then(function (n) { window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); if (window.SIAN.cartOpen) window.SIAN.cartOpen(true); return n; });
+    }, Promise.resolve(0)).then(function (n) { window.SIAN._cartDirty = true; window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); if (window.SIAN.cartOpen) window.SIAN.cartOpen(true); return n; });
   };
   /* 사업자등록증(고유번호증) 제출 — 하나의 공통 과정(2026-11-25 사용자 결정): 메일 첨부로 받음(게시판 안 씀).
      주문서(나중에 제출)·주문 완료·주문내역·안내 메일이 모두 이 상자를 씀. 받은 메일은 관리자 PC 프로그램이 관리자메뉴\사업자등록증\ 에 저장 */
@@ -198,28 +200,42 @@
         peek();
       });
     };
-    var load = function () { return fetch(P + '/order/basket.html', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) { return paint(new DOMParser().parseFromString(t, 'text/html')); }); };
+    var load = function () { if (PT || Object.keys(PEND).length) return Promise.resolve(); return fetch(P + '/order/basket.html', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) { return paint(new DOMParser().parseFromString(t, 'text/html')); }); };
     var FRREADY = false;
     var frame = function (cb) {   // 숨은 iframe(장바구니 화면). 장바구니를 열 때 미리 불러 둠(2026-12-10: 처음 삭제 때 iframe 로딩이 길어 '처리 중'이 오래 걸림)
       if (!FR) { FR = document.createElement('iframe'); FR.setAttribute('aria-hidden', 'true'); FR.tabIndex = -1; FR.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:600px;border:0;visibility:hidden';
         FR.onload = function () { FRREADY = true; if (cb) cb(); }; FR.src = P + '/order/basket.html#sian-frame'; document.body.appendChild(FR); }
       else if (cb) { FRREADY = false; FR.onload = function () { FRREADY = true; cb(); }; try { FR.contentWindow.location.reload(); } catch (e) { FR.src = P + '/order/basket.html#sian-frame'; } }
     };
-    var act = function (fn) {   // 숨은 iframe에서 카페24 기능 실행 -> 다시 읽기. 어떤 경우든 10초 안에 '처리 중'을 풂
-      if (BUSY) return; BUSY = true; POP.classList.add('busy');
+    var act = function (fn) {   // 숨은 iframe에서 카페24 기능 실행 -> 다시 읽기. 어떤 경우든 10초 안에 풂. '처리 중' 글자는 안 보임(사용자 지시 2026-12-11)
+      if (BUSY) return false; BUSY = true; POP.classList.add('busy');
       var t = setTimeout(function () { if (BUSY) { done(); load(); } }, 10000);
       var done = function () { BUSY = false; clearTimeout(t); POP.classList.remove('busy'); };
       var run = function () { var w = FR.contentWindow; w.confirm = function () { return true; }; w.alert = function () { };
         FR.onload = function () { FRREADY = true; done(); load(); };
         try { fn(w, FR.contentDocument); } catch (e) { done(); load(); } };
-      frame(run);   // 늘 새로 읽은 장바구니 화면에서(목록에서 담은 것까지 맞게)
+      if (FRREADY && !window.SIAN._cartDirty) run(); else { window.SIAN._cartDirty = false; frame(run); }   // 2026-12-11: 이미 최신이면 iframe을 다시 읽지 않음(카페24가 수량 바꾼 뒤 스스로 다시 읽음), 다른 곳에서 담았으면 새로 읽음
+      return true;
+    };
+    // 수량 -+ (2026-12-11 사용자 지시 '너무 오래 걸림'): 화면 숫자·금액을 바로 바꾸고, 0.5초 동안 더 누르지 않으면 모아서 한 번에 카페24에 반영
+    var PEND = {}, PT = null;
+    var commit = function () {
+      PT = null; var ks = Object.keys(PEND); if (!ks.length) return;
+      var ch = PEND; 
+      if (!act(function (w, d) { ks.forEach(function (k) { var e = d.getElementById(k); if (e) e.value = ch[k]; }); w.Basket.modifyQuantity(); })) { PT = setTimeout(commit, 400); return; }
+      PEND = {};
     };
     POP.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
       if (t.classList.contains('s-cpx') || t.classList.contains('s-cpfold')) { POP.hidden = true; CB.classList.remove('on'); peek(); return; }
       var L = POP._L || [];
-      if (t.dataset.cq) { var x = L[+t.dataset.i]; if (!x) return; var v = Math.max(1, x.qty + +t.dataset.cq); act(function (w, d) { d.getElementById(x.qid).value = v; w.Basket.modifyQuantity(); }); }
-      if (t.dataset.cd) { var y = L[+t.dataset.cd]; if (!y) return; act(function (w, d) { [].slice.call(d.querySelectorAll('.xans-order-list input[type="checkbox"]')).forEach(function (c) { c.checked = c.id === y.cid; }); w.Basket.deleteBasket(); }); }
+      if (t.dataset.cq) { var x = L[+t.dataset.i]; if (!x) return; var mx = window.SIAN.qmax((CI && CI[x.no] || {}).stock), v = x.qty + +t.dataset.cq;
+        if (v > mx) { window.SIAN.toast('재고 ' + mx + '개까지 주문할 수 있습니다'); v = mx; }
+        v = Math.max(1, v); if (v === x.qty) return;
+        x.qty = v; x.sum = x.unit * v; PEND[x.qid] = v;
+        var c = t.closest('.s-cpc'); c.querySelector('.s-cpq b').textContent = v; c.querySelector('.s-cpm').textContent = won(x.sum); c.querySelector('[data-cq="-1"]').disabled = v <= 1;
+        clearTimeout(PT); PT = setTimeout(commit, 500); return; }
+      if (t.dataset.cd) { var y = L[+t.dataset.cd]; if (!y) return; t.closest('.s-cpc').style.opacity = '.4'; var del = function () { if (!act(function (w, d) { [].slice.call(d.querySelectorAll('.xans-order-list input[type="checkbox"]')).forEach(function (c) { c.checked = c.id === y.cid; }); w.Basket.deleteBasket(); })) setTimeout(del, 400); }; clearTimeout(PT); PT = null; if (Object.keys(PEND).length) { commit(); setTimeout(del, 400); } else del(); }
     });
     window.SIAN.cartOpen = function (show) { if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; load(); if (!FR) frame(); } };
     CB.addEventListener('click', function (e) { e.preventDefault(); window.SIAN.cartOpen(); });
