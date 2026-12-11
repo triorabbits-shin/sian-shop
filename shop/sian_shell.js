@@ -8,6 +8,16 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.SIAN.esc = esc;
   window.SIAN.search = function (q) { return P + '/product/search.html?keyword=' + encodeURIComponent(q); };
+  // 검색어 길이(사용자 지시 2026-12-11): 한글이 있으면 1글자 이상, 영문만·숫자만(또는 섞임)은 2글자 이상일 때만 검색(띄어쓰기는 세지 않음, 예: 7·a는 검색 안 함, 물·a1은 검색).
+  // 모자라면 보내지 않고 안내. 쇼핑몰 모든 검색창(keyword 입력칸)에 적용
+  window.SIAN.qok = function (q) { var t = String(q || '').replace(/\s+/g, ''); return /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(t) ? t.length >= 1 : t.length >= 2; };
+  document.addEventListener('submit', function (e) {
+    var f = e.target, k = f && f.querySelector && f.querySelector('input[name="keyword"]'); if (!k) return;
+    if (window.SIAN.qok(k.value)) return;
+    e.preventDefault(); e.stopPropagation();
+    var t = f.querySelector('.s-qmin'); if (!t) { t = document.createElement('span'); t.className = 's-qmin'; f.style.position = f.style.position || 'relative'; f.appendChild(t); }
+    t.textContent = '2글자 이상 입력해 주세요.'; clearTimeout(t._h); t._h = setTimeout(function () { t.remove(); }, 2500); k.focus();
+  }, true);
   /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 본인인증·사업자등록증은 결제할 때(사용자 지시 2026-12-10) */
   window.SIAN.addCart = function (items) {
     return items.reduce(function (pr, it) {

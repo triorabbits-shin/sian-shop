@@ -11,6 +11,7 @@
     var box = document.createElement('div'); box.id = 'sian-home'; box.innerHTML = '<div class="s-in s-sr"><div class="s-load">검색 데이터를 불러오는 중입니다…</div></div>';
     c.insertBefore(box, c.firstChild);
     var Q = (new URLSearchParams(location.search).get('keyword') || '').trim();
+    if (Q && !S.qok(Q)) { box.innerHTML = '<div class="s-in s-sr"><div class="s-empty">2글자 이상 입력해 주세요.</div></div>'; return; }
     // 검색 비교용(사용자 지시 2026-12-03): 대소문자·쉼표·하이픈·띄어쓰기 무시(N,N- = NN), ′=', 알콜=알코올, 다이=디, 트라이=트리
     // + 표기 차이(A): 하이드=히드, 사이드=시드, 나이트=니트, 아마이드=아미드, 폼=포름, (싸)사이클로=시클로, 아이소=이소, 뷰틸=부틸, 에터=에테르, 에스터=에스테르,
     //   글라이=글리, 카복=카르복, 싸이오·사이오=티오, -에인=-안(낱말 목록), 알미늄=알루미늄, sulph=sulf, aluminium=aluminum, caesium=cesium

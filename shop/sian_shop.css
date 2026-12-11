@@ -234,6 +234,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-doc p{opacity:.85;margin:0}
 .s-sr{padding:24px 20px 60px}
 .s-load,.s-empty{padding:40px;text-align:center;color:var(--s-sub)}
+.s-qmin{position:absolute;left:12px;top:calc(100% + 6px);z-index:50;background:#1f2937;color:#fff;font-size:13px;font-weight:400;padding:6px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .s-rh{margin-left:10px;color:#3a4656;font-weight:400}.s-rh b{color:var(--s-text);font-weight:700}
 .s-flt{border:1px solid var(--s-line);border-radius:14px;padding:14px 18px;margin-bottom:18px;background:#fff}
 .s-ft svg{vertical-align:-3px;margin-right:6px}
