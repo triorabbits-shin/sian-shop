@@ -153,7 +153,7 @@
       }
       function shipTag(it) {
         if (!it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의') return '';
-        var t = shipTxt(it.pk); return t ? '<span class="s-ship' + (t[1] ? ' today' : '') + '" data-ship="' + it.pk + '"' + (t[2] ? '' : ' hidden') + '>' + t[0] + '</span>' : '';   // 마감 뒤 16시 전(영업일)은 숨김(사용자 지시 2026-12-11)
+        var t = shipTxt(it.pk); return t ? '<span class="s-ship' + (t[1] ? ' today' : ' two') + '" data-ship="' + it.pk + '"' + (t[2] ? '' : ' hidden') + '>' + (t[1] ? t[0] : t[0].replace('오전발송', '<br>오전발송')) + '</span>' : '';   // 마감 뒤 16시 전(영업일)은 숨김(사용자 지시 2026-12-11)
       }
       var SHIPCOL = true, SHIPSIG = '', shipSig = function () { return ['SJ_', 'DJ_', 'DSP_'].map(function (p) { return (shipTxt(p + 'x') || []).join('/'); }).join('|'); };
       SHIPSIG = shipSig();
