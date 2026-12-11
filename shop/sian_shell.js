@@ -345,6 +345,8 @@
     d.querySelectorAll('.hzbar .main').forEach(function (m) { m.textContent = m.textContent.replace('유해물질 판정 자료 없음', '유해화학물질 판정 자료 없음'); });   // 표현 통일(사용자 지시 2026-12-11)
     var j = d.querySelector('#judge'), hz = d.querySelector('.hzbar'); if (!j || !hz || j.dataset.fold) return;
     j.dataset.fold = '1'; hz.parentNode.insertBefore(j, hz.nextSibling); j.hidden = true;
+    // 법정 고지·분류표시 상자도 판정 근거 안으로(사용자 지시 2026-12-11: '판정 근거 보기'를 누르면 함께 보임). 시약 용도 안내 줄은 원래 자리에 남김
+    [].slice.call(d.querySelectorAll('section.card')).forEach(function (sec) { var h = sec.querySelector('h3'); if (j.contains(sec) || !h || !/법정 고지|분류표시/.test(h.textContent)) return; var nt = sec.querySelector(':scope > .note'); if (nt) sec.parentNode.insertBefore(nt, sec); j.appendChild(sec); });
     hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; a.textContent = j.hidden ? '판정 근거 보기 ↓' : '판정 근거 접기 ↑'; }; }); }
   var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
