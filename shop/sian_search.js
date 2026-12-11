@@ -47,11 +47,11 @@
       while ((m = HLRX.exec(s))) { if (!m[0]) { HLRX.lastIndex++; continue; } out += esc(s.slice(last, m.index)) + '<mark class="s-hl">' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
       return out + esc(s.slice(last));
     }
-    fetch(S.B + 'shop/search.json?v=a029171b49')   /* a029171b49 = search.json 내용 해시(build가 넣음): 데이터가 바뀔 때만 다시 받음(2026-12-08, 예전엔 17분마다) */.then(function (r) { return r.json(); }).then(function (rows) {
+    fetch(S.B + 'shop/search.json?v=159814e4ad')   /* 159814e4ad = search.json 내용 해시(build가 넣음): 데이터가 바뀔 때만 다시 받음(2026-12-08, 예전엔 17분마다) */.then(function (r) { return r.json(); }).then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
         was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '', h: r[23] }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.hal = it.cls.indexOf('HAL') >= 0; it.strict = it.hz === 'Y' || it.hal; });
-      items.forEach(function (it) { if (it.h == null) it.h = N([it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // r[23] = 미리 만든 N() 값(search_norm, 2026-12-08), 없을 때만 여기서   // 포장(용량)도 검색(2026-11-28)
+      items.forEach(function (it) { if (it.h == null) it.h = N([it.name, it.syn, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // r[23] = 미리 만든 N() 값(search_norm, 2026-12-08), 없을 때만 여기서   // 포장(용량)도 검색(2026-11-28)
       // 함유량 % 검색(사용자 지시 2026-12-11): '80%'(정수) = 함유량 정수 부분이 같은 상품(99.80% -> 99), 없으면 ±5%p(75~85%, 가까운 순) /
       // '99.8%'(소수) = 같은 값만(99.8 = 99.80, 없으면 0건). 범위 '35~38%'는 범위 안이면 맞음, '≥99.5%'·'99+%'·'>99%'는 적힌 숫자. % 아닌 함유량(0.1N 등)·빈칸은 빠짐
       var PCTW = Q.split(/\s+/).filter(function (w) { return /^\d+(\.\d+)?%$/.test(w); });
@@ -75,7 +75,7 @@
         if (!it.nums) { it.nums = {}; String([it.name, it.syn, it.pk, it.maker, it.grade, it.content, it.packing].join(' ')).replace(/\d+(?:,\d{3})*(?:\.\d+)?/g, function (x) { it.nums[parseFloat(x.replace(/,/g, ''))] = 1; return x; }); }
         return it.nums;
       }
-      // CAS 모양 검색어(예 67-64-1)는 CAS 컬럼과만 정확히 비교(사용자 지시 2026-12-05: 하이픈 무시로 상품코드 DJ_7676-4125 등이 걸리던 문제)
+      // CAS 모양 검색어(예 67-64-1)는 CAS 컬럼과만 정확히 비교(사용자 지시 2026-12-05: 하이픈 무시로 상품코드 DJ_7676-4125 등이 걸리던 문제). 그 밖의 검색어는 CAS 컬럼을 보지 않음(2026-12-11: 하이픈 2개 꼴일 때만 CAS 검색)
       var CASQ = Q.split(/\s+/).filter(function (w) { return /^\d{2,7}-\d{2}-\d$/.test(w); }), casN = CASQ.map(N);
       var hits = toks.length || PCTQ.length ? items.filter(function (it) {
         var cs = CASQ.length ? String(it.cas || '').split(/[^\d-]+/) : [];
@@ -94,7 +94,7 @@
         var m = krHead(it.name), kr = m ? m[0] : '', rest = m ? m[1] : it.name;
         var en = rest.split(/,?\s+(?=[\d<>≥~]|\()/)[0].replace(/[,\s]+$/, '');
         // '상품명에서 찾음' 기준 = 화면에 보이는 제품명(국문 + 영문). 끝의 두 번째 국문 이름 등으로 걸리면 동의어로 표시(2026-11-28)
-        var disp = N(m ? kr + ' ' + en : it.name), other = N([it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join(' '));
+        var disp = N(m ? kr + ' ' + en : it.name), other = N([it.pk, it.maker, it.grade, it.content, it.packing].join(' '));
         var miss = toks.filter(function (t) { return disp.indexOf(t) < 0 && other.indexOf(t) < 0; });
         it.krN = kr; it.enN = m ? en : '';
         it.hitSyn = '';
