@@ -108,7 +108,7 @@
         if (last >= 0) w = w.slice(0, last + 1).concat(w.slice(last + 1).filter(function (x) { return !/[가-힣]/.test(x) && !/^[\d.]+$/.test(x); }));
         return w.join(' ').replace(/[,\s-]+$/, '').trim();
       }
-      // 발송 표시(사용자 결정 2026-11-29): 재고 있는 상품만. 마감 전 '오늘발송'(강조), 지나면 '내일오전발송', 다음 영업일이 모레 이후면 '월요일오전발송' 꼴. 화면에는 '오늘발송'만(2026-12-11)
+      // 발송 표시(사용자 결정 2026-11-29): 재고 있는 상품만. 마감 전 '오늘발송'(강조), 지나면 '내일오전발송', 다음 영업일이 모레 이후면 '월요일오전발송' 꼴. 화면 표시(2026-12-11): 오늘발송은 늘, 내일·○요일오전발송은 영업일 16시부터·주말·공휴일은 하루 종일
       var CUT = { SJ: 13 * 60 + 30, DJ: 10 * 60, DSP: 14 * 60 };
       var HOLI = ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-05', '2026-05-25', '2026-06-03', '2026-08-17', '2026-09-24', '2026-09-25', '2026-09-28', '2026-10-05', '2026-10-09', '2026-12-25',
         '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-05', '2027-05-13', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27'];   // 법정공휴일·대체공휴일(주말 제외)
@@ -116,15 +116,16 @@
         var sup = (pk.match(/^(SJ|DJ|DSP)_/) || [])[1]; if (!sup) return null;
         var k = new Date(Date.now() + 9 * 3600e3), ymd = function (d) { return d.toISOString().slice(0, 10); };
         var biz = function (d) { var w = d.getUTCDay(); return w > 0 && w < 6 && HOLI.indexOf(ymd(d)) < 0; };
-        if (biz(k) && k.getUTCHours() * 60 + k.getUTCMinutes() < CUT[sup]) return ['오늘발송', 1];
+        var m = k.getUTCHours() * 60 + k.getUTCMinutes();
+        if (biz(k) && m < CUT[sup]) return ['오늘발송', 1, 1];
         var d = new Date(k.getTime()), n = 0; do { d = new Date(d.getTime() + 864e5); n++; } while (!biz(d));
-        return [n === 1 ? '내일오전발송' : '일월화수목금토'.charAt(d.getUTCDay()) + '요일오전발송', 0];
+        return [n === 1 ? '내일오전발송' : '일월화수목금토'.charAt(d.getUTCDay()) + '요일오전발송', 0, !biz(k) || m >= 16 * 60 ? 1 : 0];   // 3번째 = 화면 표시: 영업일은 16시부터, 주말·공휴일은 하루 종일(사용자 지시 2026-12-11)
       }
       function shipTag(it) {
         if (!it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의') return '';
-        var t = shipTxt(it.pk); return t && t[1] ? '<span class="s-ship today" data-ship="' + it.pk + '">' + t[0] + '</span>' : '';   // '오늘발송'만 표시(사용자 지시 2026-12-11: 내일·월요일오전발송은 판매에 도움 안 됨)
+        var t = shipTxt(it.pk); return t ? '<span class="s-ship' + (t[1] ? ' today' : '') + '" data-ship="' + it.pk + '"' + (t[2] ? '' : ' hidden') + '>' + t[0] + '</span>' : '';   // 마감 뒤 16시 전(영업일)은 숨김(사용자 지시 2026-12-11)
       }
-      setInterval(function () { box.querySelectorAll('[data-ship]').forEach(function (e) { var t = shipTxt(e.dataset.ship); if (!t || !t[1]) e.remove(); else e.textContent = t[0]; }); }, 60000);
+      setInterval(function () { box.querySelectorAll('[data-ship]').forEach(function (e) { var t = shipTxt(e.dataset.ship); if (t) { e.textContent = t[0]; e.classList.toggle('today', !!t[1]); e.hidden = !t[2]; } }); }, 60000);
       function row(it) {
         var link = it.no ? P + '/product/detail.html?product_no=' + it.no : '';
         var nm = (link ? '<a class="s-pn" href="' + link + '">' + esc(it.name) + '</a>' : '<span class="s-pn off" title="상품 등록 준비중">' + esc(it.name) + '</span>');
