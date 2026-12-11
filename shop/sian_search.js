@@ -147,7 +147,9 @@
         if (!it.price || !it.ok || it.stock === '재고없음' || it.stock === '재고납기문의') return '';
         var t = shipTxt(it.pk); return t ? '<span class="s-ship' + (t[1] ? ' today' : '') + '" data-ship="' + it.pk + '"' + (t[2] ? '' : ' hidden') + '>' + t[0] + '</span>' : '';   // 마감 뒤 16시 전(영업일)은 숨김(사용자 지시 2026-12-11)
       }
-      setInterval(function () { box.querySelectorAll('[data-ship]').forEach(function (e) { var t = shipTxt(e.dataset.ship); if (t) { e.textContent = t[0]; e.classList.toggle('today', !!t[1]); e.hidden = !t[2]; } }); }, 60000);
+      var SHIPCOL = true, SHIPSIG = '', shipSig = function () { return ['SJ_', 'DJ_', 'DSP_'].map(function (p) { return (shipTxt(p + 'x') || []).join('/'); }).join('|'); };
+      SHIPSIG = shipSig();
+      setInterval(function () { var g = shipSig(); if (g !== SHIPSIG) { SHIPSIG = g; if (DRAWN) draw(); } }, 60000);   // 마감·16시가 지나 발송 표시가 바뀌면 다시 그림(발송 컬럼이 생기거나 사라짐, 2026-12-11)
       function row(it) {
         var link = it.no ? P + '/product/detail.html?product_no=' + it.no : '';
         var nm = (link ? '<a class="s-pn" href="' + link + '">' + esc(it.name) + '</a>' : '<span class="s-pn off" title="상품 등록 준비중">' + esc(it.name) + '</span>');
@@ -167,10 +169,12 @@
         var stk = '<span class="s-stk ' + dot + '"><i></i>' + esc(!it.price ? '재고납기문의' : (!it.ok ? '재고없음' : it.stock)) + '</span>';
         var mds = it.murl ? '<a class="s-doc3" href="' + it.murl + '" target="_blank" title="MSDS 보기">📄 MSDS</a>' : '';   // MSDS 없으면 단추 없음(사용자 지시 2026-12-10)
         return '<tr><td class="s-gb"><div class="s-tags">' + tags + '</div><div class="s-code">' + esc(it.pk) + '</div></td><td class="s-nm">' + '<div class="s-l1">' + tn + '</div><div class="s-l2">' + sub + '</div></td>' +
-          '<td class="s-l s-big">' + esc(it.content && it.content !== '-' ? it.content : '') + '</td><td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td><td class="s-c s-shipc">' + shipTag(it) + '</td><td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
+          '<td class="s-l s-big">' + esc(it.content && it.content !== '-' ? it.content : '') + '</td><td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td>' + (SHIPCOL ? '<td class="s-c s-shipc">' + shipTag(it) + '</td>' : '') + '<td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
       }
       function table(key, title, list) {
         var size = 20, pages = Math.max(1, Math.ceil(list.length / size)); if (PAGE[key] > pages) PAGE[key] = pages;
+        var rowsP = list.slice((PAGE[key] - 1) * size, PAGE[key] * size);
+        SHIPCOL = rowsP.some(function (it) { var t = shipTag(it) && shipTxt(it.pk); return t && t[2]; });   // 이 쪽에 보일 발송 정보가 없으면 발송 컬럼을 숨김(사용자 지시 2026-12-11)
         // 쪽 번호(사용자 지시 2026-11-27): 위·아래 모두, 쪽이 많으면 1 … 4 5 [6] 7 8 … 100 + 이전·다음
         var cur = PAGE[key], btn = function (p, t, cls) { return '<button type="button" data-k="' + key + '" data-p="' + p + '" class="' + (cls || '') + '"' + (t === undefined ? '' : ' aria-label="' + t + '"') + '>' + (t || p) + '</button>'; };
         var nums = [], lo = Math.max(1, cur - 2), hi = Math.min(pages, cur + 2);
@@ -180,8 +184,8 @@
         if (hi < pages) { if (hi < pages - 1) nums.push('<span class="s-dot">…</span>'); nums.push(btn(pages)); }
         var pg = pages < 2 ? '' : (cur > 1 ? btn(cur - 1, '‹', 'nav') : '') + nums.join('') + (cur < pages ? btn(cur + 1, '›', 'nav') : '');
         return '<div class="s-card"><div class="s-ch"><b>' + title + '</b><span>「' + esc(Q || '전체') + '」 ' + list.length.toLocaleString() + '건</span><span class="s-pg">' + pg + '</span></div>' +
-          (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">' + sh('name', '제품명') + '</th><th class="s-l">' + sh('cnt', '함유량') + '</th><th class="s-l">' + sh('pk', '포장') + '</th><th class="s-cc">' + sh('price', '판매가') + '</th><th class="s-cc">재고</th><th class="s-cc">발송</th><th class="s-cc">수량</th><th class="s-cc">장바구니</th><th class="s-cc">MSDS</th></tr></thead><tbody>' +   // 컬럼 타이틀 줄(사용자 지시 2026-12-03, 모바일은 숨김)
-            list.slice((PAGE[key] - 1) * size, PAGE[key] * size).map(row).join('') + '</tbody></table></div>' + (pg ? '<div class="s-pgb"><span class="s-pg">' + pg + '</span></div>' : '') : '<div class="s-empty">조건에 맞는 상품이 없습니다.</div>') + '</div>';
+          (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">' + sh('name', '제품명') + '</th><th class="s-l">' + sh('cnt', '함유량') + '</th><th class="s-l">' + sh('pk', '포장') + '</th><th class="s-cc">' + sh('price', '판매가') + '</th><th class="s-cc">재고</th>' + (SHIPCOL ? '<th class="s-cc s-shipc">발송</th>' : '') + '<th class="s-cc">수량</th><th class="s-cc">장바구니</th><th class="s-cc">MSDS</th></tr></thead><tbody>' +   // 컬럼 타이틀 줄(사용자 지시 2026-12-03, 모바일은 숨김)
+            rowsP.map(row).join('') + '</tbody></table></div>' + (pg ? '<div class="s-pgb"><span class="s-pg">' + pg + '</span></div>' : '') : '<div class="s-empty">조건에 맞는 상품이 없습니다.</div>') + '</div>';
       }
       function sh(k, t) { var on = SORT.k === k; return '<span class="s-sort' + (on ? ' on' : '') + '" data-sort="' + k + '" title="정렬">' + t + '<i><b class="' + (on && SORT.d > 0 ? 'on' : '') + '">▲</b><b class="' + (on && SORT.d < 0 ? 'on' : '') + '">▼</b></i></span>'; }
       // 컬럼 폭(사용자 결정 2026-11-29, PC만): 제품명 = 그 표의 가장 긴 이름 + 앞 24px + 뒤 48px(최대 이름 420px, 넘으면 두 줄),
@@ -220,11 +224,11 @@
           });
           pns.forEach(function (pn) { pn.style.whiteSpace = ''; });
           var W = tb.parentNode.getBoundingClientRect().width, nameW = Math.round(Math.min(bw, 420) + 24 + 48);
-          var FIX = [100, 92, 96, 64, 84], fixW = FIX.reduce(function (a, b) { return a + b; }, 0);   // 구분 · 발송 · 수량 · 장바구니 · MSDS
+          var ship = !!tb.querySelector('th.s-shipc'), FIX = [100, ship ? 92 : 0, 96, 64, 84], fixW = FIX.reduce(function (a, b) { return a + b; }, 0);   // 구분 · 발송 · 수량 · 장바구니 · MSDS
           nameW = Math.max(200, Math.min(nameW, W - fixW - 4 * 80));   // 화면이 좁으면 제품명 칸을 줄여(두 줄) 표가 넘치지 않게
           var each = Math.floor((W - nameW - fixW) / 4);
           var cg = document.createElement('colgroup');
-          [FIX[0], nameW, each, each, each, each, FIX[1], FIX[2], FIX[3], FIX[4]].forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+          [FIX[0], nameW, each, each, each, each].concat(ship ? [FIX[1]] : [], [FIX[2], FIX[3], FIX[4]]).forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); });
           tb.insertBefore(cg, tb.firstChild);
         });
       }
