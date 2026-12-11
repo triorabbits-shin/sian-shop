@@ -29,7 +29,7 @@
       .sort(function (a, b) { return b[0].length - a[0].length; });
     var SEP = '[\\s,\\-‐‑–]*', reE = function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
     var HLRX = (function () {
-      var ps = Q.split(/\s+/).map(function (w) {
+      var ps = Q.split(/\s+/).filter(function (w) { return !/^\d+(\.\d+)?%$/.test(w); }).map(function (w) {   // 함유량 % 검색어는 글자 강조 안 함(2026-12-11: 80%가 99.80%에 칠해지던 문제)
         var t = N(w), out = [], i = 0;
         while (i < t.length) {
           var g = null; for (var k = 0; k < EQ.length; k++) if (t.substr(i, EQ[k][0].length) === EQ[k][0]) { g = EQ[k]; break; }
@@ -51,13 +51,34 @@
         was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '', h: r[23] }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.hal = it.cls.indexOf('HAL') >= 0; it.strict = it.hz === 'Y' || it.hal; });
       items.forEach(function (it) { if (it.h == null) it.h = N([it.name, it.syn, it.cas, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // r[23] = 미리 만든 N() 값(search_norm, 2026-12-08), 없을 때만 여기서   // 포장(용량)도 검색(2026-11-28)
-      var toks = Q.split(/\s+/).map(N).filter(Boolean), ql = N(Q);
+      // 함유량 % 검색(사용자 지시 2026-12-11): '80%'(정수) = 함유량 정수 부분이 같은 상품(99.80% -> 99), 없으면 ±5%p(75~85%, 가까운 순) /
+      // '99.8%'(소수) = 같은 값만(99.8 = 99.80, 없으면 0건). 범위 '35~38%'는 범위 안이면 맞음, '≥99.5%'·'99+%'·'>99%'는 적힌 숫자. % 아닌 함유량(0.1N 등)·빈칸은 빠짐
+      var PCTW = Q.split(/\s+/).filter(function (w) { return /^\d+(\.\d+)?%$/.test(w); });
+      var PCTQ = PCTW.map(function (w) { var v = w.slice(0, -1); return { v: parseFloat(v), dec: v.indexOf('.') >= 0 }; }), PCTNEAR = false;
+      function pctOf(c) {
+        c = String(c || ''); if (c.indexOf('%') < 0) return null;
+        var m = c.match(/(\d+(?:\.\d+)?)\s*[~∼-]\s*(\d+(?:\.\d+)?)\s*%/); if (m) return [parseFloat(m[1]), parseFloat(m[2])];
+        m = c.match(/(\d+(?:\.\d+)?)\s*\+?\s*%/); return m ? [parseFloat(m[1]), parseFloat(m[1])] : null;
+      }
+      function pctHit(it, q, near) {
+        var r = pctOf(it.content); if (!r) return false;
+        if (q.dec) return !near && r[0] - 1e-9 <= q.v && q.v <= r[1] + 1e-9;
+        var lo = Math.floor(r[0]), hi = Math.floor(r[1]);
+        return near ? hi >= q.v - 5 && lo <= q.v + 5 : lo <= q.v && q.v <= hi;
+      }
+      function pctDist(it) { var r = pctOf(it.content) || [0, 0], lo = Math.floor(r[0]), hi = Math.floor(r[1]), d = 0; PCTQ.forEach(function (q) { d += q.v < lo ? lo - q.v : q.v > hi ? q.v - hi : 0; }); return d; }
+      var toks = Q.split(/\s+/).filter(function (w) { return PCTW.indexOf(w) < 0; }).map(N).filter(Boolean), ql = N(Q);
       // CAS 모양 검색어(예 67-64-1)는 CAS 컬럼과만 정확히 비교(사용자 지시 2026-12-05: 하이픈 무시로 상품코드 DJ_7676-4125 등이 걸리던 문제)
       var CASQ = Q.split(/\s+/).filter(function (w) { return /^\d{2,7}-\d{2}-\d$/.test(w); }), casN = CASQ.map(N);
-      var hits = toks.length ? items.filter(function (it) {
+      var hits = toks.length || PCTQ.length ? items.filter(function (it) {
         var cs = CASQ.length ? String(it.cas || '').split(/[^\d-]+/) : [];
         return CASQ.every(function (c) { return cs.indexOf(c) >= 0; }) && toks.every(function (t) { return casN.indexOf(t) >= 0 || it.h.indexOf(t) >= 0; });
       }) : items;
+      if (PCTQ.length) {   // 정확히 맞는 함유량 먼저, 없고 모두 정수 검색이면 ±5%p
+        var pex = hits.filter(function (it) { return PCTQ.every(function (q) { return pctHit(it, q, false); }); });
+        if (!pex.length && PCTQ.every(function (q) { return !q.dec; })) { PCTNEAR = true; pex = hits.filter(function (it) { return PCTQ.every(function (q) { return pctHit(it, q, true); }); }); }
+        hits = pex;
+      }
       var krHead = function (nm) { var w = String(nm || '').split(' '), i = 0; while (i < w.length && /[가-힣]/.test(w[i])) i++; return i && i < w.length ? [w.slice(0, i).join(' '), w.slice(i).join(' ')] : null; };
       // 동의어로 걸린 경우(사용자 결정 2026-11-28): 목록 제품명은 상품명 그대로, 걸린 동의어는 아래 작은 줄 맨 앞에 배경색으로.
       // 검색물질 칩 = 국문 검색: 위 국문 동의어(없으면 상품명 국문) / 아래 상품명 영문, 영문 검색: 위 상품명 국문 / 아래 검색어 든 상품명 영문(없으면 영문 동의어)
@@ -217,6 +238,7 @@
         var isList = /list\.html/.test(location.pathname), label = isList ? document.title.split(' - ')[0] : (Q || '전체 상품');
         var h = '';   // 결과 줄은 검색필터 제목 줄로 합침(사용자 지시 2026-12-07)
         var rh = '<span class="s-rh">「<b>' + esc(label) + '</b>」 ' + (isList ? '상품' : '통합검색 결과') + ' <b>' + hits.length.toLocaleString() + '</b>건</span>';
+        if (PCTNEAR) rh += '<span class="s-pnear">· 함유량 ' + PCTQ.map(function (q) { return q.v + '%'; }).join(' ') + '인 상품이 없어 ' + PCTQ.map(function (q) { return (q.v - 5) + '~' + (q.v + 5) + '%'; }).join(' ') + '를 가까운 순으로 보여 줍니다</span>';
         h += '<div class="s-flt"><div class="s-ft"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>검색필터 ' + rh + '<small>· 검색 결과 내 재검색</small></div>';
         G.forEach(function (g) {
           var cnt = {}; filt(g[0]).forEach(function (it) { g[2](it).forEach(function (v) { if (v) cnt[v] = (cnt[v] || 0) + 1; }); });
@@ -248,7 +270,7 @@
         var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], parseFloat(m[1]) * PKU[m[2]][1]] : [3, 0]; };
         var tod = function (x) { var t = shipTag(x) && shipTxt(x.pk); return t && t[1] ? 0 : 1; };   // 오늘발송 먼저(사용자 지시 2026-12-07)
         var list = filt(null).sort(function (a, b) {
-          return tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
+          return (PCTNEAR ? pctDist(a) - pctDist(b) : 0) || tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || bad(a) - bad(b) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
             String(a.packing).localeCompare(String(b.packing)) || cnt(b) - cnt(a) || a.pk.localeCompare(b.pk);
         });
         if (SORT.k) {   // 머리 정렬: 값 없는 상품(함유량 표기 없음·가격문의)은 방향과 상관없이 맨 뒤, 같으면 기본 순서
