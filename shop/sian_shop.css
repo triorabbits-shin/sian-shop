@@ -603,7 +603,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-bb button:disabled{background:#eef0f3;color:#9aa4b2;border-color:#e3e7ee;cursor:not-allowed}
 .s-oth{padding:10px 16px;border-top:1px solid var(--s-line);font-size:13px;color:#4a5566;background:#fafbfd}
 #sian-pd .s-oth a{color:var(--s-blue);font-weight:700;margin-left:6px}
-@media (max-width:900px){.s-pdg{grid-template-columns:1fr}.s-info{grid-template-columns:repeat(2,minmax(0,1fr))}.s-side{position:static}}
+@media (max-width:900px){.s-pdg{grid-template-columns:1fr}.s-info{grid-template-columns:repeat(2,minmax(0,1fr))}.s-info div:first-child,.s-info div:last-child{grid-column:span 2}.s-side{position:static}}
 
 .s-sz{grid-template-columns:auto 1fr auto auto}
 .s-sz:not(:has(.s-ck)){grid-template-columns:1fr auto auto}
