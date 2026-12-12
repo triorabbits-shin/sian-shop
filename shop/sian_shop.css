@@ -691,7 +691,8 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 .s-pp .ptiles.phys2 .v.hd{font-size:19px;color:var(--s-navy)}   /* 성상·색상·냄새 */
 .s-pp .ptiles .pf sub{font-size:.72em;line-height:0}
 .s-pp .ptiles .pf.im{grid-column:3;grid-row:span 3;text-align:left}   /* 구조식 그림 칸은 둘째 줄부터 오른쪽(사용자 지시 2026-12-12), 왼쪽 빈 자리는 다음 항목이 채움(dense) */
-.s-pp .ptiles .pf img{display:block;width:100%;max-width:190px;margin:4px auto 0;mix-blend-mode:multiply;filter:brightness(1.045)}
+.s-pp .ptiles .pf.im{display:flex;flex-direction:column}
+.s-pp .ptiles .pf img{display:block;width:auto;height:auto;max-width:100%;max-height:200px;margin:auto}
 .s-pp .psub{font-size:13px;font-weight:800;color:var(--s-navy);margin:16px 0 8px}
 .s-pp h2+.psub{margin-top:0}
 .s-pp .psub small{font-weight:400;color:#6b7685;margin-left:4px}
