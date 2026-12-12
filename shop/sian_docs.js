@@ -6,7 +6,7 @@
 (function () {
   var S = window.SIAN = window.SIAN || {}; if (S.docs) return;
   // 공급자 정보는 여기 한 곳(양식 엑셀 값)
-  var SUP = { no: '216-87-01911', name: '㈜세마리토끼', ceo: '임현영', addr: '서울특별시 구로구 디지털로33길 55 이앤씨벤처드림타워2차 1104호', tel: '010-3242-8217' };
+  var SUP = { no: '216-87-01911', name: '㈜세마리토끼', ceo: '임현영', addr: '서울특별시 구로구 디지털로33길 55 이앤씨벤처드림타워2차 1104호', tel: '010-2135-5533' };
   var VALID = 14;      // 견적 유효기간(일) - 양식: 11/16 견적, 11/30까지
   var W = 785.4, H = 1110.9, K = 2.6, ROWS = 20, LAST = 17;   // 좌표 = 95dpi, K배로 그림(약 250dpi). 마지막 쪽은 18번 줄이 반품 안내라 17줄까지
   var FONT = '"Malgun Gothic","Noto Sans KR","Apple SD Gothic Neo",sans-serif';
