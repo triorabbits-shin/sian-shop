@@ -682,32 +682,32 @@ h2.s-msdsh .sian-msds-btn{margin:0;line-height:1}
 h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;padding:6px 16px!important}
 
 /* '물성·특성' 상자를 위쪽 상품 정보 표 아래로 옮긴 자리(2026-12-12). sian_detail.css 는 #sian-detail 안에만 적용돼 같은 모양을 여기 둠 */
-.s-pp{margin-top:14px}
+#sian-detail .s-pp{margin:0 0 16px}
 /* 시안 1-2(사용자 결정 2026-12-12): 남색 테두리, 파란 윗선과 큰 제목(흰 바탕), 옅은 하늘색 몸통, 흰색 칩 */
-.s-pp section.props{background:#e6f1fc;border:2px solid var(--s-navy);border-radius:14px;padding:0 14px 16px;margin:0;overflow:hidden}
-.s-pp section.props>h2{margin:0 -14px 14px;padding:16px 20px;background:#fff;border-top:4px solid #1d5fd1;font-size:24px;font-weight:800;line-height:1.4;color:var(--s-navy)}
-.s-pp section.props>h2 small{font-size:12px;font-weight:500;color:#5b6778;margin:0 auto 0 -2px;padding-top:6px}
-.s-pp section.props>h2:not(.s-msdsh) small{margin-left:10px}
-.s-pp .ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.s-pp .ptiles>div{background:#fff;border-radius:10px;padding:12px 16px;overflow-wrap:anywhere}
-.s-pp .ptiles .k{font-size:12px;color:#6b7685}
-.s-pp .ptiles .v{font-weight:700;margin-top:1px}
-.s-pp .ptiles.phys2{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense}   /* 한 줄 3칸, 첫 줄 = 성상·색상·냄새(사용자 지시 2026-12-12) */
-.s-pp .ptiles.phys2 .v{font-weight:700;font-size:15px;line-height:1.45;word-break:keep-all}
-.s-pp .ptiles .pf sub{font-size:.72em;line-height:0}
-.s-pp .ptiles .pf.im{grid-column:3;grid-row:span 3;text-align:left}   /* 구조식 그림 칸은 둘째 줄부터 오른쪽(사용자 지시 2026-12-12), 왼쪽 빈 자리는 다음 항목이 채움(dense) */
-.s-pp .ptiles .pf.im{display:flex;flex-direction:column}
-.s-pp .ptiles .pf img{display:block;width:auto;height:auto;max-width:100%;max-height:200px;margin:auto;padding-top:10px;box-sizing:content-box}
-.s-pp .psub{font-size:13px;font-weight:800;color:var(--s-navy);margin:16px 0 8px}
-.s-pp h2+.psub{margin-top:0}
-.s-pp .psub small{font-weight:400;color:#6b7685;margin-left:4px}
-.s-pp .syntags{display:flex;flex-wrap:wrap;gap:6px}
-.s-pp .syntags span{border:1px solid var(--s-line);background:#fff;border-radius:14px;padding:3px 10px;font-size:13px}
-.s-pp .src,.s-pp .sug,.s-pp .wstag{display:none!important}
-#sian-pd .s-pp .sian-msds-btn a{color:#1d5fd1}
-@media (max-width:900px){.s-pp .ptiles,.s-pp .ptiles.phys2{grid-template-columns:repeat(2,minmax(0,1fr))}.s-pp .ptiles .pf.im{grid-column:2}}
-@media (max-width:600px){.s-pp section.props>h2{padding:14px 18px}.s-pp section.props>h2:not(.s-msdsh) small,.s-pp section.props>h2.s-msdsh small{padding-top:0}.s-pp section.props>h2.s-msdsh{flex-wrap:wrap;gap:0 12px;position:relative;padding-right:110px}.s-pp section.props>h2.s-msdsh small{flex:1 0 100%;margin:0}.s-pp section.props>h2.s-msdsh .sian-msds-btn{position:absolute;right:18px;top:50%;transform:translateY(-50%)}.s-pp .ptiles>div{padding:11px 14px}}
-.s-pp .ptiles .pf.im:first-child:nth-last-child(-n+2){grid-column:auto}   /* 다른 항목이 0~1개뿐이면(MSDS 없는 상품) 왼쪽부터 */
+#sian-detail .s-pp section.props{background:#e6f1fc;border:2px solid var(--s-navy);border-radius:14px;padding:0 14px 16px;margin:0;overflow:hidden}
+#sian-detail .s-pp section.props>h2{margin:0 -14px 14px;padding:16px 20px;background:#fff;border-top:4px solid #1d5fd1;font-size:24px;font-weight:800;line-height:1.4;color:var(--s-navy)}
+#sian-detail .s-pp section.props>h2 small{font-size:12px;font-weight:500;color:#5b6778;margin:0 auto 0 -2px;padding-top:6px}
+#sian-detail .s-pp section.props>h2:not(.s-msdsh) small{margin-left:10px}
+#sian-detail .s-pp .ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#sian-detail .s-pp .ptiles>div{background:#fff;border-radius:10px;padding:12px 16px;overflow-wrap:anywhere}
+#sian-detail .s-pp .ptiles .k{font-size:12px;color:#6b7685}
+#sian-detail .s-pp .ptiles .v{font-weight:700;margin-top:1px}
+#sian-detail .s-pp .ptiles.phys2{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense}   /* 한 줄 3칸, 첫 줄 = 성상·색상·냄새(사용자 지시 2026-12-12) */
+#sian-detail .s-pp .ptiles.phys2 .v{font-weight:700;font-size:15px;line-height:1.45;word-break:keep-all}
+#sian-detail .s-pp .ptiles .pf sub{font-size:.72em;line-height:0}
+#sian-detail .s-pp .ptiles .pf.im{grid-column:3;grid-row:span 3;text-align:left}   /* 구조식 그림 칸은 둘째 줄부터 오른쪽(사용자 지시 2026-12-12), 왼쪽 빈 자리는 다음 항목이 채움(dense) */
+#sian-detail .s-pp .ptiles .pf.im{display:flex;flex-direction:column}
+#sian-detail .s-pp .ptiles .pf img{display:block;width:auto;height:auto;max-width:100%;max-height:200px;margin:auto;padding-top:10px;box-sizing:content-box}
+#sian-detail .s-pp .psub{font-size:13px;font-weight:800;color:var(--s-navy);margin:16px 0 8px}
+#sian-detail .s-pp h2+.psub{margin-top:0}
+#sian-detail .s-pp .psub small{font-weight:400;color:#6b7685;margin-left:4px}
+#sian-detail .s-pp .syntags{display:flex;flex-wrap:wrap;gap:6px}
+#sian-detail .s-pp .syntags span{border:1px solid var(--s-line);background:#fff;border-radius:14px;padding:3px 10px;font-size:13px}
+#sian-detail .s-pp .src,#sian-detail .s-pp .sug,#sian-detail .s-pp .wstag{display:none!important}
+#sian-detail .s-pp .sian-msds-btn a{color:#1d5fd1}
+@media (max-width:900px){#sian-detail .s-pp .ptiles,#sian-detail .s-pp .ptiles.phys2{grid-template-columns:repeat(2,minmax(0,1fr))}#sian-detail .s-pp .ptiles .pf.im{grid-column:2}}
+@media (max-width:600px){#sian-detail .s-pp section.props>h2{padding:14px 18px}#sian-detail .s-pp section.props>h2:not(.s-msdsh) small,#sian-detail .s-pp section.props>h2.s-msdsh small{padding-top:0}#sian-detail .s-pp section.props>h2.s-msdsh{flex-wrap:wrap;gap:0 12px;position:relative;padding-right:110px}#sian-detail .s-pp section.props>h2.s-msdsh small{flex:1 0 100%;margin:0}#sian-detail .s-pp section.props>h2.s-msdsh .sian-msds-btn{position:absolute;right:18px;top:50%;transform:translateY(-50%)}#sian-detail .s-pp .ptiles>div{padding:11px 14px}}
+#sian-detail .s-pp .ptiles .pf.im:first-child:nth-last-child(-n+2){grid-column:auto}   /* 다른 항목이 0~1개뿐이면(MSDS 없는 상품) 왼쪽부터 */
 
 /* 위쪽 상품 정보 폭 = 아래쪽 상세 폭(넓은 쪽)에 맞춤(사용자 지시 2026-12-12). PC 구매 상자가 따라다닐 때 아래쪽 여백 424 = 360 + 간격 64 */
 #sian-pd{max-width:none!important;padding-left:0!important;padding-right:0!important}
