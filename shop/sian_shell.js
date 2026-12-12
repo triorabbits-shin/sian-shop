@@ -410,7 +410,7 @@
     // 사업자구매인증 상자도 같은 단추로 접고 폄(기본 접힘, 사용자 지시 2026-12-12)
     d.querySelectorAll('.sian-auth').forEach(function (b) { var c = b.querySelector('.s-acards'), a = b.querySelector('a.go'); if (!c || !a) return; a.removeAttribute('onclick');
       var set = function (o) { c.style.display = o ? 'grid' : 'none'; a.setAttribute('aria-expanded', o); a.innerHTML = o ? '<i>▴</i>상세정보접기' : '<i>▾</i>상세정보보기'; };
-      a.onclick = function (e) { e.preventDefault(); set(c.style.display === 'none'); }; set(false); });
+      a.onclick = function (e) { e.preventDefault(); set(c.style.display === 'none'); }; set(true); });
     hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; lab(); }; var lab = function () { a.innerHTML = j.hidden ? '<i>▾</i>상세정보보기' : '<i>▴</i>상세정보접기'; }; lab(); }); }   // 장바구니 펼침 단추와 같은 모양(사용자 지시 2026-12-12)
   var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); propsMove(); msdsTop(); emptyFix(); banFix(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
