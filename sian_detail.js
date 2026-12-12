@@ -164,25 +164,13 @@ function exposeBox() {
    <div class="note">출처: ${from}</div></section>`;
 }
 
-// 다른 곳과 겹치는 것은 뺌(사용자 지시 2026-12-12): CAS = 위쪽 상품 정보, 법령·고시 분류 표 = 판정 근거(judgeBox, 전체 상품 대조로 모두 같음), 물질명은 상품명·이명에 없는 이름만 보임. 남는 것이 없으면 구역을 만들지 않음
-function publicBox(n) {
-  const s = SUB || { keco: null, nics: [] }, k = s.keco || {}, ni = s.nics[0] || {};
-  const nz = v => String(v || '').replace(/[\s\-,()]/g, '').toLowerCase(), seen = nz(n[0] + '|' + n[1]);
-  const extra = v => [...new Set(String(v || '').split(/\s*\|\s*/).filter(x => x && !seen.includes(nz(x))))].join(' | ');
-  const rows = [['국문 물질명', extra(k.name_kr || ni.ni_kr)], ['영문 물질명', extra(k.name_en || ni.ni_en)], ['기존화학물질 번호', k.ke]].filter(r => r[1]);
-  if (!rows.length) return '';   // 노출 시 증상은 exposeBox
-  return `<section class="card box"><h2>정부 공공데이터 기반 화학물질 안전·규제 정보</h2>
-   ${rows.length ? `<dl class="kv">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}
-   <div class="note">출처: 한국환경공단 화학물질 정보 조회 서비스 · 화학물질안전원 화학물질 안전관리정보 ${src('substance/' + shard(D.cas, MANIFEST.shards.substance) + '.json')}</div></section>`;
-}
-
 function infoTab(n, p) {
   const m = M || {};
   const kinds = [...new Set((D.judge || []).filter(j => j.jd_res === '해당').map(j => j.jd_kind || j.jd_cls))];
   const pict = (m.ghs_pict || '').split(/\s*\|\s*|\s+/).filter(x => /^GHS0\d$/.test(x));
   // 기본정보 표·탭 삭제(사용자 지시 2026-12-11: 위쪽 상품 정보와 겹침). 유해화학물질 법정 고지·분류표시가 있으면 그 상자만, 없으면 시약 용도 안내만
   const legal = D.hazard_yn === 'Y' || m.ghs_signal || pict.length || m.ghs_class;
-  if (!legal) return '';   // 2026-12-11: 법정 고지·분류표시 상자는 판정 근거(#judge) 안에 넣어 '판정 근거 보기'를 누를 때 보임, 시약 용도 안내는 usageNote()
+  if (!legal) return '';   // 2026-12-11: 법정 고지·분류표시 상자는 판정 근거(#judge) 안에 넣어 '판정 근거 보기'를 누를 때 보임, 시약 용도 안내·정부 공공데이터 구역은 삭제(2026-12-12)
   return `<section class="card box">
    ${D.hazard_yn === 'Y' ? `<h3 style="font-size:15px;margin:18px 0 6px">유해화학물질등 판매자 법정 고지</h3>
     <dl class="kv"><dt>유해화학물질 해당 여부</dt><dd>${ws('문구')}이 제품은 유해화학물질등에 해당합니다.</dd><dt>유해화학물질 구분</dt><dd>${val(kinds.join(' · '), '유해물질판정상세/해당 분류')}</dd>
@@ -194,8 +182,6 @@ function infoTab(n, p) {
     ${m.ghs_p ? `<details style="margin-top:8px"><summary>예방조치문구</summary><div style="white-space:pre-line;font-size:13px">${esc(m.ghs_p)}</div></details>` : ''}` : ''}
    </section>`;
 }
-
-function usageNote() { return `<div class="note">${ws('문구')}시약 용도: 시험용ㆍ연구용ㆍ검사용 시약은 해당 용도로만 사용하여야 합니다.</div>`; }
 
 // 등급 안내 (2026-11-23): 상품 등급마다 영문 이름·국문 뜻(대정 사이트 등급 설명으로 만든 data/grades.json), 아래에 주요 등급 표
 // 보강(2026-11-23): grades.json = {g: {등급: [영문, 국문, 분류, 용도]}, groups, ladder}. 표는 분류별로 전체 등급, 용도 컬럼, 순도 순서 막대
@@ -227,7 +213,7 @@ function gradeBox() {
 
 function draw() {
   const n = nameOf(CODE), p = [0, 0, 0, '', 0];
-  ROOT.innerHTML = `${hazardBar()}<div id="judge" hidden>${judgeBox(n)}${infoTab(n, p)}</div>${authBox()}${propsBox(n, p)}${msdsBox(n)}${exposeBox()}${publicBox(n)}${usageNote()}${gradeBox()}`;
+  ROOT.innerHTML = `${hazardBar()}<div id="judge" hidden>${judgeBox(n)}${infoTab(n, p)}</div>${authBox()}${propsBox(n, p)}${msdsBox(n)}${exposeBox()}${gradeBox()}`;
 }
 (async () => {
   try {

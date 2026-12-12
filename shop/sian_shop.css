@@ -749,6 +749,3 @@ html.sian-pd-on .xans-product-additional>.tabProduct{margin-bottom:24px!importan
 .s-cgrp .s-cond.hal{background:#fff8ec;border-left-color:#e08a1e}
 .s-cgrp .s-cond.lim{background:#f6f4ff;border-left-color:#7a63e0}
 @media (max-width:900px){.s-cgrp{padding:12px 9px 9px}}
-
-/* '시약 용도' 안내 글과 위아래 상자 사이 여백(사용자 지시 2026-12-12) */
-#sian-detail>.note{margin:18px 0 24px!important;padding:0 4px}

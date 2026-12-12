@@ -126,11 +126,11 @@
 #sian-detail .gall tr.on td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
 #sian-detail .ws{position:relative;outline:2px dashed #e08a00;outline-offset:3px}
 #sian-detail .ws>.wstag{position:absolute;top:-12px;left:6px;margin:0;z-index:2}
-#sian-detail .xp .xh,#sian-detail .xp .xr{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+#sian-detail .xp .xh,#sian-detail .xp .xr{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);column-gap:44px}
 #sian-detail .xp .xh{padding:9px 0;border-bottom:2px solid #dfe5ee;font-size:13px}
 #sian-detail .xp .xh b:first-of-type{color:#b45309}
 #sian-detail .xp .xh b:last-of-type{color:#15803d}
-#sian-detail .xp .xr{padding:12px 0;border-bottom:1px solid #eef0f4}
+#sian-detail .xp .xr{padding:14px 0 22px;border-bottom:1px solid #eef0f4}
 #sian-detail .xp .xk{font-weight:700;font-size:13px;color:#2b3a52;line-height:1.6}
 #sian-detail .xp .xs,#sian-detail .xp .xa{line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line}
 #sian-detail .xp .xs{white-space:normal}
