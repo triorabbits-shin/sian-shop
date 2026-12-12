@@ -692,3 +692,8 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 .s-pp .src,.s-pp .sug,.s-pp .wstag{display:none!important}
 #sian-pd .s-pp .sian-msds-btn a{color:#1d5fd1}
 @media (max-width:900px){.s-pp .ptiles,.s-pp .ptiles.phys2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 위쪽 상품 정보 폭 = 아래쪽 상세 폭(넓은 쪽)에 맞춤(사용자 지시 2026-12-12). PC 구매 상자가 따라다닐 때 아래쪽 여백 424 = 360 + 간격 64 */
+#sian-pd{max-width:none!important;padding-left:0!important;padding-right:0!important}
+#sian-pd .s-crumb{padding-left:14px}
+html.sian-rail-on #sian-pd .s-pdg{gap:64px}
