@@ -757,3 +757,4 @@ html.sian-pd-on .xans-product-additional>.tabProduct{margin-bottom:24px!importan
 #sian-pd .s-info{position:relative}
 #sian-pd .s-info .s-msdsq{position:absolute;top:0;right:0;min-height:34px;padding:0 18px;border:1px solid #1d5fd1;border-radius:6px;background:#fff;color:#1d5fd1;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif!important;font-size:14px;font-weight:700;line-height:1;cursor:pointer}   /* 위쪽 MSDS 단추, MSDS 있는 상품만(사용자 지시 2026-12-12) */
 #sian-pd .s-info .s-msdsq:hover{background:#eef4ff}
+html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매 조건 상자와 탭 사이 104 -> 78px(25% 줄임, 사용자 지시 2026-12-12). 78 = 54 + #sian-pd 아래 여백 24 */
