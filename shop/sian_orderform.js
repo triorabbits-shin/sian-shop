@@ -184,7 +184,7 @@
     var S = window.SIAN, hal = ST.hal > 0, cnt = ST.hz || ST.hal, box = document.createElement('div'); box.id = 's-auth'; box.className = 's-auth';
     box.innerHTML = '<b>사업자 구매 확인 · 유해화학물질 ' + cnt + '개' + (hal ? ' (19세 미만 구매 불가 상품 포함)' : '') + '</b>' +
       '<span>유해화학물질은 <strong>사업자만</strong> 구매할 수 있습니다(개인 구매 불가). 아래 두 가지를 모두 마쳐야 결제할 수 있고, 등록증 확인이 끝나야 출고됩니다.</span>' +
-      '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매자 본인 명의 휴대폰으로 인증합니다. 19세 미만은 주문할 수 없습니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
+      '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매담당자 본인 명의 휴대폰으로 인증합니다. 19세 미만은 주문할 수 없습니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
       '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자등록번호를 적고, 등록증 PDF를 메일로 보내 주세요. 받는 주소 ' + S.esc(S.MAIL) + '</em>' +
       '<div class="s-gr"><input id="s_bname" maxlength="40" placeholder="상호 · 학교/기관명"><input id="s_bno" maxlength="12" inputmode="numeric" placeholder="사업자등록번호 10자리"><button type="button">메일로 제출하기</button></div><em class="s-gn"></em>' +
       '<label><input type="checkbox" id="s_bsent"> 사업자등록증을 메일로 보냈습니다</label></div></div>';
