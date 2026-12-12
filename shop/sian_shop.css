@@ -653,3 +653,6 @@ html.sian-pd-on .tabProduct ul li a span{display:inline-block;min-width:16px;hei
 html.sian-pd-on .tabProduct ul li.selected a span{background:rgba(255,255,255,.22)!important;color:#fff!important}
 html.sian-pd-on .tabProduct ul li a span{position:static!important;top:auto!important;right:auto!important;margin:0!important}
 html.sian-pd-on .tabProduct{position:static!important;top:auto!important}   /* 스킨의 sticky(따라다님) 끔, 사용자 지시 2026-11-28 */
+
+/* 판정 근거 표: 긴 항목 이름(2026-12-12) */
+#sian-detail #judge dl.kv{grid-template-columns:165px 1fr}

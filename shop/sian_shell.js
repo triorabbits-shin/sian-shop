@@ -355,6 +355,7 @@
     [].slice.call(d.querySelectorAll('section.card')).forEach(function (sec) { var h = sec.querySelector('h3'); if (j.contains(sec) || !h || !/법정 고지|분류표시/.test(h.textContent)) return; var nt = sec.querySelector(':scope > .note'); if (nt) sec.parentNode.insertBefore(nt, sec); j.appendChild(sec); });
     // 본인인증(성인) 묶음(사용자 지시 2026-12-11, 2026-12-12 이름 변경): 막대의 '구매인증 필요' 태그를 빼고, 판정 근거 안의 구매절차 상자를 같은 막대 모양 묶음으로 바꿔 판정 근거 바로 다음에
     [].slice.call(d.querySelectorAll('small,div,p,li')).forEach(function (e) { if (!e.children.length && /구매자격 확인/.test(e.textContent)) e.textContent = e.textContent.replace('구매자격 확인', '본인인증(성인)·사업자등록증 확인'); });
+    d.querySelectorAll('dl.kv dt').forEach(function (e) { var v = { '해당 사실': '유해화학물질 해당 여부', '세부 분류': '유해화학물질 구분', '판정 기준': '함량기준' }[e.textContent.trim()]; if (v) e.textContent = v; });   // 이름 변경(사용자 지시 2026-12-12)
     var at = hz.querySelector('.t.auth'); if (at) at.remove();
     [].slice.call(j.querySelectorAll('section.card')).forEach(function (sec) { var h = sec.querySelector('h2'); if (!h || h.textContent.indexOf('구매절차') < 0) return; var st = sec.querySelector('.steps'); if (!st) return;
       var bx = document.createElement('div'); bx.className = 'hzbar y sian-auth'; bx.style.cssText = 'flex-direction:column;align-items:stretch;gap:10px';
