@@ -134,6 +134,11 @@
 #sian-detail .expo details[open] summary::before{content:'▾'}
 #sian-detail .expo details[open] summary{border-bottom:1px solid #eef0f4}
 #sian-detail .expo p{margin:0;padding:10px 14px;white-space:pre-line;font-size:13px}
+#sian-detail #judge dl.kv{grid-template-columns:165px 1fr}
+#sian-detail .hzbar:has(a.go){position:relative;padding-bottom:22px;margin-bottom:28px}
+#sian-detail .hzbar a.go{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);margin:0;background:#fff;border:1px solid #f0b4b4;font-size:12px;font-weight:600;line-height:1.5;border-radius:999px;padding:3px 16px;box-shadow:0 2px 6px rgba(28,36,48,.10);white-space:nowrap;text-decoration:none;cursor:pointer}
+#sian-detail .hzbar.n a.go{border-color:#bfe3cc}
+#sian-detail .hzbar a.go i{font-style:normal;display:inline-block;margin-right:4px;animation:sianbob 1.4s ease-in-out infinite}
 #sian-detail{background:transparent;font-size:14px;line-height:1.5;text-align:left}
 #sian-detail .src,#sian-detail .sug,#sian-detail .wstag{display:none!important}
 #sian-detail .box{margin:0 0 16px}

@@ -41,7 +41,7 @@ function buyBox(n, p) {
    ${ok ? '' : `<div class="soldout">${p[1] ? '재고없음 · 주문할 수 없습니다' : '가격문의 상품 · 주문할 수 없습니다'}</div>`}
    <button class="cta" disabled>장바구니 담기</button><button class="cta" disabled>바로 구매</button>
    <small class="n">테스트 사이트: 주문 기능은 회색 처리(카페24에서는 카페24 장바구니가 동작).</small>
-   ${D.hazard_yn === 'Y' ? `<small class="n">${ws('문구')}유해화학물질은 주문 단계에서 구매자격 확인.</small>` : ''}</aside>`;
+   ${D.hazard_yn === 'Y' ? `<small class="n">${ws('문구')}유해화학물질은 주문 단계에서 본인인증(성인)·사업자등록증 확인.</small>` : ''}</aside>`;
 }
 
 // 유해화학물질 판정 (2026-11-23 다시 그림): 요약 배지 + 로그 눈금 미터(법정 기준선·이 상품 함량) + 분류별 카드 + 범례·근거고시
@@ -79,9 +79,13 @@ function judgeBox(n) {
    ${meter}
    <div class="jlist">${[...J].sort((a, b) => (order[a.jd_res] ?? 9) - (order[b.jd_res] ?? 9)).map(item).join('')}</div>
    <div class="note">미터: 빨간 선 = 법정 기준, ● = 이 상품 함량, 분홍 = 해당 구간(로그 눈금)${anns.length ? ' · ' + anns.map(esc).join(' · ') : ''} ${src('결과엑셀/유해물질판정상세')}</div>
-   <div class="note">${ws('문구')}최종 구매 전 최신 고시·MSDS를 다시 확인합니다.</div></section>
-   ${D.hazard_yn === 'Y' ? `<section class="card box ws">${ws('문구')}<h2><span style="color:var(--red)">유해화학물질</span> 구매절차</h2>
-     <div class="steps"><div><b>1</b>성인 확인</div><div><b>2</b>사업자·기관 증빙</div><div><b>3</b>배송지·취급 자격 확인</div><div><b>4</b>구매 용도 선택(시험용ㆍ연구용ㆍ검사용)</div></div></section>` : ''}`;
+   <div class="note">${ws('문구')}최종 구매 전 최신 고시·MSDS를 다시 확인합니다.</div></section>`;
+}
+
+// 본인인증(성인) 묶음(사용자 지시 2026-12-11): 맨 위 막대의 '구매인증 필요' 태그를 빼고 구매절차와 묶어 유해화학물질 막대 같은 모양으로, 판정 근거(#judge) 바로 다음(접으면 막대 바로 아래)
+function authBox() {
+  if (D.hazard_yn !== 'Y') return '';
+  return `<div class="hzbar y sian-auth" style="display:block">${ws('문구')}<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span class="main">🔒 사업자구매인증 필요</span><div class="why">유해화학물질의 경우 구매담당자 휴대폰인증과 사업자등록증 제시</div></div><div class="s-acards" style="display:none;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;margin-top:10px"><div style="display:flex;gap:10px;align-items:flex-start;padding:12px;background:#fff;border:1px solid #f5d5d5;border-radius:10px;word-break:keep-all"><span style="flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;background:#ffecec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c62828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg></span><div style="min-width:0"><b style="display:block;font-size:13.5px;line-height:18px;color:#1c2430">사업자만 구매 가능</b><span style="display:block;margin-top:3px;font-size:12.5px;line-height:18px;color:#c62828">개인 구매 불가</span></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:12px;background:#fff;border:1px solid #f5d5d5;border-radius:10px;word-break:keep-all"><span style="flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;background:#ffecec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c62828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9.5 12l2 2 3.5-4M11 18.5h2"/></svg></span><div style="min-width:0"><b style="display:block;font-size:13.5px;line-height:18px;color:#1c2430">구매자 명의 휴대폰인증</b><span style="display:block;margin-top:3px;font-size:12.5px;line-height:18px;color:#c62828">19세 미만 주문 불가</span></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:12px;background:#fff;border:1px solid #f5d5d5;border-radius:10px;word-break:keep-all"><span style="flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;background:#ffecec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c62828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7zM14 2v5h5M9 12h6M9 16h6"/></svg></span><div style="min-width:0"><b style="display:block;font-size:13.5px;line-height:18px;color:#1c2430">사업자등록증(고유번호증) 제출</b><span style="display:block;margin-top:3px;font-size:12.5px;line-height:18px;color:#4a5566">주문 또는 주문완료 후 제출 가능</span></div></div></div><a class="go" href="#" role="button" onclick="var c=this.previousElementSibling,o=c.style.display==='none';c.style.display=o?'grid':'none';this.textContent=o?'▴ 상세정보접기':'▾ 상세정보보기';return false">▾ 상세정보보기</a></div>`;
 }
 
 // 유해물질 표시 띠 (2026-11-23): 제목 바로 아래. 유해화학물질이면 빨간 띠 + 해당 분류 태그, 아니면 초록, 판정 자료가 없으면 회색
@@ -96,12 +100,12 @@ function hazardBar() {
   if (D.hazard_yn === 'Y' || ban) {
     return `<div class="hzbar y"><span class="main">⚠ ${ban ? '판매금지 물질' : '유해화학물질'}</span>
       ${kinds.map(k => `<span class="t">${esc(k)}</span>`).join('')}${more}
-      <span class="t auth">구매인증 필요</span><a class="go" href="#judge">판정 근거 보기 ↓</a>
+      <a class="go" href="#judge" onclick="var j=document.getElementById('judge');if(!j)return true;j.hidden=!j.hidden;this.textContent=j.hidden?'▾ 상세정보보기':'▴ 상세정보접기';return false">▾ 상세정보보기</a>
       <div class="why">${esc(lines(D.hazard_basis).join(' · '))}</div></div>`;
   }
-  if (J.length) return `<div class="hzbar n"><span class="main">✓ 유해화학물질 해당 없음</span>${more}<a class="go" href="#judge">판정 근거 보기 ↓</a></div>`;
+  if (J.length) return `<div class="hzbar n"><span class="main">✓ 유해화학물질 해당 없음</span>${more}<a class="go" href="#judge" onclick="var j=document.getElementById('judge');if(!j)return true;j.hidden=!j.hidden;this.textContent=j.hidden?'▾ 상세정보보기':'▴ 상세정보접기';return false">▾ 상세정보보기</a></div>`;
   if (SUB && SUB.keco) return `<div class="hzbar n"><span class="main">✓ 유해화학물질 해당 없음</span>${more}<span class="why2">공단 물질분류에 판매 관련 지정 없음</span></div>`;
-  return `<div class="hzbar u"><span class="main">유해물질 판정 자료 없음</span>${more}<span class="why2">CAS ${esc(D.cas || '없음')} · 공단 물질분류 자료가 없습니다</span></div>`;
+  return `<div class="hzbar u"><span class="main">유해화학물질 판정 자료 없음</span>${more}<span class="why2">CAS ${esc(D.cas || '없음')} · 공단 물질분류 자료가 없습니다</span></div>`;
 }
 
 // 물성·특성 (2026-11-23): 상품 기본 정보 + MSDS 물성 + 이명(동의어)을 한 섹션에
@@ -148,22 +152,22 @@ function infoTab(n, p) {
   const m = M || {};
   const kinds = [...new Set((D.judge || []).filter(j => j.jd_res === '해당').map(j => j.jd_kind || j.jd_cls))];
   const pict = (m.ghs_pict || '').split(/\s*\|\s*|\s+/).filter(x => /^GHS0\d$/.test(x));
-  return `<section class="card box"><div class="tabs"><span class="on">기본정보</span><span class="off">배송·교환</span><span class="off">문의</span>${ws('문구')}</div>
-   <dl class="kv"><dt>제조사</dt><dd>${val(D.maker, '공급사상품목록/Maker')}</dd><dt>Maker코드</dt><dd>${val(D.maker_code)}</dd><dt>공급사</dt><dd>${val(D.supplier)}</dd>
-    <dt>상품명</dt><dd>${esc(n[0])}</dd><dt>원상품명</dt><dd>${val(D.name_orig, '공급사상품목록/원상품명')}</dd>${D.name_orig_kr ? `<dt>원상품명(국문)</dt><dd>${esc(D.name_orig_kr)}</dd>` : ''}
-    <dt>CAS No.</dt><dd>${val(D.cas)}</dd><dt>농도</dt><dd>${val(D.content, '공급사상품목록/함유량')}</dd><dt>등급</dt><dd>${val(D.grade)}</dd><dt>포장</dt><dd>${val(D.packing)}</dd>
-    <dt>자체코드</dt><dd>${esc(CODE)}</dd><dt>재고</dt><dd>${esc(p[3] || '-')}</dd><dt>유해물질여부</dt><dd>${val(D.hazard_yn, '공급사상품목록/유해물질여부')}</dd>
-    ${D.ship_note ? `<dt>배송</dt><dd>${esc(D.ship_note)}</dd>` : ''}</dl>
+  // 기본정보 표·탭 삭제(사용자 지시 2026-12-11: 위쪽 상품 정보와 겹침). 유해화학물질 법정 고지·분류표시가 있으면 그 상자만, 없으면 시약 용도 안내만
+  const legal = D.hazard_yn === 'Y' || m.ghs_signal || pict.length || m.ghs_class;
+  if (!legal) return '';   // 2026-12-11: 법정 고지·분류표시 상자는 판정 근거(#judge) 안에 넣어 '판정 근거 보기'를 누를 때 보임, 시약 용도 안내는 usageNote()
+  return `<section class="card box">
    ${D.hazard_yn === 'Y' ? `<h3 style="font-size:15px;margin:18px 0 6px">유해화학물질등 판매자 법정 고지</h3>
-    <dl class="kv"><dt>해당 사실</dt><dd>${ws('문구')}이 제품은 유해화학물질등에 해당합니다.</dd><dt>세부 분류</dt><dd>${val(kinds.join(' · '), '유해물질판정상세/해당 분류')}</dd>
-     <dt>판정 기준</dt><dd>${esc(D.hazard_basis)}${src('공급사상품목록/유해물질판정기준')}</dd></dl>` : ''}
+    <dl class="kv"><dt>유해화학물질 해당 여부</dt><dd>${ws('문구')}이 제품은 유해화학물질등에 해당합니다.</dd><dt>유해화학물질 구분</dt><dd>${val(kinds.join(' · '), '유해물질판정상세/해당 분류')}</dd>
+     <dt>함량기준</dt><dd>${esc(D.hazard_basis)}${src('공급사상품목록/유해물질판정기준')}</dd></dl>` : ''}
    ${m.ghs_signal || pict.length || m.ghs_class ? `<h3 style="font-size:15px;margin:18px 0 6px">분류표시 (MSDS 2번)</h3>
     <div>신호어 <b class="res-y">${esc(m.ghs_signal || '-')}</b> · UN No. ${esc(m.un_no || '-')}</div>
     <div class="ghs">${pict.map(g => `<img src="${BASE}ghs/${g}.svg" alt="${g}" title="${g}">`).join('')}</div>
     <table class="t"><thead><tr><th>유해성 분류</th><th>유해·위험문구</th></tr></thead><tbody><tr><td style="white-space:pre-line">${esc(m.ghs_class)}</td><td style="white-space:pre-line">${esc(m.ghs_h)}</td></tr></tbody></table>
     ${m.ghs_p ? `<details style="margin-top:8px"><summary>예방조치문구</summary><div style="white-space:pre-line;font-size:13px">${esc(m.ghs_p)}</div></details>` : ''}` : ''}
-   <div class="note">${ws('문구')}시약 용도: 시험용ㆍ연구용ㆍ검사용 시약은 해당 용도로만 사용하여야 합니다.</div></section>`;
+   </section>`;
 }
+
+function usageNote() { return `<div class="note">${ws('문구')}시약 용도: 시험용ㆍ연구용ㆍ검사용 시약은 해당 용도로만 사용하여야 합니다.</div>`; }
 
 // 등급 안내 (2026-11-23): 상품 등급마다 영문 이름·국문 뜻(대정 사이트 등급 설명으로 만든 data/grades.json), 아래에 주요 등급 표
 // 보강(2026-11-23): grades.json = {g: {등급: [영문, 국문, 분류, 용도]}, groups, ladder}. 표는 분류별로 전체 등급, 용도 컬럼, 순도 순서 막대
@@ -195,7 +199,7 @@ function gradeBox() {
 
 function draw() {
   const n = nameOf(CODE), p = [0, 0, 0, '', 0];
-  ROOT.innerHTML = `${hazardBar()}${propsBox(n, p)}<div id="judge">${judgeBox(n)}</div>${msdsBox(n)}${publicBox()}${infoTab(n, p)}${gradeBox()}`;
+  ROOT.innerHTML = `${hazardBar()}<div id="judge" hidden>${judgeBox(n)}${infoTab(n, p)}</div>${authBox()}${propsBox(n, p)}${msdsBox(n)}${publicBox()}${usageNote()}${gradeBox()}`;
 }
 (async () => {
   try {
