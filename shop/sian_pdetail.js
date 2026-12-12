@@ -49,7 +49,7 @@
         if (me.hz === 'Y') cond.push('<div class="s-cond hz"><b>유해화학물질</b>사업자만 구매할 수 있습니다. 사업자등록증(고유번호증)은 결제 후 결제완료 화면 또는 주문내역에서 제출해 주세요. 확인이 끝나야 출고됩니다.</div>');
         if (HAL) cond.push('<div class="s-cond hal"><b>19세 미만 구매 불가</b>환각물질(청소년유해약물)이라 19세 미만에게는 판매하지 않습니다. 사업자만 구매할 수 있으며, 결제 후 제출한 사업자등록증 확인이 끝나야 출고됩니다(청소년 보호법 제28조).</div>');
         if (has(me, 'LIM') || me.lim) cond.push('<div class="s-cond lim"><b>' + (has(me, 'LIM') ? '용도제한' : '확인 필요') + '</b>' + esc(me.lim) + (has(me, 'LIM') ? ' 이 용도로는 취급할 수 없습니다(화학물질관리법 제29조의2제1항제4호).' : '') + '</div>');
-        if (!cond.length) cond.push('<div class="s-cond"><b>구매 조건 안내</b>연구·분석·검사 목적으로만 판매합니다. 주문할 때 주문 목적을 선택합니다.</div>');
+        if (!cond.length) cond.push('<div class="s-cond"><b>구매 조건 안내</b>연구용·시험용·검사용으로만 판매합니다. 주문할 때 주문 목적을 선택합니다.</div>');
         if (me.hz === 'Y' || has(me, 'LIM') || has(me, 'PER')) cond.push('<div class="s-notice"><b>판매자 고지</b>(화학물질관리법 제29조의2제1항) ① 시험용·연구용·검사용 시약은 해당 용도로만 사용 ② 취급 시 유해화학물질 취급기준 준수 ③ 이 상품은 유해화학물질등에 해당' + (has(me, 'LIM') ? ' ④ 위 용도제한 용도로 취급 금지' : '') + '</div>');
         var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
         var sizes = fam.filter(function (x) { return x.maker === me.maker && x.grade === me.grade; });

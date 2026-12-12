@@ -1,6 +1,6 @@
 /* 주문서·주문 완료 (작업 스킨, 스크립트 태그 ORDER_ORDERFORM·ORDER_ORDERRESULT), 2026-11-24~25.
    카페24 주문서(배송지·주문상품·할인·결제정보·결제수단·결제 단추)는 그대로 쓰고 모양만 바꿈. 설계: 0결제프로세스_개발내역.md
-   - 주문 목적(필수, 모든 주문): 연구·분석·검사 중 하나 (화학물질관리법 제29조의2제1항 고지)
+   - 주문 목적(필수, 모든 주문): 연구용·시험용·검사용 중 하나 (화학물질관리법 제29조의2제1항 고지)
    - 결제 방식: [바로 결제] / [학교/기관 후불결제] (후불 = 회원만, 무통장 입금만, 학교/기관명·담당자·전화·메일 필수 + 개인정보 동의, 출고 후 30일 안 입금)
    - 유해화학물질·환각물질(2026-12-10 사용자 지시로 같게): 사업자만 구매(2026-12-12 사용자 지시, 휴대폰 본인인증 선택 뺌). 사업자등록증 제출 확인에 체크해야 결제, 결제 후 결제완료 화면·주문내역에서 제출 -> 확인 전 출고 안 함. 담기는 목록에서 바로
    - 결과는 주문 메시지(직접 입력)에 [본인인증] [구매목적] [결제] [구매정보] 줄로 저장 -> 관리자 주문 상세 */
@@ -37,8 +37,8 @@
         (box.querySelector('.description') || box).appendChild(t);
       });
       var n = document.createElement('div'); n.className = 's-cnote' + (ST.hz || ST.hal ? ' hz' : '');
-      n.innerHTML = (ST.hz || ST.hal) ? '<b>유해화학물질 ' + (ST.hz || ST.hal) + '개 포함 · 사업자만 구매 가능</b>연구·분석·검사 목적으로만 판매합니다. 주문 목적을 고르고 사업자 구매 확인에 체크해 주세요. 결제 후 사업자등록증을 제출하고 확인이 끝나야 출고됩니다.'
-                                     : '<b>일반 시약 주문</b>연구·분석·검사 목적으로만 판매합니다. 아래에서 주문 목적을 골라야 결제할 수 있습니다.';
+      n.innerHTML = (ST.hz || ST.hal) ? '<b>유해화학물질 ' + (ST.hz || ST.hal) + '개 포함 · 사업자만 구매 가능</b>연구용·시험용·검사용으로만 판매합니다. 주문 목적을 고르고 사업자 구매 확인에 체크해 주세요. 결제 후 사업자등록증을 제출하고 확인이 끝나야 출고됩니다.'
+                                     : '<b>일반 시약 주문</b>연구용·시험용·검사용으로만 판매합니다. 아래에서 주문 목적을 골라야 결제할 수 있습니다.';
       head.appendChild(n);
       purpose(lims);
       payKind();
@@ -100,7 +100,7 @@
       '<li>판매하는 화학물질이 유해화학물질등에 해당하는지는 상품마다 표시합니다.</li><li>용도제한이 있는 물질은 그 용도로 취급하지 말거나 그 용도로만 취급하여야 합니다.</li></ol>' +
       (lims.length ? '<div class="s-plim"><b>이 주문의 용도제한</b>' + lims.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>' : '') +
       '아래 세 가지 중 주문 목적을 하나 선택해야 결제할 수 있습니다.</div>' +
-      '<div class="s-pch">' + ['연구', '분석', '검사'].map(function (v) { return '<label><input type="radio" name="s_purpose" value="' + v + '"> <b>' + v + '</b></label>'; }).join('') + '</div>';
+      '<div class="s-pch">' + ['연구용', '시험용', '검사용'].map(function (v) { return '<label><input type="radio" name="s_purpose" value="' + v + '"> <b>' + v + '</b></label>'; }).join('') + '</div>';
     pm.parentNode.insertBefore(pu, pm);
     pu.addEventListener('change', function () {
       ST.purpose = (pu.querySelector('[name=s_purpose]:checked') || {}).value || '';
@@ -201,7 +201,7 @@
     document.documentElement.classList.add('sian-order');
     var h0 = document.createElement('div'); h0.id = 'sian-cart-head';
     var html = '<div class="s-ct"><h1>주문 완료</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li><b>02</b>주문서 작성</li><li class="on"><b>03</b>주문 완료</li></ol></div>' +
-      '<div class="s-cnote"><b>주문이 접수되었습니다' + (no ? ' · 주문번호 ' + esc(no) : '') + '</b>시약은 연구·분석·검사 목적으로만 사용해 주세요. MSDS는 상품 상세에서 내려받을 수 있습니다.</div>';
+      '<div class="s-cnote"><b>주문이 접수되었습니다' + (no ? ' · 주문번호 ' + esc(no) : '') + '</b>시약은 연구용·시험용·검사용으로만 사용해 주세요. MSDS는 상품 상세에서 내려받을 수 있습니다.</div>';
     if (L.pay === 'post') {
       var p = L.post || {};
       html += '<div class="s-cnote hz"><b>학교/기관 후불결제로 접수되었습니다</b>' + esc(p.org || '') + ' · 담당 ' + esc(p.name || '') +
