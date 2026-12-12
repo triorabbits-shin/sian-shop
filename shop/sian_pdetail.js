@@ -89,7 +89,7 @@
         var box = document.createElement('div'); box.id = 'sian-pd'; box.className = 's-pd';
         box.innerHTML = '<div class="s-crumb"><a href="' + P + '/">홈</a> › ' + (me.own ? '국산시약' : '수입시약') + ' › ' + esc(me.maker) + '</div><div class="s-pdg">' + left + right + '</div>';
         area.parentNode.insertBefore(box, area);
-        document.documentElement.classList.add('sian-pd-on');
+        document.documentElement.classList.add('sian-pd-on'); if (S.propsMove) S.propsMove();
         // 수량 -> 원래 수량 칸, 단추 -> 원래 단추
         var nq = document.getElementById('quantity'), q = box.querySelector('#s-q'), tot = box.querySelector('#s-tot');
         var QMAX = S.qmax ? S.qmax(me.stock) : 999;   // 수량 한도: 50+ 무제한, 10- = 9, 숫자 = 그 수(사용자 지시 2026-12-11, SIAN.qmax)

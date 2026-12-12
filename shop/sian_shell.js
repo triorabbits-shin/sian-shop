@@ -355,7 +355,10 @@
   /* 상세설명 MSDS 단추(사용자 지시 2026-12-11): 'MSDS 받기(PDF)' 단추 삭제, 'MSDS 보기' -> 'MSDS'. 이미 카페24에 올린 상세설명도 화면에서 바로 고침 */
   function msdsBtnFix() { document.querySelectorAll('.sian-msds-btn').forEach(function (p) { p.querySelectorAll('a[download]').forEach(function (a) { a.remove(); }); p.querySelectorAll('a').forEach(function (a) { if (/MSDS\s*보기/.test(a.textContent)) a.textContent = 'MSDS'; }); }); msdsMove(); }
   // MSDS 단추를 '물성·특성' 제목 줄 오른쪽 끝으로(사용자 지시 2026-12-12). 그 상자가 없는 상품은 원래 자리. 상세가 다시 그려져 단추가 사라지면 다시 붙임
-  var MSDSP = null; function msdsMove() { MSDSP = document.querySelector('.sian-msds-btn') || MSDSP; var h = document.querySelector('#sian-detail section.props > h2'); if (!MSDSP || !h || h.contains(MSDSP)) return; h.classList.add('s-msdsh'); h.appendChild(MSDSP); }
+  var MSDSP = null; function msdsMove() { MSDSP = document.querySelector('.sian-msds-btn') || MSDSP; var h = document.querySelector('#sian-pd .s-pp section.props > h2, #sian-detail section.props > h2'); if (!MSDSP || !h || h.contains(MSDSP)) return; h.classList.add('s-msdsh'); h.appendChild(MSDSP); }
+  // '물성·특성' 상자를 위쪽 상품 정보 표 바로 아래(유해화학물질 안내 위)로(사용자 지시 2026-12-12). 위쪽 화면은 늦게 그려질 수 있어 sian_pdetail.js 도 그린 뒤 부름
+  function propsMove() { var i = document.querySelector('#sian-pd .s-info'), p = document.querySelector('#sian-detail section.props'); if (!i || !p) return; var w = document.querySelector('#sian-pd .s-pp'); if (!w) { w = document.createElement('div'); w.className = 's-pp'; i.parentNode.insertBefore(w, i.nextSibling); } w.innerHTML = ''; w.appendChild(p); }
+  window.SIAN.propsMove = propsMove;
   /* 상세설명 '기본정보·배송·교환·문의' 상자(사용자 지시 2026-12-11: 위쪽 정보와 겹침): 탭·기본정보 표 삭제, 법정 고지·분류표시가 없으면 시약 용도 안내만 남김 */
   function infoBoxFix() { document.querySelectorAll('#sian-detail section.card').forEach(function (sec) { var t = sec.querySelector(':scope > .tabs'); if (!t || !/기본정보/.test(t.textContent)) return; t.remove(); var kv = sec.querySelector(':scope > dl.kv'); if (kv) kv.remove(); if (!sec.querySelector('h3')) { var n = sec.querySelector('.note'); if (n) sec.replaceWith(n); else sec.remove(); } }); }
   /* 판정 근거(사용자 지시 2026-12-11): 맨 위 유해화학물질 막대의 '판정 근거 보기'를 누르면 막대 바로 아래에서 펼침(기본 접힘). 이미 올린 상세설명도 화면에서 옮김 */
@@ -378,7 +381,7 @@
       var set = function (o) { c.style.display = o ? 'grid' : 'none'; a.setAttribute('aria-expanded', o); a.innerHTML = o ? '<i>▴</i>상세정보접기' : '<i>▾</i>상세정보보기'; };
       a.onclick = function (e) { e.preventDefault(); set(c.style.display === 'none'); }; set(false); });
     hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; lab(); }; var lab = function () { a.innerHTML = j.hidden ? '<i>▾</i>상세정보보기' : '<i>▴</i>상세정보접기'; }; lab(); }); }   // 장바구니 펼침 단추와 같은 모양(사용자 지시 2026-12-12)
-  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); };
+  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); propsMove(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
   setTimeout(msdsBtnFix, 1500);
   // 상세 내용(sian_detail.js)은 자료를 받은 뒤 늦게 그려질 수 있어, 그려지는 즉시 다시 적용(2026-12-12: 1.5초보다 늦으면 예전 모양이 남던 문제). 고치는 동안은 감시를 멈춰 되풀이되지 않게 함
