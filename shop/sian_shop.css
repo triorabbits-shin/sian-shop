@@ -694,7 +694,6 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 .s-pp .ptiles .v{font-weight:700;margin-top:1px}
 .s-pp .ptiles.phys2{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense}   /* 한 줄 3칸, 첫 줄 = 성상·색상·냄새(사용자 지시 2026-12-12) */
 .s-pp .ptiles.phys2 .v{font-weight:700;font-size:17px;word-break:keep-all}
-.s-pp .ptiles.phys2 .v.hd{font-size:19px;color:var(--s-navy)}   /* 성상·색상·냄새 */
 .s-pp .ptiles .pf sub{font-size:.72em;line-height:0}
 .s-pp .ptiles .pf.im{grid-column:3;grid-row:span 3;text-align:left}   /* 구조식 그림 칸은 둘째 줄부터 오른쪽(사용자 지시 2026-12-12), 왼쪽 빈 자리는 다음 항목이 채움(dense) */
 .s-pp .ptiles .pf.im{display:flex;flex-direction:column}
@@ -720,6 +719,7 @@ html.sian-rail-on .xans-product-detail{width:100%!important;max-width:none!impor
 html.sian-pd-on .detail_tab ul.title_detail,html.sian-pd-on .tabProduct ul{background:transparent!important;border:0!important;padding:0!important;gap:6px}
 html.sian-pd-on .detail_tab ul.title_detail li:not(.tab_open) a,html.sian-pd-on .tabProduct ul li:not(.selected) a{background:#fff!important;box-shadow:inset 0 0 0 1px #cfd6e0}
 html.sian-pd-on .detail_tab ul.title_detail li:not(.tab_open) a:hover{box-shadow:inset 0 0 0 1px var(--s-navy)}
+html.sian-pd-on .detail_tab ul.title_detail::before,html.sian-pd-on .detail_tab ul.title_detail::after,html.sian-pd-on .tabProduct ul::before,html.sian-pd-on .tabProduct ul::after{display:none!important}html.sian-pd-on .tabProduct{padding:0!important}   /* 탭 줄 좌우 끝 = 아래 상자 */
 @media(max-width:600px){html.sian-pd-on .detail_tab ul.title_detail,html.sian-pd-on .tabProduct ul{gap:4px}}
 
 /* 탭을 누르면 고정된 머리글(80px) 뒤로 가려지지 않게(2026-12-12) */
