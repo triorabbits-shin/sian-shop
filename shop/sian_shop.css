@@ -656,3 +656,9 @@ html.sian-pd-on .tabProduct{position:static!important;top:auto!important}   /* �
 
 /* 판정 근거 표: 긴 항목 이름(2026-12-12) */
 #sian-detail #judge dl.kv{grid-template-columns:165px 1fr}
+
+/* 판정 근거 펼침 단추 = 장바구니 '펼쳐서 확인' 단추와 같은 모양(2026-12-12) */
+#sian-detail .hzbar:has(a.go){position:relative;padding-bottom:22px;margin-bottom:28px}
+#sian-detail .hzbar a.go{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);margin:0;background:#fff;border:1px solid #f0b4b4;font-size:12px;font-weight:600;line-height:1.5;border-radius:999px;padding:3px 16px;box-shadow:0 2px 6px rgba(28,36,48,.10);white-space:nowrap;text-decoration:none;cursor:pointer}
+#sian-detail .hzbar.n a.go{border-color:#bfe3cc}
+#sian-detail .hzbar a.go i{font-style:normal;display:inline-block;margin-right:4px;animation:sianbob 1.4s ease-in-out infinite}
