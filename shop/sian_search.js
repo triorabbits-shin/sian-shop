@@ -179,14 +179,12 @@
         var size = 20, pages = Math.max(1, Math.ceil(list.length / size)); if (PAGE[key] > pages) PAGE[key] = pages;
         var rowsP = list.slice((PAGE[key] - 1) * size, PAGE[key] * size);
         SHIPCOL = rowsP.some(function (it) { var t = shipTag(it) && shipTxt(it.pk); return t && t[2]; });   // 이 쪽에 보일 발송 정보가 없으면 발송 컬럼을 숨김(사용자 지시 2026-12-11)
-        // 쪽 번호(사용자 지시 2026-11-27): 위·아래 모두, 쪽이 많으면 1 … 4 5 [6] 7 8 … 100 + 이전·다음
-        var cur = PAGE[key], btn = function (p, t, cls) { return '<button type="button" data-k="' + key + '" data-p="' + p + '" class="' + (cls || '') + '"' + (t === undefined ? '' : ' aria-label="' + t + '"') + '>' + (t || p) + '</button>'; };
-        var nums = [], lo = Math.max(1, cur - 2), hi = Math.min(pages, cur + 2);
-        if (cur <= 3) hi = Math.min(pages, 5); if (cur >= pages - 2) lo = Math.max(1, pages - 4);
-        if (lo > 1) { nums.push(btn(1)); if (lo > 2) nums.push('<span class="s-dot">…</span>'); }
-        for (var i = lo; i <= hi; i++) nums.push(btn(i, undefined, i === cur ? 'on' : ''));
-        if (hi < pages) { if (hi < pages - 1) nums.push('<span class="s-dot">…</span>'); nums.push(btn(pages)); }
-        var pg = pages < 2 ? '' : (cur > 1 ? btn(cur - 1, '‹', 'nav') : '') + nums.join('') + (cur < pages ? btn(cur + 1, '›', 'nav') : '');
+        // 쪽 번호(2026-11-27, 모양 바꿈 2026-12-12 사용자 선택): 위·아래 모두 « ‹ 1 2 3 4 5 › » (처음·이전·번호 5개·다음·끝). 못 쓰는 단추는 없애지 않고 흐리게
+        var cur = PAGE[key], num = function (p) { return '<button type="button" data-k="' + key + '" data-p="' + p + '"' + (p === cur ? ' class="on" aria-current="page"' : '') + '>' + p + '</button>'; };
+        var nav = function (p, t, name, off) { return '<button type="button" class="nav" data-k="' + key + '" data-p="' + p + '" aria-label="' + name + '" title="' + name + '"' + (off ? ' disabled' : '') + '>' + t + '</button>'; };
+        var nums = [], lo = Math.max(1, Math.min(cur - 2, pages - 4)), hi = Math.min(pages, lo + 4);
+        for (var i = lo; i <= hi; i++) nums.push(num(i));
+        var pg = pages < 2 ? '' : nav(1, '«', '처음 페이지', cur === 1) + nav(cur - 1, '‹', '이전 페이지', cur === 1) + nums.join('') + nav(cur + 1, '›', '다음 페이지', cur === pages) + nav(pages, '»', '마지막 페이지', cur === pages);
         return '<div class="s-card"><div class="s-ch"><b>' + title + '</b><span>「' + esc(Q || '전체') + '」 ' + list.length.toLocaleString() + '건</span><span class="s-pg">' + pg + '</span></div>' +
           (list.length ? '<div class="s-tw"><table class="s-tb"><thead><tr><th class="s-gb">구분</th><th class="s-nm">' + sh('name', '제품명') + '</th><th class="s-l">' + sh('cnt', '함유량') + '</th><th class="s-l">' + sh('pk', '포장') + '</th><th class="s-cc">' + sh('price', '판매가') + '</th><th class="s-cc">재고</th>' + (SHIPCOL ? '<th class="s-cc s-shipc">발송</th>' : '') + '<th class="s-cc">수량</th><th class="s-cc">장바구니</th><th class="s-cc">MSDS</th></tr></thead><tbody>' +   // 컬럼 타이틀 줄(사용자 지시 2026-12-03, 모바일은 숨김)
             rowsP.map(row).join('') + '</tbody></table></div>' + (pg ? '<div class="s-pgb"><span class="s-pg">' + pg + '</span></div>' : '') : '<div class="s-empty">조건에 맞는 상품이 없습니다.</div>') + '</div>';
