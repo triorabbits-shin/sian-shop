@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 71 68" width="71" height="68"><path class='bond-0 atom-0 atom-1' d='M 12.5,55.2 L 19.5,51.2' style='fill:none;fill-rule:evenodd;stroke:#2E8B57;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 19.5,51.2 L 26.5,47.1' style='fill:none;fill-rule:evenodd;stroke:#4A5565;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 44.2,47.1 L 51.2,51.2' style='fill:none;fill-rule:evenodd;stroke:#4A5565;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 51.2,51.2 L 58.1,55.2' style='fill:none;fill-rule:evenodd;stroke:#2E8B57;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 35.3,34.0 L 35.3,25.6' style='fill:none;fill-rule:evenodd;stroke:#4A5565;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 35.3,25.6 L 35.3,17.2' style='fill:none;fill-rule:evenodd;stroke:#2E8B57;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='atom-0' d='M 3.0 52.7
+L 10.1 52.7
+L 10.1 54.0
+L 4.6 54.0
+L 4.6 57.7
+L 9.5 57.7
+L 9.5 59.1
+L 4.6 59.1
+L 4.6 64.7
+L 3.0 64.7
+L 3.0 52.7
+' fill='#2E8B57'/>
+<path class='atom-1' d='M 37.8 48.5
+L 36.5 45.0
+L 31.8 45.0
+L 30.6 48.5
+L 28.9 48.5
+L 33.1 36.5
+L 35.1 36.5
+L 39.4 48.5
+L 37.8 48.5
+M 32.2 43.6
+L 36.1 43.6
+L 34.1 38.1
+L 32.2 43.6
+' fill='#4A5565'/>
+<path class='atom-1' d='M 40.2 35.6
+L 41.8 35.6
+L 41.8 48.5
+L 40.2 48.5
+L 40.2 35.6
+' fill='#4A5565'/>
+<path class='atom-2' d='M 60.6 52.7
+L 67.7 52.7
+L 67.7 54.0
+L 62.2 54.0
+L 62.2 57.7
+L 67.1 57.7
+L 67.1 59.1
+L 62.2 59.1
+L 62.2 64.7
+L 60.6 64.7
+L 60.6 52.7
+' fill='#2E8B57'/>
+<path class='atom-3' d='M 31.8 2.8
+L 38.9 2.8
+L 38.9 4.1
+L 33.4 4.1
+L 33.4 7.8
+L 38.3 7.8
+L 38.3 9.2
+L 33.4 9.2
+L 33.4 14.8
+L 31.8 14.8
+L 31.8 2.8
+' fill='#2E8B57'/></svg>
