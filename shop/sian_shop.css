@@ -683,7 +683,7 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 .s-pp .ptiles>div{background:#f7f9fc;border-radius:8px;padding:9px 12px;overflow-wrap:anywhere}
 .s-pp .ptiles .k{font-size:12px;color:#6b7685}
 .s-pp .ptiles .v{font-weight:700;margin-top:1px}
-.s-pp .ptiles.phys2{grid-template-columns:repeat(4,minmax(0,1fr))}
+.s-pp .ptiles.phys2{grid-template-columns:repeat(3,minmax(0,1fr))}   /* 한 줄 3칸, 첫 줄 = 성상·색상·냄새(사용자 지시 2026-12-12) */
 .s-pp .ptiles.phys2 .v{font-weight:600}
 .s-pp .ptiles .pf sub{font-size:.72em;line-height:0}
 .s-pp .ptiles .pf.im{grid-row:span 3;text-align:left}
