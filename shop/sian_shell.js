@@ -357,6 +357,11 @@
   var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
   setTimeout(msdsBtnFix, 1500);
+  // 상세 내용(sian_detail.js)은 자료를 받은 뒤 늦게 그려질 수 있어, 그려지는 즉시 다시 적용(2026-12-12: 1.5초보다 늦으면 예전 모양이 남던 문제). 고치는 동안은 감시를 멈춰 되풀이되지 않게 함
+  function watchDetail() { var d = document.getElementById('sian-detail'); if (!d || !window.MutationObserver) return;
+    var ob = new MutationObserver(function () { ob.disconnect(); try { msdsBtnFix(); } finally { ob.observe(d, { childList: true }); } });
+    ob.observe(d, { childList: true }); msdsBtnFix(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchDetail); else watchDetail();
   /* MSDS 내려받기(2026-12-08): 웹FTP .txt 도 PDF로 바꿔 'MSDS_상품코드.pdf' 로 저장 */
   window.SIAN.msdsSave = function (url, name) {
     var file = (name || 'MSDS').replace(/[\/:*?"<>|]/g, '_').replace(/\s+/g, '_') + '.pdf';
