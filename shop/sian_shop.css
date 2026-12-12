@@ -514,6 +514,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-gr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
 .s-gr input{height:38px;border:1px solid #c9d2de;border-radius:8px;padding:0 10px;box-sizing:border-box;flex:1 1 150px;min-width:0;font-size:14px}
 .s-gs label{cursor:pointer;display:inline-flex;gap:6px;align-items:center;margin-top:4px}
+.s-gw{display:flex;flex-wrap:wrap;gap:2px 18px}
 .s-gs.ok{border-color:var(--s-green);background:#effaf3}
 .s-gs.ok>i{background:var(--s-green)}
 .s-gs.ok .s-gn{color:var(--s-green)}
