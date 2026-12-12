@@ -134,7 +134,7 @@
 #sian-detail .xp .xk{font-weight:700;font-size:13px;color:#2b3a52;line-height:1.6}
 #sian-detail .xp .xs,#sian-detail .xp .xa{line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line}
 #sian-detail .xp .xs{white-space:normal}
-#sian-detail .xp .xs.all,#sian-detail .xp.one .xs,#sian-detail .xp.one .xa{grid-column:2/-1}
+#sian-detail .xp.one .xs,#sian-detail .xp.one .xa{grid-column:2/-1}
 #sian-detail .xp .xs.no{color:var(--sub)}
 #sian-detail .xp em{display:none;font-style:normal;font-size:12px;font-weight:700}
 #sian-detail .xp .xs em{color:#b45309}
