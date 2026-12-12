@@ -370,7 +370,9 @@
         hide(b); var h = b.previousElementSibling; if (h && h.matches('.psub, h3')) hide(h); });
       if (g.length ? !left && !sec.querySelector('.sian-msds-btn, table') : !!sec.querySelector(':scope > .res-n')) hide(sec);
     }); }
-  window.SIAN.propsMove = function () { propsMove(); emptyFix(); };
+  // 맨 위 상자 색(사용자 지시 2026-12-12): 유해화학물질 = 붉은색 + 상품명 위 표기(sian_pdetail.js), '해당 없음' = 초록, 판정 자료 없음 = 파란색 그대로
+  function banFix() { var b = document.querySelector('#sian-pd .s-ban'), z = document.querySelector('#sian-detail > .hzbar:not(.sian-auth)'); if (b && z && !b.classList.contains('hz')) b.classList.toggle('ok', z.classList.contains('n')); }
+  window.SIAN.propsMove = function () { propsMove(); emptyFix(); banFix(); };
   /* 상세설명 '기본정보·배송·교환·문의' 상자(사용자 지시 2026-12-11: 위쪽 정보와 겹침): 탭·기본정보 표 삭제, 법정 고지·분류표시가 없으면 시약 용도 안내만 남김 */
   function infoBoxFix() { document.querySelectorAll('#sian-detail section.card').forEach(function (sec) { var t = sec.querySelector(':scope > .tabs'); if (!t || !/기본정보/.test(t.textContent)) return; t.remove(); var kv = sec.querySelector(':scope > dl.kv'); if (kv) kv.remove(); if (!sec.querySelector('h3')) { var n = sec.querySelector('.note'); if (n) sec.replaceWith(n); else sec.remove(); } }); }
   /* 판정 근거(사용자 지시 2026-12-11): 맨 위 유해화학물질 막대의 '판정 근거 보기'를 누르면 막대 바로 아래에서 펼침(기본 접힘). 이미 올린 상세설명도 화면에서 옮김 */
@@ -393,7 +395,7 @@
       var set = function (o) { c.style.display = o ? 'grid' : 'none'; a.setAttribute('aria-expanded', o); a.innerHTML = o ? '<i>▴</i>상세정보접기' : '<i>▾</i>상세정보보기'; };
       a.onclick = function (e) { e.preventDefault(); set(c.style.display === 'none'); }; set(false); });
     hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; lab(); }; var lab = function () { a.innerHTML = j.hidden ? '<i>▾</i>상세정보보기' : '<i>▴</i>상세정보접기'; }; lab(); }); }   // 장바구니 펼침 단추와 같은 모양(사용자 지시 2026-12-12)
-  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); propsMove(); emptyFix(); };
+  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); propsMove(); emptyFix(); banFix(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
   setTimeout(msdsBtnFix, 1500);
   // 상세 내용(sian_detail.js)은 자료를 받은 뒤 늦게 그려질 수 있어, 그려지는 즉시 다시 적용(2026-12-12: 1.5초보다 늦으면 예전 모양이 남던 문제). 고치는 동안은 감시를 멈춰 되풀이되지 않게 함

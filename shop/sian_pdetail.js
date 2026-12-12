@@ -61,8 +61,8 @@
           ['함유량', me.content || '-'], ['배송안내', me.ship || '일반 택배 발송']];
         // 맨 위 상자 = 카페24 대표이미지 | 상품명 | 영문명 | #동의어 3개(사용자 지시 2026-12-12, 예전: 병 그림·제조사). 동의어는 상세 자료가 온 뒤 SIAN.propsMove 가 채움
         var og = document.querySelector('meta[property="og:image"]'), pic = og && /\/web\/product\//.test(og.content) ? og.content : '';
-        var left = '<div class="s-dl"><div class="s-ban"><img' + (pic ? ' class="pic"' : '') + ' src="' + esc(pic || img) + '" alt="' + esc(me.name) + '"><div class="s-bt">' +
-          '<h1 class="s-ttl">' + esc(me.name) + '</h1><div class="s-st2">' + esc(me.orig) + '</div><div class="s-tags"></div></div></div>' +
+        var left = '<div class="s-dl"><div class="s-ban' + (me.hz === 'Y' ? ' hz' : '') + '"><img' + (pic ? ' class="pic"' : '') + ' src="' + esc(pic || img) + '" alt="' + esc(me.name) + '"><div class="s-bt">' +
+          (me.hz === 'Y' ? '<div class="s-hzt">⚠ 유해화학물질</div>' : '') + '<h1 class="s-ttl">' + esc(me.name) + '</h1><div class="s-st2">' + esc(me.orig) + '</div><div class="s-tags"></div></div></div>' +
           '<div class="s-info">' + info.map(function (r) { return '<div><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
           cond.join('') + '</div>';
         var qty = '<div class="s-qty"><button type="button" data-q="-1">−</button><input id="s-q" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div>';
