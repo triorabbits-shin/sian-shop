@@ -253,7 +253,7 @@
         h += '</div>';
         var bad = function (x) { return (!x.price || !x.ok || x.stock === '재고없음' || x.stock === '재고납기문의') ? 1 : 0; };   // 재고없음·가격문의·재고납기문의는 맨 뒤(사용자 지시 2026-11-27, 2026-12-11부터 물질 묶음과 상관없이 목록 전체의 뒤, 머리 정렬 때도)
         // 정렬(사용자 결정 2026-11-29, 2026-12-11 바꿈): 0 재고없음·가격문의·재고납기문의는 목록 전체의 맨 뒤 1 검색물질(필터 칩 순 = 상품 수 많은 순) 2 (예전: 같은 물질 안에서만 뒤)
-        // 3 공급사 삼전 > 덕산 > 대정 4 함유량 내림차순(없으면 뒤) 5 포장: 500g · 500mL · 1kg · 1L 먼저, 나머지는 숫자 내림차순(2026-11-29)
+        // 3 포장(아래 pkp) 4 공급사 삼전 > 덕산 > 대정 5 함유량 내림차순(없으면 뒤) (포장을 공급사보다 먼저, 사용자 지시 2026-12-13)
         var subN = {}; hits.forEach(function (x) { subN[x.subKey] = (subN[x.subKey] || 0) + 1; });
         var subR = Object.keys(subN).sort(function (a, b) { return subN[b] - subN[a] || (a < b ? -1 : 1); }), subI = {}; subR.forEach(function (k, i) { subI[k] = i; });
         var sup = function (x) { return /^SJ_/.test(x.pk) ? 0 : /^DSP_/.test(x.pk) ? 1 : /^DJ_/.test(x.pk) ? 2 : 3; };
@@ -263,8 +263,8 @@
         var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], +(parseFloat(m[1]) * PKU[m[2]][1]).toFixed(6), PKU[m[2]][2]] : [3, 0, 0]; };
         var tod = function (x) { var t = shipTag(x) && shipTxt(x.pk); return t && t[1] ? 0 : 1; };   // 오늘발송 먼저(사용자 지시 2026-12-07)
         var list = filt(null).sort(function (a, b) {
-          return bad(a) - bad(b) || (PCTNEAR ? pctDist(a) - pctDist(b) : 0) || tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] || pkp(a)[2] - pkp(b)[2] ||
-            String(a.packing).localeCompare(String(b.packing)) || cnt(b) - cnt(a) || a.pk.localeCompare(b.pk);
+          return bad(a) - bad(b) || (PCTNEAR ? pctDist(a) - pctDist(b) : 0) || tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] || pkp(a)[2] - pkp(b)[2] ||
+            (pkp(a)[0] === 3 ? String(a.packing).localeCompare(String(b.packing)) : 0) || sup(a) - sup(b) || cnt(b) - cnt(a) || a.pk.localeCompare(b.pk);
         });
         if (SORT.k) {   // 머리 정렬: 값 없는 상품(함유량 표기 없음·가격문의)은 방향과 상관없이 맨 뒤, 같으면 기본 순서
           var dflt = {}; list.forEach(function (x, i) { dflt[x.pk] = i; });
