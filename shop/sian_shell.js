@@ -99,7 +99,7 @@
     var t = f.querySelector('.s-qmin'); if (!t) { t = document.createElement('span'); t.className = 's-qmin'; f.style.position = f.style.position || 'relative'; f.appendChild(t); }
     t.textContent = '2글자 이상 입력해 주세요.'; clearTimeout(t._h); t._h = setTimeout(function () { t.remove(); }, 2500); k.focus();
   }, true);
-  /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 본인인증·사업자등록증은 결제할 때(사용자 지시 2026-12-10) */
+  /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 사업자 확인(사업자등록증)은 결제할 때(사용자 지시 2026-12-10, 2026-12-12 사업자만) */
   // 담기 전에 장바구니에 이미 있는 수량까지 더해 재고 한도(SIAN.qmax)를 넘지 않게(사용자 지시 2026-12-11). 넘는 만큼은 줄이고, 더 담을 수 없으면 빼고 안내
   window.SIAN.addCart = function (items) {
     var hasCart = /(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie);
@@ -351,7 +351,7 @@
     var at = hz.querySelector('.t.auth'); if (at) at.remove();
     [].slice.call(j.querySelectorAll('section.card')).forEach(function (sec) { var h = sec.querySelector('h2'); if (!h || h.textContent.indexOf('구매절차') < 0) return; var st = sec.querySelector('.steps'); if (!st) return;
       var bx = document.createElement('div'); bx.className = 'hzbar y sian-auth'; bx.style.cssText = 'flex-direction:column;align-items:stretch;gap:10px';
-      bx.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="main">🔒 구매인증 필요</span><span style="font-size:12px;color:#8a3b3b">유해화학물질은 아래 절차를 거친 뒤 주문할 수 있습니다</span></div>';
+      bx.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="main">🔒 구매인증 필요</span><span style="font-size:12px;color:#8a3b3b">유해화학물질은 사업자만 구매할 수 있으며, 아래 절차를 거칩니다</span></div>';
       bx.appendChild(st); sec.remove(); j.parentNode.insertBefore(bx, j.nextSibling); });
     hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; a.textContent = j.hidden ? '상세보기 ↓' : '상세접기 ↑'; }; a.textContent = '상세보기 ↓'; }); }
   var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); };
@@ -435,9 +435,9 @@
       '</section>' +
       '<section><h3>2. 판매 원칙</h3><ul><li>모든 시약은 <b>연구·분석·검사 목적</b>으로만 판매하며, 주문할 때 주문 목적을 선택합니다.</li>' +
       '<li>금지물질은 판매하지 않습니다(같은 법 제18조제1항).</li></ul></section>' +
-      '<section><h3>3. 유해화학물질 구매자 확인 (같은 법 제28조의2, 시행규칙 제30조의2)</h3><ul>' +
-      '<li>유해화학물질이 포함된 주문은 <b>주문할 때마다</b> 구매자 실명·연령 확인 및 본인 인증을 거칩니다.</li>' +
-      '<li>방법: 휴대폰 본인인증(본인확인기관) 또는 사업자등록증(고유번호증) 확인. 확인이 끝나야 출고합니다.</li>' +
+      '<section><h3>3. 유해화학물질 구매자 확인</h3><ul>' +
+      '<li>유해화학물질은 <b>사업자만</b> 구매할 수 있습니다.</li>' +
+      '<li><b>주문할 때마다</b> 결제 후 결제완료 화면 또는 주문내역에서 사업자등록증(고유번호증)을 제출합니다. 확인이 끝나야 출고합니다.</li>' +
       '<li>환각물질(톨루엔·초산에틸·메틸알코올 등)은 「청소년 보호법」 제28조에 따라 <b>19세 미만에게 판매하지 않습니다</b>.</li></ul></section>' +
       '<section><h3>4. 학교/기관 후불결제</h3><ul><li>학교·공공기관·연구기관 등 공적기관은 회원 로그인 후 주문서에서 <b>학교/기관 후불결제</b>를 선택할 수 있습니다(무통장 입금, 출고일로부터 30일 이내).</li>' +
       '<li>주문 후 담당자 메일·문자로 안내를 드리며, 사업자등록증(고유번호증)은 메일로 제출합니다. 세금계산서는 배송완료 후 주문내역에서 신청합니다.</li></ul></section>';

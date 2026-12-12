@@ -46,8 +46,8 @@
         // 구매 조건 안내 (2026-11-25, 화학물질관리법 제28조의2·제29조의2, 청소년 보호법 제28조)
         var cond = [];
         if (BAN) cond.push('<div class="s-cond hz"><b>판매하지 않는 물질</b>금지물질로 판정되어 판매하지 않습니다(화학물질관리법 제18조제1항).</div>');
-        if (me.hz === 'Y') cond.push('<div class="s-cond hz"><b>유해화학물질</b>결제할 때 휴대폰 본인인증(실명·연령 확인)을 하거나, 사업자등록증을 결제 후(결제완료 화면·주문내역) 제출할 수 있습니다. 확인이 끝나야 출고됩니다(화학물질관리법 제28조의2).</div>');
-        if (HAL) cond.push('<div class="s-cond hal"><b>19세 미만 구매 불가</b>환각물질(청소년유해약물)이라 19세 미만에게는 판매하지 않습니다. 결제할 때 휴대폰 본인인증 또는 사업자등록증(결제 후 제출 가능)으로 확인하고, 확인이 끝나야 출고됩니다(청소년 보호법 제28조).</div>');
+        if (me.hz === 'Y') cond.push('<div class="s-cond hz"><b>유해화학물질</b>사업자만 구매할 수 있습니다. 사업자등록증(고유번호증)은 결제 후 결제완료 화면 또는 주문내역에서 제출해 주세요. 확인이 끝나야 출고됩니다.</div>');
+        if (HAL) cond.push('<div class="s-cond hal"><b>19세 미만 구매 불가</b>환각물질(청소년유해약물)이라 19세 미만에게는 판매하지 않습니다. 사업자만 구매할 수 있으며, 결제 후 제출한 사업자등록증 확인이 끝나야 출고됩니다(청소년 보호법 제28조).</div>');
         if (has(me, 'LIM') || me.lim) cond.push('<div class="s-cond lim"><b>' + (has(me, 'LIM') ? '용도제한' : '확인 필요') + '</b>' + esc(me.lim) + (has(me, 'LIM') ? ' 이 용도로는 취급할 수 없습니다(화학물질관리법 제29조의2제1항제4호).' : '') + '</div>');
         if (!cond.length) cond.push('<div class="s-cond"><b>구매 조건 안내</b>연구·분석·검사 목적으로만 판매합니다. 주문할 때 주문 목적을 선택합니다.</div>');
         if (me.hz === 'Y' || has(me, 'LIM') || has(me, 'PER')) cond.push('<div class="s-notice"><b>판매자 고지</b>(화학물질관리법 제29조의2제1항) ① 시험용·연구용·검사용 시약은 해당 용도로만 사용 ② 취급 시 유해화학물질 취급기준 준수 ③ 이 상품은 유해화학물질등에 해당' + (has(me, 'LIM') ? ' ④ 위 용도제한 용도로 취급 금지' : '') + '</div>');
@@ -79,7 +79,7 @@
             }).join('') +
             '<div class="s-buy">' + qty + '<div class="s-tot"><span>선택: ' + esc(me.packing) + '</span><b id="s-tot">' + (me.price ? won(me.price) : '가격문의') + '</b></div>' +
             '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
-            (!STRICT ? '<button type="button" class="s-multi">체크한 포장 모두 담기</button>' : BAN ? '' : '<div class="s-hzn">' + (me.hz === 'Y' ? '유해화학물질' : '환각물질') + '은 포장마다 이 화면에서 담고, 주문할 때 본인인증합니다.</div>') + '</div>' +
+            (!STRICT ? '<button type="button" class="s-multi">체크한 포장 모두 담기</button>' : BAN ? '' : '<div class="s-hzn">' + (me.hz === 'Y' ? '유해화학물질' : '환각물질') + '은 포장마다 이 화면에서 담고, 사업자만 구매할 수 있습니다.</div>') + '</div>' +
             (others.length ? '<div class="s-oth">같은 물질 다른 메이커·등급 ' + others.length + '개 <a href="' + S.search(me.cas || me.name) + '">비교하기 →</a></div>' : '') + '</div>';
         } else {
           right = '<div class="s-side"><div class="s-sh">구매</div><div class="s-one"><div><small>' + esc(me.packing || '') + '</small><b>' + esc(stockTxt(me)) + '</b></div>' +

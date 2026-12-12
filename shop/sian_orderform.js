@@ -2,7 +2,7 @@
    카페24 주문서(배송지·주문상품·할인·결제정보·결제수단·결제 단추)는 그대로 쓰고 모양만 바꿈. 설계: 0결제프로세스_개발내역.md
    - 주문 목적(필수, 모든 주문): 연구·분석·검사 중 하나 (화학물질관리법 제29조의2제1항 고지)
    - 결제 방식: [바로 결제] / [학교/기관 후불결제] (후불 = 회원만, 무통장 입금만, 학교/기관명·담당자·전화·메일 필수 + 개인정보 동의, 출고 후 30일 안 입금)
-   - 유해화학물질·환각물질(2026-12-10 사용자 지시로 같게): 결제할 때 [지금 휴대폰 본인인증] 또는 [사업자등록증 나중에 제출](결제 후 결제완료 화면·주문내역에서 제출) -> 확인 전 출고 안 함. 담기는 목록에서 바로
+   - 유해화학물질·환각물질(2026-12-10 사용자 지시로 같게): 사업자만 구매(2026-12-12 사용자 지시, 휴대폰 본인인증 선택 뺌). 사업자등록증 제출 확인에 체크해야 결제, 결제 후 결제완료 화면·주문내역에서 제출 -> 확인 전 출고 안 함. 담기는 목록에서 바로
    - 결과는 주문 메시지(직접 입력)에 [본인인증] [구매목적] [결제] [구매정보] 줄로 저장 -> 관리자 주문 상세 */
 (function () {
   if (window.SIAN_ORDER) return; window.SIAN_ORDER = 1;
@@ -37,7 +37,7 @@
         (box.querySelector('.description') || box).appendChild(t);
       });
       var n = document.createElement('div'); n.className = 's-cnote' + (ST.hz || ST.hal ? ' hz' : '');
-      n.innerHTML = (ST.hz || ST.hal) ? '<b>유해화학물질 ' + (ST.hz || ST.hal) + '개 포함 · 본인인증 필요</b>연구·분석·검사 목적으로만 판매합니다. 주문 목적을 고르고 본인인증 방법을 선택해 주세요. 본인인증(또는 사업자등록증 확인)이 끝나야 출고됩니다.'
+      n.innerHTML = (ST.hz || ST.hal) ? '<b>유해화학물질 ' + (ST.hz || ST.hal) + '개 포함 · 사업자만 구매 가능</b>연구·분석·검사 목적으로만 판매합니다. 주문 목적을 고르고 사업자 구매 확인에 체크해 주세요. 결제 후 사업자등록증을 제출하고 확인이 끝나야 출고됩니다.'
                                      : '<b>일반 시약 주문</b>연구·분석·검사 목적으로만 판매합니다. 아래에서 주문 목적을 골라야 결제할 수 있습니다.';
       head.appendChild(n);
       purpose(lims);
@@ -57,7 +57,7 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)) return ['메일주소를 확인해 주세요', 's-pay'];
       if (!ST.consent) return ['개인정보 수집·이용에 동의해야 결제할 수 있습니다', 's-pay'];
     }
-    if ((ST.hz || ST.hal) && !ST.auth) return ['본인인증 방법을 선택해야 결제할 수 있습니다', 's-auth'];
+    if ((ST.hz || ST.hal) && !ST.auth) return ['사업자 구매 확인에 체크해야 결제할 수 있습니다', 's-auth'];
     return null;
   }
   function applyLock() {
@@ -173,49 +173,22 @@
     box.addEventListener('change', sync); box.addEventListener('input', sync);
   }
 
-  /* 유해화학물질 본인인증 (주문할 때마다). 지금 휴대폰 본인인증 / 나중에 제출(사업자등록증 메일, 인증·확인 전 출고 안 함).
-     휴대폰 인증: 카페24 회원정보수정을 작은 창(#sian-auth)으로 열면 sian_shell.js가 '휴대폰인증'을 눌러 주고 끝나면 localStorage에 시각을 남김.
-     비회원 휴대폰 인증은 카페24 서비스 개통 뒤 확인(14세 미만 비회원 구매 제한 팝업 member/check_under_fourteen.html 경로) -> 지금은 '나중에 제출'만 */
+  /* 유해·환각물질은 사업자만 구매(사용자 지시 2026-12-12): 휴대폰 본인인증 선택을 빼고 사업자등록증 제출 확인만. 결제 후 결제완료 화면·주문내역에서 제출, 확인 전 출고 안 함.
+     주문 메시지 줄 이름 [본인인증] 대기 는 admin_notify.py가 읽으므로 그대로 둠 */
   function authGate() {
     var pay = document.getElementById('btn_payment'); if (!pay || document.getElementById('s-auth')) return;
-    var P = window.SIAN.P, hal = ST.hal > 0;
+    var hal = ST.hal > 0, cnt = ST.hz || ST.hal;
     var box = document.createElement('div'); box.id = 's-auth'; box.className = 's-auth';
-    box.innerHTML = '<b>본인인증 · 유해화학물질 ' + (ST.hz || ST.hal) + '개' + (hal ? ' (19세 미만 구매 불가 상품 포함)' : '') + '</b>' +
-      '<span>「화학물질관리법」 제28조의2제1항: 유해화학물질을 통신판매할 때는 구매자 실명·연령 확인 및 본인 인증을 거쳐야 합니다(같은 법 시행규칙 제30조의2). 본인인증(또는 사업자등록증 확인)이 끝나야 출고됩니다.' +
-      (hal ? ' 환각물질은 「청소년 보호법」 제28조에 따라 19세 미만에게 판매하지 않습니다(본인인증 또는 사업자등록증 확인 후 출고).' : '') + '</span>' +
-      '<div class="s-aopt">' +
-      '<label><input type="radio" name="s_auth" value="now"' + (ST.member ? '' : ' disabled') + '> <b>지금 휴대폰 본인인증</b>' + (ST.member ? '' : ' <small>(회원 로그인 후)</small>') + '</label>' +
-      '<label><input type="radio" name="s_auth" value="later"> <b>사업자등록증 나중에 제출</b> <small>결제 후 결제완료 화면 또는 주문내역에서 제출 · 확인 후 출고</small></label>' +   // 2026-12-10 사용자 지시: 환각물질도 같게
-      '</div><div class="s-anow" hidden><button type="button">휴대폰 본인인증 하기</button><em></em></div>' +
-      (false ? '<a class="s-authlogin" href="' + P + '/member/login.html?returnUrl=' + encodeURIComponent(location.pathname + location.search) + '">로그인</a>' : '');
+    box.innerHTML = '<b>사업자 구매 확인 · 유해화학물질 ' + cnt + '개' + (hal ? ' (19세 미만 구매 불가 상품 포함)' : '') + '</b>' +
+      '<span>유해화학물질은 사업자만 구매할 수 있습니다. 사업자등록증(고유번호증)은 결제 후 결제완료 화면 또는 주문내역에서 제출해 주세요. 확인이 끝나야 출고됩니다.' +
+      (hal ? ' 환각물질은 「청소년 보호법」 제28조에 따라 19세 미만에게 판매하지 않습니다.' : '') + '</span>' +
+      '<div class="s-aopt"><label><input type="checkbox" name="s_auth" value="later"> <b>사업자로 구매하며, 사업자등록증을 제출하겠습니다</b></label></div>';
     pay.parentNode.insertBefore(box, pay);
-    var nowBox = box.querySelector('.s-anow'), note = nowBox.querySelector('em');
     box.addEventListener('change', function () {
-      var v = (box.querySelector('[name=s_auth]:checked') || {}).value || '';
-      nowBox.hidden = v !== 'now';
-      if (v === 'later') { ST.auth = 'later'; msgLine('본인인증', '대기 — 결제 후 사업자등록증 제출(또는 본인인증), 확인 전 출고 안 함 (유해화학물질 ' + (ST.hz || ST.hal) + '개, 화학물질관리법 제28조의2)'); }
-      else if (ST.auth !== 'done') { ST.auth = ''; msgLine('본인인증', ''); }
+      ST.auth = box.querySelector('[name=s_auth]').checked ? 'later' : '';
+      msgLine('본인인증', ST.auth ? '대기 — 사업자 구매, 결제 후 사업자등록증 제출, 확인 전 출고 안 함 (유해화학물질 ' + cnt + '개)' : '');
       applyLock();
     });
-    nowBox.querySelector('button').onclick = function () {
-      var start = Date.now();
-      try { localStorage.removeItem('sian_auth_done'); localStorage.removeItem('sian_auth_fail'); } catch (e) { }
-      var w = window.open(P + '/member/modify.html#sian-auth', 'sian_auth', 'width=520,height=760');
-      if (!w) { alert('팝업이 막혀 있습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
-      note.textContent = '열린 창에서 휴대폰 본인인증을 마쳐 주세요. 끝나면 자동으로 결제가 열립니다.';
-      var t = setInterval(function () {
-        var done = 0, fail = '';
-        try { done = +(localStorage.getItem('sian_auth_done') || 0); fail = localStorage.getItem('sian_auth_fail') || ''; } catch (e) { }
-        if (fail) { clearInterval(t); note.textContent = fail; return; }
-        if (done && done >= start) {
-          clearInterval(t);
-          ST.auth = 'done';
-          box.className = 's-auth ok'; box.innerHTML = '<b>✓ 본인인증 완료</b><span>' + stamp(done) + ' 휴대폰 본인인증. 이 기록은 주문과 함께 저장됩니다.</span>';
-          msgLine('본인인증', '휴대폰 본인인증 완료 ' + stamp(done) + ' (유해화학물질 ' + (ST.hz || ST.hal) + '개 주문, 화학물질관리법 제28조의2)');
-          applyLock();
-        }
-      }, 700);
-    };
   }
 
   /* 주문 완료: 단계 03 + 후불·사업자등록증 안내 */
@@ -235,7 +208,7 @@
         '<br>담당자 전화(문자)와 메일(' + esc(p.mail || '') + ')로 안내를 보냅니다. 상품을 받은 뒤 <b>출고일로부터 ' + PERIOD + '일 안에</b> 무통장입금해 주세요. 세금계산서는 배송완료 후 주문내역에서 신청하면 발행됩니다.</div>';
     }
     if (L.pay === 'post' || L.auth === 'later') {
-      html += (L.auth === 'later' ? '<div class="s-cnote hz"><b>본인인증 대기 · 확인 후 출고</b>유해화학물질 주문은 사업자등록증(고유번호증) 확인 또는 본인인증이 끝나야 출고됩니다.</div>' : '') +
+      html += (L.auth === 'later' ? '<div class="s-cnote hz"><b>사업자등록증 확인 후 출고</b>유해화학물질은 사업자만 구매할 수 있습니다. 사업자등록증(고유번호증)을 제출해 주세요. 확인이 끝나야 출고됩니다.</div>' : '') +
         S.bizdoc(no, (L.post || {}).org || '');
     }
     h0.innerHTML = html;
