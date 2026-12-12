@@ -19,7 +19,10 @@
     if (last >= 0) { var tail = w.slice(last + 1), k = tail.findIndex(function (x) { return /[가-힣]/.test(x); }); w = w.slice(0, last + 1).concat(k < 0 ? tail : tail.slice(0, k)); }
     return w.join(' ').replace(/[,\s-]+$/, '').trim();
   };
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'shop/sian_shop.css?v=' + Date.now(); document.head.appendChild(css);
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'shop/sian_shop.css?v=' + Date.now();
+  // CSS·글꼴이 화면보다 늦게 오면 그 전에 잰 위치·폭(장바구니 미리보기, 검색 표·필터)이 어긋남 -> 도착하면 다시 재게(2026-12-13)
+  var again = function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 30); };
+  css.onload = function () { again(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again); }; window.addEventListener('load', again); document.head.appendChild(css);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.SIAN.esc = esc;
   window.SIAN.search = function (q) { return P + '/product/search.html?keyword=' + encodeURIComponent(q); };
