@@ -3,6 +3,26 @@
 (function () {
   if (window.SIAN_MYORDER) return; window.SIAN_MYORDER = 1;
   var RE = /\b(20\d{6}-\d{7})\b/;
+  /* 견적서·거래명세서 PDF 단추(사용자 지시 2026-12-12): 주문마다. 목록에서는 그 주문의 상세 화면을 읽어 만듦 */
+  function docBtns(no, doc) {
+    var S = window.SIAN, w = document.createElement('span'); w.className = 's-docs'; w.style.cssText = 'display:inline-flex;gap:6px;margin:6px 0;vertical-align:middle';
+    [['est', '견적서 PDF'], ['stmt', '거래명세서 PDF']].forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = k[1];
+      b.style.cssText = 'height:32px;padding:0 12px;border:1px solid #0f2747;border-radius:8px;background:#fff;color:#0f2747;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer';
+      b.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        Promise.all([S.docsLoad(), fetch(S.B + 'shop/cartinfo.json').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+          doc || fetch(S.P + '/myshop/order/detail.html?order_id=' + no, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) { return new DOMParser().parseFromString(h, 'text/html'); })]).then(function (a) {
+          var D = a[0].fromOrder(a[2], a[1]); if (!D || (no && D.order !== no)) throw new Error('주문 내용을 읽지 못함 ' + no);
+          if (k[0] === 'stmt' && /취소/.test(D.state)) { S.toast('취소된 주문은 거래명세서를 받을 수 없습니다'); return; }
+          if (k[0] === 'est') D.date = new Date();
+          a[0].open(k[0], D);
+        }).catch(function (x) { console.error('sian doc', x); S.toast('주문 내용을 읽지 못했습니다. 주문상세에서 다시 해 주세요'); });
+      };
+      w.appendChild(b);
+    });
+    return w;
+  }
   function run() {
     var S = window.SIAN; if (!S || !S.bizdoc) return setTimeout(run, 80);
     var c = document.getElementById('contents') || document.body;
@@ -12,6 +32,7 @@
       box.innerHTML = '<div class="s-cnote"><b>학교/기관 후불결제 · 유해화학물질 주문 안내</b>후불결제 주문과 유해화학물질 주문(사업자만 구매 가능)은 사업자등록증(고유번호증)을 받은 뒤 출고합니다. ' +
         '세금계산서는 배송완료 후 이 화면의 <b>세금계산서 신청</b>으로 신청하면 발행됩니다(무통장 등 현금 결제만).</div>' + S.bizdoc(no, '');
       c.insertBefore(box, c.firstChild);
+      if (no) box.insertBefore(docBtns(no, document), box.firstChild);
       // 세금계산서 신청(사용자 지시 2026-11-26: 고객이 주문내역에서 단추를 눌러 발행) — 카페24 원래 '세금계산서 신청' 단추를 대신 눌러 줌
       var taxBtn = [].slice.call(document.querySelectorAll('a[onclick*="issue/tax.html"]'))[0];
       if (taxBtn) {
@@ -39,6 +60,7 @@
       var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
       a.href = 'mailto:' + M + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('주문번호: ' + no + String.fromCharCode(10) + '사업자등록증(고유번호증) PDF를 첨부해 주세요.');
       el.appendChild(document.createElement('br')); el.appendChild(a);
+      (el.tagName === 'A' ? el.parentNode : el).appendChild(docBtns(no));
     });
     if (Object.keys(seen).length) {
       var n = document.createElement('div'); n.className = 's-cnote';

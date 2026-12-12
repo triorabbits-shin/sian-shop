@@ -133,6 +133,8 @@
   /* 사업자등록증(고유번호증) 제출 — 하나의 공통 과정(2026-11-25 사용자 결정): 메일 첨부로 받음(게시판 안 씀).
      주문서(나중에 제출)·주문 완료·주문내역·안내 메일이 모두 이 상자를 씀. 받은 메일은 관리자 PC 프로그램이 관리자메뉴\사업자등록증\ 에 저장 */
   window.SIAN.MAIL = 'triorabbits@naver.com';
+  // 견적서·거래명세서 프로그램(sian_docs.js)은 단추를 누를 때만 받음(2026-12-12)
+  var DOCP; window.SIAN.docsLoad = function () { return DOCP || (DOCP = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = B + 'shop/sian_docs.js'; s.onload = function () { ok(window.SIAN.docs); }; s.onerror = function () { DOCP = null; no(new Error('sian_docs')); }; document.head.appendChild(s); })); };
   window.SIAN.bizdoc = function (order, org) {
     var M = window.SIAN.MAIL, subj = '[사업자등록증] ' + (order || '주문번호') + (org ? ' ' + org : '');
     var body = ['주문번호: ' + (order || ''), '학교/기관명: ' + (org || ''), '', '사업자등록증(고유번호증) PDF 파일을 이 메일에 첨부해 보내 주세요.'].join(String.fromCharCode(10));
