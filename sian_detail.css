@@ -126,14 +126,33 @@
 #sian-detail .gall tr.on td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
 #sian-detail .ws{position:relative;outline:2px dashed #e08a00;outline-offset:3px}
 #sian-detail .ws>.wstag{position:absolute;top:-12px;left:6px;margin:0;z-index:2}
-#sian-detail .expo{display:flex;flex-direction:column;gap:8px}
-#sian-detail .expo details{border:1px solid var(--line);border-radius:8px;background:#fff}
-#sian-detail .expo summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;list-style:none}
-#sian-detail .expo summary::-webkit-details-marker{display:none}
-#sian-detail .expo summary::before{content:'▸';display:inline-block;width:14px;color:var(--sub)}
-#sian-detail .expo details[open] summary::before{content:'▾'}
-#sian-detail .expo details[open] summary{border-bottom:1px solid #eef0f4}
-#sian-detail .expo p{margin:0;padding:10px 14px;white-space:pre-line;font-size:13px}
+#sian-detail .xp .xh,#sian-detail .xp .xr{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+#sian-detail .xp .xh{padding:9px 0;border-bottom:2px solid #dfe5ee;font-size:13px}
+#sian-detail .xp .xh b:first-of-type{color:#b45309}
+#sian-detail .xp .xh b:last-of-type{color:#15803d}
+#sian-detail .xp .xr{padding:12px 0;border-bottom:1px solid #eef0f4}
+#sian-detail .xp .xk{font-weight:700;font-size:13px;color:#2b3a52;line-height:1.6}
+#sian-detail .xp .xs,#sian-detail .xp .xa{line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line}
+#sian-detail .xp .xs{white-space:normal}
+#sian-detail .xp .xs.all,#sian-detail .xp.one .xs,#sian-detail .xp.one .xa{grid-column:2/-1}
+#sian-detail .xp .xs.no{color:var(--sub)}
+#sian-detail .xp em{display:none;font-style:normal;font-size:12px;font-weight:700}
+#sian-detail .xp .xs em{color:#b45309}
+#sian-detail .xp .xa em{color:#15803d}
+#sian-detail .xp ul{margin:0;padding:0;list-style:none}
+#sian-detail .xp li{position:relative;padding-left:12px;margin:0 0 3px}
+#sian-detail .xp li::before{content:'·';position:absolute;left:2px;font-weight:700}
+#sian-detail .xp summary{cursor:pointer;display:inline-block;list-style:none;font-size:12px;font-weight:700;color:var(--blue);margin:3px 0 3px 12px}
+#sian-detail .xp summary::-webkit-details-marker{display:none}
+#sian-detail .xp details .c,#sian-detail .xp details[open] .o{display:none}
+#sian-detail .xp details[open] .c{display:inline}
+#sian-detail .xp details[open]{display:flex;flex-direction:column}
+#sian-detail .xp details[open] summary{order:2}
+@media (max-width:700px){#sian-detail .xp .xh{display:none}
+#sian-detail .xp .xr{grid-template-columns:1fr;row-gap:8px}
+#sian-detail .xp .xs,#sian-detail .xp .xa,#sian-detail .xp .xs.all,#sian-detail .xp.one .xs,#sian-detail .xp.one .xa{grid-column:1}
+#sian-detail .xp .xs.no{display:none}
+#sian-detail .xp:not(.one) em{display:block}}
 #sian-detail #judge dl.kv{grid-template-columns:165px 1fr}
 #sian-detail .hzbar:has(a.go){position:relative;padding-bottom:22px;margin-bottom:28px}
 #sian-detail .hzbar a.go{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);margin:0;background:#fff;border:1px solid #f0b4b4;font-size:12px;font-weight:600;line-height:1.5;border-radius:999px;padding:3px 16px;box-shadow:0 2px 6px rgba(28,36,48,.10);white-space:nowrap;text-decoration:none;cursor:pointer}

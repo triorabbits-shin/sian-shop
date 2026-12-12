@@ -130,15 +130,38 @@ function propsBox(n, p) {
    <div class="syntags">${syn.length ? syn.map(s => `<span>${esc(s)}</span>`).join('') : '<span class="res-n">-</span>'}</div></section>`;
 }
 
+// 값이 있는 것만(자료없음·이용 가능하지 않음 등은 없는 것으로)
+const real = v => { const t = String(v || '').trim(); return t && !/^[\s·\-.]*(자료\s*없음|해당\s*없음|없음|이용\s*가능(하지\s*않음|한\s*자료가\s*없음)|Y|N\/?A)?[\s.]*$/i.test(t) ? t : ''; };
+const msdsSrc = () => M && M.msds_file ? `공급사 MSDS <a href="/msds/${encodeURIComponent(M.msds_file)}" download="${esc(M.msds_file)}" style="color:var(--blue)">${esc(M.msds_file)}</a>` : '';
+
+// 1그룹 = 취급·보관·폐기(사용자 지시 2026-12-12: 응급조치와 나눔). 있는 항목만, 하나도 없으면 구역을 만들지 않음
 function msdsBox(n) {
   const m = M || {};
-  return `<section class="card box"><h2>취급 및 저장방법·폐기·응급조치</h2>
-   <dl class="kv"><dt>취급 방법</dt><dd>${val(m['취급'], 'MSDS/취급')}</dd><dt>보관 방법</dt><dd>${val(m['저장'], 'MSDS/저장')}</dd>
-    <dt>피해야 할 물질</dt><dd>${val(m['회피물질'], 'MSDS/회피물질')}</dd>
-    <dt>폐기 시 주의사항</dt><dd>${val(m['폐기주의사항'] || m['폐기방법'], m['폐기주의사항'] ? 'MSDS/폐기주의사항' : 'MSDS/폐기방법')}</dd></dl>
-   <h3 style="font-size:15px;margin:16px 0 4px">응급조치</h3>
-   <dl class="kv"><dt>흡입</dt><dd>${val(m['흡입'])}</dd><dt>피부</dt><dd>${val(m['피부'])}</dd><dt>눈</dt><dd>${val(m['눈'])}</dd><dt>섭취</dt><dd>${val(m['먹었을때'])}</dd></dl>
-   <div class="note">${M ? `출처: 공급사 MSDS ${esc(m.msds_file)}` : 'MSDS 없음(공급사 링크 없음)'} ${src('msds/' + String(shard(CODE, MANIFEST.shards.msds)).padStart(3, '0') + '.json')}</div></section>`;
+  const rows = [['취급 방법', m['취급']], ['보관 방법', m['저장']], ['피해야 할 물질', m['회피물질']], ['폐기 시 주의사항', real(m['폐기주의사항']) || m['폐기방법']]].map(r => [r[0], real(r[1])]).filter(r => r[1]);
+  if (!rows.length) return '';
+  return `<section class="card box"><h2>취급 및 저장방법·폐기</h2>
+   <dl class="kv">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+   <div class="note">출처: ${msdsSrc()} ${src('msds/' + String(shard(CODE, MANIFEST.shards.msds)).padStart(3, '0') + '.json')}</div></section>`;
+}
+
+// 2그룹 = 노출 시 증상(화학물질안전원) + 응급조치(MSDS)를 노출 경로끼리 나란히(사용자 지시 2026-12-12). 있는 것만, 증상은 앞 3개까지 보이고 나머지는 펼침
+function exposeBox() {
+  const m = M || {}, ni = (SUB && SUB.nics[0]) || {}, KEEP = 3;
+  const lines = v => real(v).split(/\n+/).map(x => x.replace(/^\s*·\s*/, '').trim()).filter(real);
+  const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  const sym = a => a.length > KEEP + 1 ? `${ul(a.slice(0, KEEP))}<details><summary><span class="o">${a.length - KEEP}개 더 보기</span><span class="c">접기</span></summary>${ul(a.slice(KEEP))}</details>` : ul(a);
+  const gen = lines(ni.ni_symptom);
+  const rows = [['흡입', 'ni_inhale', '흡입'], ['피부', 'ni_skin', '피부'], ['눈', 'ni_eye', '눈'], ['섭취', 'ni_oral', '먹었을때']].map(r => [r[0], lines(ni[r[1]]), real(m[r[2]])]).filter(r => r[1].length || r[2]);
+  if (!gen.length && !rows.length) return '';
+  const hs = gen.length || rows.some(r => r[1].length), ha = rows.some(r => r[2]);
+  const from = [ha ? '응급조치 ' + msdsSrc() : '', hs ? '노출 시 증상 화학물질안전원 화학물질 안전관리정보' : ''].filter(Boolean).join(' · ');
+  return `<section class="card box"><h2>${[hs ? '노출 시 증상' : '', ha ? '응급조치' : ''].filter(Boolean).join('·')}</h2>
+   <div class="xp${hs && ha ? '' : ' one'}">
+    ${hs && ha && rows.length ? `<div class="xh"><span></span><b>노출 시 증상</b><b>응급조치</b></div>` : ''}
+    ${gen.length ? `<div class="xr"><div class="xk">일반증상</div><div class="xs all">${sym(gen)}</div></div>` : ''}
+    ${rows.map(r => `<div class="xr"><div class="xk">${r[0]}</div>${r[1].length ? `<div class="xs${r[2] ? '' : ' all'}"><em>노출 시 증상</em>${sym(r[1])}</div>` : hs ? '<div class="xs no"></div>' : ''}${r[2] ? `<div class="xa"><em>응급조치</em>${esc(r[2])}</div>` : ''}</div>`).join('')}
+   </div>
+   <div class="note">출처: ${from}</div></section>`;
 }
 
 // 다른 곳과 겹치는 것은 뺌(사용자 지시 2026-12-12): CAS = 위쪽 상품 정보, 법령·고시 분류 표 = 판정 근거(judgeBox, 전체 상품 대조로 모두 같음), 물질명은 상품명·이명에 없는 이름만 보임. 남는 것이 없으면 구역을 만들지 않음
@@ -147,11 +170,9 @@ function publicBox(n) {
   const nz = v => String(v || '').replace(/[\s\-,()]/g, '').toLowerCase(), seen = nz(n[0] + '|' + n[1]);
   const extra = v => [...new Set(String(v || '').split(/\s*\|\s*/).filter(x => x && !seen.includes(nz(x))))].join(' | ');
   const rows = [['국문 물질명', extra(k.name_kr || ni.ni_kr)], ['영문 물질명', extra(k.name_en || ni.ni_en)], ['기존화학물질 번호', k.ke]].filter(r => r[1]);
-  if (!rows.length && !s.nics.length) return '';
+  if (!rows.length) return '';   // 노출 시 증상은 exposeBox
   return `<section class="card box"><h2>정부 공공데이터 기반 화학물질 안전·규제 정보</h2>
    ${rows.length ? `<dl class="kv">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}
-   ${s.nics.length ? `<h3 style="font-size:15px;margin:16px 0 4px">노출 시 증상·영향</h3><div class="expo">${[['일반증상', 'ni_symptom'], ['흡입 노출', 'ni_inhale'], ['피부 노출', 'ni_skin'], ['안구 노출', 'ni_eye'], ['경구 노출', 'ni_oral']]
-       .map(([k, f]) => `<details><summary>${k}</summary><p>${val(ni[f], '화학물질안전원/' + k)}</p></details>`).join('')}</div>` : ''}
    <div class="note">출처: 한국환경공단 화학물질 정보 조회 서비스 · 화학물질안전원 화학물질 안전관리정보 ${src('substance/' + shard(D.cas, MANIFEST.shards.substance) + '.json')}</div></section>`;
 }
 
@@ -206,7 +227,7 @@ function gradeBox() {
 
 function draw() {
   const n = nameOf(CODE), p = [0, 0, 0, '', 0];
-  ROOT.innerHTML = `${hazardBar()}<div id="judge" hidden>${judgeBox(n)}${infoTab(n, p)}</div>${authBox()}${propsBox(n, p)}${msdsBox(n)}${publicBox(n)}${usageNote()}${gradeBox()}`;
+  ROOT.innerHTML = `${hazardBar()}<div id="judge" hidden>${judgeBox(n)}${infoTab(n, p)}</div>${authBox()}${propsBox(n, p)}${msdsBox(n)}${exposeBox()}${publicBox(n)}${usageNote()}${gradeBox()}`;
 }
 (async () => {
   try {
