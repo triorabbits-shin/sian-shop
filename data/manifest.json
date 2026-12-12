@@ -267,14 +267,14 @@
   "search/DJ.json": "eaf756ba34e9",
   "search/DSP.json": "11f7729e31ef",
   "search/SJ.json": "e8043320340a",
-  "substance/0.json": "b3740e863eaa",
-  "substance/1.json": "8c943821b32f",
-  "substance/2.json": "fe51264cccc6",
-  "substance/3.json": "2ec61e22f83c",
-  "substance/4.json": "1103342e835d",
-  "substance/5.json": "5d61139d7a1e",
-  "substance/6.json": "d628bd8aa7e2",
-  "substance/7.json": "a70fa2cacd0f"
+  "substance/0.json": "60ffc37a549b",
+  "substance/1.json": "a1cdca41bf11",
+  "substance/2.json": "8e2d7905cac9",
+  "substance/3.json": "1cb40194d8eb",
+  "substance/4.json": "bf410da61851",
+  "substance/5.json": "5725e7210874",
+  "substance/6.json": "6f126f882a06",
+  "substance/7.json": "8c279c793278"
  },
  "shards": {
   "msds": 128,
@@ -285,6 +285,6 @@
   },
   "substance": 8
  },
- "updated": "2026-12-12 18:34:55",
- "version": "7df99a09ae48"
+ "updated": "2026-12-12 18:37:56",
+ "version": "aabcde65cd48"
 }

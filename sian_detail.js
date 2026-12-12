@@ -118,7 +118,8 @@ function propsBox(n, p) {
   const kc = (SUB && SUB.keco) || {}, has = v => v && /[0-9A-Za-z가-힣]/.test(v) && !/^(자료\s*없음|해당\s*없음|확인\s*불가|없음|N\/?A)/i.test(v.trim());
   // 분자식·구조식 그림을 한 칸에(사용자 지시 2026-12-12). 정확한 것만: pubchem_check.py가 확정한 SUB.pc = {f, cid}
   const pc = (SUB && SUB.pc) || {}, sub = f => esc(f).replace(/([A-Za-z)\]])(\d+(?:\.\d+)?)/g, '$1<sub>$2</sub>');
-  const fTile = pc.f ? `<div class="pf${pc.cid ? ' im' : ''}"><div class="k">분자식</div><div class="v">${sub(pc.f)}</div>${pc.cid ? `<img src="${BASE}struct/${pc.cid}.svg" alt="${esc(pc.f)} 구조식" loading="lazy" onerror="this.remove()">` : ''}</div>` : '';
+  const mw = /^\s*(\d+(?:\.\d+)?)\s*(?:g\/mol)?\s*$/.exec(m['분자량'] || ''), cid = pc.cid && !(mw && pc.mw && Math.abs(mw[1] - pc.mw) > Math.max(.06, pc.mw * .0015)) ? pc.cid : 0;   // 이 상품 MSDS 분자량이 그림과 다르면 그림을 뺌(모두 일치하는 것만)
+  const fTile = pc.f ? `<div class="pf${cid ? ' im' : ''}"><div class="k">분자식</div><div class="v">${sub(pc.f)}</div>${cid ? `<img src="${BASE}struct/${cid}.svg" alt="${esc(pc.f)} 구조식" loading="lazy" onerror="this.remove()">` : ''}</div>` : '';
   phys.push(...[['분자량', has(m['분자량']) ? m['분자량'] : kc.mw], ['용해도', m['용해도']], ['증기압', m['증기압']], ['증기밀도', m['증기밀도']], ['자연발화온도', m['자연발화온도']], ['폭발한계(상한/하한)', m['폭발']], ['점도', m['점도']]]);
   const syn = n[1] ? n[1].split(' | ') : [];
   return `<section class="card box props"><h2>물성·특성</h2>
