@@ -149,7 +149,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.s-bw a[data-w]'); if (!a || a.dataset.stop) return;
     if (a.dataset.w === 'kakao' && navigator.clipboard) navigator.clipboard.writeText(a.dataset.t || '').then(function () { window.SIAN.toast('보낼 글을 복사했습니다. 채팅창에 붙여넣고 등록증을 보내 주세요.'); }).catch(function () { });
-    if (a.dataset.w === 'sms' && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { e.preventDefault(); window.SIAN.toast('휴대폰에서 ' + window.SIAN.SMS + ' 로 등록증 사진을 보내 주세요.'); }
+    if (a.dataset.w === 'sms' && !window.matchMedia('(pointer: coarse)').matches) { e.preventDefault(); window.SIAN.toast('휴대폰에서 ' + window.SIAN.SMS + ' 로 등록증 사진을 보내 주세요.'); }
   });
   window.SIAN.toast = function (msg, link) {
     var t = document.createElement('div'); t.className = 's-toast';

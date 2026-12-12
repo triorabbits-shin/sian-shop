@@ -663,7 +663,19 @@ html.sian-pd-on .tabProduct{position:static!important;top:auto!important}   /* �
 #sian-detail .hzbar>#judge table.t{padding:0;border:0;border-radius:0;font-size:13px;font-weight:400;color:#1c2430;background:none}   /* 상자 태그(.t) 모양이 유해성 분류 표에 번지지 않게 */
 @media (max-width:768px){#sian-detail .jmeter{padding-top:58px}#sian-detail .jmeter .dot span{bottom:310%}}   /* 휴대폰: 함량 눈금의 '생태 25%'와 '이 상품' 글자 겹침 */
 
-/* 판정 근거 펼침 단추 = 장바구니 '펼쳐서 확인' 단추와 같은 모양(2026-12-12) */
+/* 유해화학물질·사업자구매인증 상자 색 낮춤(사용자 지시 2026-12-12: 빨간색이 강해 주문을 망설일 수 있음) */
+#sian-detail .hzbar.y{background:#fbfaf9;border-color:#e6dfdb}
+#sian-detail .hzbar.y .main{background:#f5e6e2;color:#8c4a3f}
+#sian-detail .hzbar.y>.t:not(.sig){background:#fff;border-color:#e0d3ce;color:#8c4a3f}
+#sian-detail .hzbar.y>.t.sig{border-color:#cfd5dd;color:#4a5566}
+#sian-detail .hzbar.y .why{color:#5d6673}
+#sian-detail .hzbar.y a.go{border-color:#d9d2ce!important;color:#4a5566}
+#sian-detail .hzbar.y>#judge>section,#sian-detail .sian-auth .s-acards>div{border-color:#ebe5e2!important}
+#sian-detail .sian-auth .s-acards [style*="#ffecec"]{background:#f5efec!important}
+#sian-detail .sian-auth .s-acards svg{stroke:#8c4a3f}
+#sian-detail .sian-auth .s-acards span[style*="#c62828"]{color:#8c4a3f!important}
+
+/* 판정 근거 펼침 단추 =장바구니 '펼쳐서 확인' 단추와 같은 모양(2026-12-12) */
 #sian-detail .hzbar:has(a.go){position:relative;padding-bottom:22px;margin-bottom:28px}
 #sian-detail .hzbar a.go{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);margin:0;background:#fff;border:1px solid #f0b4b4;font-size:12px;font-weight:600;line-height:1.5;border-radius:999px;padding:3px 16px;box-shadow:0 2px 6px rgba(28,36,48,.10);white-space:nowrap;text-decoration:none;cursor:pointer}
 #sian-detail .hzbar.n a.go{border-color:#bfe3cc}
