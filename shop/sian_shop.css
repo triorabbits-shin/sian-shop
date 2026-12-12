@@ -696,3 +696,6 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 #sian-pd .s-crumb{padding-left:14px}
 html.sian-rail-on #sian-pd .s-pdg{gap:64px}
 html.sian-rail-on .xans-product-detail{width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}   /* 스킨이 92%·1280px로 묶던 틀 */
+
+/* 탭을 누르면 고정된 머리글(80px) 뒤로 가려지지 않게(2026-12-12) */
+#detail,#review,#qna,#guide,#prdReview,#prdQnA,#prdInfo{scroll-margin-top:96px}
