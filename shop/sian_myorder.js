@@ -56,15 +56,14 @@
     [].slice.call(c.querySelectorAll('a[href*="order_id="], .number, td')).forEach(function (el) {
       var m = (el.getAttribute && (el.getAttribute('href') || '').match(/order_id=([0-9-]+)/)) || (el.innerText || '').match(RE);
       var no = m && m[1]; if (!no || seen[no] || el.children.length > 3) return; seen[no] = 1;
-      var M = S.MAIL, subj = '[사업자등록증] ' + no;
       var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
-      a.href = 'mailto:' + M + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('주문번호: ' + no + String.fromCharCode(10) + '사업자등록증(고유번호증) PDF를 첨부해 주세요.');
-      el.appendChild(document.createElement('br')); el.appendChild(a);
-      (el.tagName === 'A' ? el.parentNode : el).appendChild(docBtns(no));
+      a.href = '#none'; a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var w = document.createElement('div'); w.innerHTML = S.bizWays('[사업자등록증] ' + no); a.replaceWith(w.firstChild); };   // 누르면 문자 | 카카오톡 | 메일
+      var hold = el.tagName === 'A' ? el.parentNode : el; hold.appendChild(document.createElement('br')); hold.appendChild(a);
+      hold.appendChild(docBtns(no));
     });
     if (Object.keys(seen).length) {
       var n = document.createElement('div'); n.className = 's-cnote';
-      n.innerHTML = '<b>사업자등록증(고유번호증) 제출</b>후불결제·유해화학물질 주문은 주문번호 옆 <b>사업자등록증 제출</b>을 눌러 메일에 PDF를 첨부해 보내 주세요(받는 주소 ' + S.esc(S.MAIL) + ').';
+      n.innerHTML = '<b>사업자등록증(고유번호증) 제출</b>후불결제·유해화학물질 주문은 주문번호 옆 <b>사업자등록증 제출</b>을 눌러 문자 · 카카오톡 · 메일 중 편한 방법으로 보내 주세요(문자 ' + S.SMS + ' · 메일 ' + S.esc(S.MAIL) + ').';
       c.insertBefore(n, c.firstChild);
     }
   }

@@ -176,7 +176,7 @@
 
   /* 유해·환각물질은 사업자만 구매(개인 불가), 주문할 때 본인인증(성인) + 사업자등록증 제출(사용자 지시 2026-12-12). 등록증은 지금 또는 주문완료 후(같은 날 변경), 둘 다 채워야 결제가 열림.
      ① 본인인증: 카페24 성인인증 화면을 작은 창(#sian-auth, sian_shell.js)으로 열고 통과하면 localStorage에 시각이 남음(비회원도 가능, 주문할 때마다)
-     ② 사업자등록증: 상호·사업자등록번호를 적고 제출 시점(지금 메일 | 주문완료 후)을 고름. 메일로 받음(등록증 파일의 사업자번호와 맞춰 확인, admin_bizdoc.py)
+     ② 사업자등록증: 상호·사업자등록번호를 적고 제출 시점(지금 | 주문완료 후)을 고름. 문자·카카오톡·메일로 받음(메일은 등록증 파일의 사업자번호와 맞춰 확인, admin_bizdoc.py)
      주문 메시지 줄 이름 [본인인증] 대기 는 admin_notify.py가 읽으므로 그대로 둠 */
   function bizNoOk(v) { var d = String(v || '').replace(/\D/g, ''); if (d.length !== 10) return ''; var k = [1, 3, 7, 1, 3, 7, 1, 3, 5], s = 0; for (var i = 0; i < 9; i++) s += d[i] * k[i]; s += Math.floor(d[8] * 5 / 10); return (10 - s % 10) % 10 === +d[9] ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : ''; }
   function authGate() {
@@ -185,18 +185,19 @@
     box.innerHTML = '<b>사업자 구매 확인 · 유해화학물질 ' + cnt + '개' + (hal ? ' (19세 미만 구매 불가 상품 포함)' : '') + '</b>' +
       '<span>유해화학물질은 <strong>사업자만</strong> 구매할 수 있습니다(개인 구매 불가). 본인인증(성인)은 지금, 사업자등록증은 지금 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고됩니다.</span>' +
       '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매담당자 본인 명의 휴대폰으로 인증합니다. 19세 미만은 주문할 수 없습니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
-      '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자등록번호를 적고 제출 시점을 골라 주세요. 등록증 받는 메일 ' + S.esc(S.MAIL) + '</em>' +
-      '<div class="s-gr"><input id="s_bname" maxlength="40" placeholder="상호 · 학교/기관명"><input id="s_bno" maxlength="12" inputmode="numeric" placeholder="사업자등록번호 10자리"><button type="button">지금 메일로 제출</button></div><em class="s-gn"></em>' +
-      '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now"> 지금 메일로 보냈습니다</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div></div></div>';
+      '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자등록번호를 적고, 사진 또는 PDF를 보내 주세요. 문자 ' + S.SMS + ' · 카카오톡 1:1 오픈채팅 · 메일 ' + S.esc(S.MAIL) + '</em>' +
+      '<div class="s-gr"><input id="s_bname" maxlength="40" placeholder="상호 · 학교/기관명"><input id="s_bno" maxlength="12" inputmode="numeric" placeholder="사업자등록번호 10자리"><span class="s-bwh">' + S.bizWays('[사업자등록증]') + '</span></div><em class="s-gn"></em>' +
+      '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now"> 지금 보냈습니다</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div></div></div>';
     pay.parentNode.insertBefore(box, pay);
     var A = box.querySelector('[data-g=adult]'), Z = box.querySelector('[data-g=biz]'), an = A.querySelector('.s-gn'), zn = Z.querySelector('.s-gn'), nm = box.querySelector('#s_bname'), no = box.querySelector('#s_bno'), timer = 0;
     var sync = function () {
       var b = bizNoOk(no.value), name = nm.value.trim(), digits = no.value.replace(/\D/g, '').length;
       zn.textContent = digits >= 10 && !b ? '사업자등록번호를 확인해 주세요' : '';
+      Z.querySelector('.s-bwh').innerHTML = S.bizWays('[사업자등록증] ' + name + ' ' + b);
       var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.biz = name && b && wh ? name + ' ' + b : '';
       A.classList.toggle('ok', !!ST.adult); Z.classList.toggle('ok', !!ST.biz);
       ST.auth = ST.adult && ST.biz ? 'later' : '';   // later = 등록증 확인 뒤 출고
-      msgLine('본인인증', ST.auth ? '대기 — 본인인증(성인) 완료 ' + stamp(ST.adult) + ' · 사업자등록증 ' + (wh === 'now' ? '메일 제출' : '주문완료 후 제출 예정') + '(' + ST.biz + '), 등록증 확인 전 출고 안 함 (유해화학물질 ' + cnt + '개)' : '');
+      msgLine('본인인증', ST.auth ? '대기 — 본인인증(성인) 완료 ' + stamp(ST.adult) + ' · 사업자등록증 ' + (wh === 'now' ? '제출함' : '주문완료 후 제출 예정') + '(' + ST.biz + '), 등록증 확인 전 출고 안 함 (유해화학물질 ' + cnt + '개)' : '');
       applyLock();
     };
     A.querySelector('button').onclick = function () {
@@ -210,10 +211,12 @@
         else if (w.closed) { clearInterval(timer); an.textContent = '인증이 끝나지 않았습니다. 다시 눌러 주세요.'; }
       }, 500);
     };
-    Z.querySelector('button').onclick = function () {
-      var b = bizNoOk(no.value), name = nm.value.trim(); if (!name || !b) { zn.textContent = !name ? '상호 또는 학교/기관명을 적어 주세요' : '사업자등록번호를 확인해 주세요'; (!name ? nm : no).focus(); return; }
-      location.href = 'mailto:' + S.MAIL + '?subject=' + encodeURIComponent('[사업자등록증] ' + name + ' ' + b) + '&body=' + encodeURIComponent(['상호(기관명): ' + name, '사업자등록번호: ' + b, '', '사업자등록증(고유번호증) PDF 파일을 이 메일에 첨부해 보내 주세요.'].join('\n'));
-    };
+    // 제출 방법 단추(문자 | 카카오톡 | 메일, 공통 SIAN.bizWays): 상호·번호를 적어야 열림
+    Z.addEventListener('click', function (e) {
+      var a = e.target.closest('.s-bw a'); if (!a) return;
+      var b = bizNoOk(no.value), name = nm.value.trim();
+      if (!name || !b) { e.preventDefault(); e.stopPropagation(); zn.textContent = !name ? '상호 또는 학교/기관명을 적어 주세요' : '사업자등록번호를 확인해 주세요'; (!name ? nm : no).focus(); }
+    });
     box.addEventListener('input', sync); box.addEventListener('change', sync);
   }
 
