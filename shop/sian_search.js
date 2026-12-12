@@ -120,20 +120,7 @@
       function filt(skip) { return hits.filter(function (it) { return G.every(function (g) { return g[0] === skip || !SEL[g[0]] || !SEL[g[0]].size || g[2](it).some(function (v) { return SEL[g[0]].has(v); }); }); }); }
       function won(n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; }
       // 목록 제품명 = 상품명에서 함유량·포장·뒤쪽 국문 이름을 뺀 국문 + 영문(사용자 결정 2026-11-29). 상품명 데이터는 그대로
-      function cleanTitle(name, content, packing) {
-        var rx = function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-        var s = ' ' + String(name || '') + ' ';
-        s = s.replace(/([A-Za-z]{1,4}|\d)-\s+(?=[A-Za-z(])/g, '$1-');
-        if (content && content !== '-') s = s.split(content).join(' ');
-        s = s.replace(/,?\s*[<>≥≤~]?\s*\d+(\.\d+)?\s*([~-]\s*\d+(\.\d+)?)?\s*\+?\s*(v\/v|w\/w|w\/v|wt\.?|vol\.?)?\s*%(\s*\((Ti|T|GC|cGC|HPLC|CAN|w\/w|v\/v|w\/v)\))?\+?-?/gi, ' ');
-        if (packing) s = s.replace(new RegExp('(^|[\\s,])' + rx(packing) + '(?=$|[\\s,])', 'gi'), ' ');
-        s = s.replace(/(^|\s)-(?=[A-Za-z])/g, '$1').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
-        var w = s.split(' '), last = -1;
-        w.forEach(function (x, i) { if (/[A-Za-z]{2,}/.test(x) && !/[가-힣]/.test(x)) last = i; });
-        // 마지막 영문 낱말 뒤는 첫 국문 낱말 앞까지만 남김(뒤쪽 국문 별칭과 그 숫자·글자 '세라이트 545'·'클로르아민 T'를 뺌). 예전엔 숫자만 낱말을 다 지워 'pH 13'·'Tween 20'·'PEG 400'의 숫자가 빠졌음(2026-12-11, 338개)
-        if (last >= 0) { var tail = w.slice(last + 1), k = tail.findIndex(function (x) { return /[가-힣]/.test(x); }); w = w.slice(0, last + 1).concat(k < 0 ? tail : tail.slice(0, k)); }
-        return w.join(' ').replace(/[,\s-]+$/, '').trim();
-      }
+      var cleanTitle = window.SIAN.cleanTitle;   // 상세 위쪽 표와 같이 씀(sian_shell.js 한 곳)
       // 발송 표시(사용자 결정 2026-11-29): 재고 있는 상품만. 마감 전 '오늘발송'(강조), 지나면 '내일오전발송', 다음 영업일이 모레 이후면 '월요일오전발송' 꼴. 화면 표시(2026-12-11): 오늘발송은 늘, 내일·○요일오전발송은 영업일 16시부터·주말·공휴일은 하루 종일
       var CUT = window.SIAN.CUT;   // 공급사별 오늘발송 마감(분), sian_shell.js 한 곳
       var HOLI = ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-05', '2026-05-25', '2026-06-03', '2026-08-17', '2026-09-24', '2026-09-25', '2026-09-28', '2026-10-05', '2026-10-09', '2026-12-25',

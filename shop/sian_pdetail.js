@@ -62,13 +62,13 @@
           if (me.ship === '택배불가') return me.ship;
           var t = !c || me.stock === '재고없음' || me.stock === '재고납기문의' ? '재고·납기 확인 후 발송' : (h < 12 ? '오전 ' : '오후 ') + (h > 12 ? h - 12 : h) + '시' + (m ? ' ' + m + '분' : '') + ' 전 주문 시 오늘발송';
           return (me.ship ? me.ship + ' · ' : '') + t; };
-        var info = [['자체코드', me.pk], ['CAS', me.cas || '-'], ['함유량', me.content || '-'], ['포장', me.packing || '-'], ['재고', stockTxt(me)], ['배송안내 (영업일 기준)', shipGuide()],
-          ['기타', [me.maker, me.grade].filter(Boolean).join(' / ') || '-']];   // 순서·묶음 사용자 지시 2026-12-12, 기타 = 제조사 / 등급
+        var info = [['자체코드', me.pk], ['상품명', (S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.cas ? 'CAS ' + me.cas : ''], ['함유량', me.content || '-'], ['포장', me.packing || '-'],
+          ['기타', [me.maker, me.grade].filter(Boolean).join(' / ') || '-'], ['재고', stockTxt(me)], ['배송안내 (영업일 기준)', shipGuide()]];   // 순서 사용자 지시 2026-12-12: 자체코드 | 상품명(아래 CAS) | 함유량 | 포장 | 기타(제조사 / 등급) | 재고 | 배송안내
         // 맨 위 상자 = 카페24 대표이미지 | 상품명 | 영문명 | #동의어 3개(사용자 지시 2026-12-12, 예전: 병 그림·제조사). 동의어는 상세 자료가 온 뒤 SIAN.propsMove 가 채움
         var og = document.querySelector('meta[property="og:image"]'), pic = og && /\/web\/product\//.test(og.content) ? og.content : '';
         var left = '<div class="s-dl"><div class="s-ban' + (me.hz === 'Y' ? ' hz' : '') + '"><img' + (pic ? ' class="pic"' : '') + ' src="' + esc(pic || img) + '" alt="' + esc(me.name) + '"><div class="s-bt">' +
           (me.hz === 'Y' ? '<div class="s-hzt">⚠ 유해화학물질</div>' : '') + '<h1 class="s-ttl">' + esc(me.name) + '</h1><div class="s-st2">' + esc(me.orig) + '</div><div class="s-tags"></div></div></div>' +
-          '<div class="s-info">' + info.map(function (r) { return '<div><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
+          '<div class="s-info">' + info.map(function (r) { return '<div><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b>' + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>' +
           cond.join('') + '</div>';
         var qty = '<div class="s-qty"><button type="button" data-q="-1">−</button><input id="s-q" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div>';
         var right;

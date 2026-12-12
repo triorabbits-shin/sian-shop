@@ -4,6 +4,21 @@
   var B = 'https://triorabbits-shin.github.io/sian-shop/';
   var P = (location.pathname.match(/^\/skin-skin\d+/) || [''])[0];   // 미리보기 주소면 /skin-skinN 유지
   window.SIAN = { B: B, P: P, CUT: { SJ: 13 * 60 + 30, DJ: 10 * 60, DSP: 14 * 60 } };   // CUT = 공급사별 오늘발송 주문 마감(분): 삼전 13:30 | 대정 10:00 | 덕산 14:00, 검색 목록·상세 배송안내가 같이 씀
+  // 제품명 = 상품명에서 함유량·포장·뒤쪽 국문 이름을 뺀 국문 + 영문(검색 목록·상세 위쪽 표)
+  window.SIAN.cleanTitle = function (name, content, packing) {
+    var rx = function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var s = ' ' + String(name || '') + ' ';
+    s = s.replace(/([A-Za-z]{1,4}|\d)-\s+(?=[A-Za-z(])/g, '$1-');
+    if (content && content !== '-') s = s.split(content).join(' ');
+    s = s.replace(/,?\s*[<>≥≤~]?\s*\d+(\.\d+)?\s*([~-]\s*\d+(\.\d+)?)?\s*\+?\s*(v\/v|w\/w|w\/v|wt\.?|vol\.?)?\s*%(\s*\((Ti|T|GC|cGC|HPLC|CAN|w\/w|v\/v|w\/v)\))?\+?-?/gi, ' ');
+    if (packing) s = s.replace(new RegExp('(^|[\\s,])' + rx(packing) + '(?=$|[\\s,])', 'gi'), ' ');
+    s = s.replace(/(^|\s)-(?=[A-Za-z])/g, '$1').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
+    var w = s.split(' '), last = -1;
+    w.forEach(function (x, i) { if (/[A-Za-z]{2,}/.test(x) && !/[가-힣]/.test(x)) last = i; });
+    // 마지막 영문 낱말 뒤는 첫 국문 낱말 앞까지만 남김(뒤쪽 국문 별칭과 그 숫자·글자 '세라이트 545'·'클로르아민 T'를 뺌). 예전엔 숫자만 낱말을 다 지워 'pH 13'·'Tween 20'·'PEG 400'의 숫자가 빠졌음(2026-12-11, 338개)
+    if (last >= 0) { var tail = w.slice(last + 1), k = tail.findIndex(function (x) { return /[가-힣]/.test(x); }); w = w.slice(0, last + 1).concat(k < 0 ? tail : tail.slice(0, k)); }
+    return w.join(' ').replace(/[,\s-]+$/, '').trim();
+  };
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'shop/sian_shop.css?v=' + Date.now(); document.head.appendChild(css);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.SIAN.esc = esc;
