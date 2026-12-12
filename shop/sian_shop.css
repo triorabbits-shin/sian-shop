@@ -712,6 +712,9 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 /* 위쪽 상품 정보 폭 = 아래쪽 상세 폭(넓은 쪽)에 맞춤(사용자 지시 2026-12-12). PC 구매 상자가 따라다닐 때 아래쪽 여백 424 = 360 + 간격 64 */
 #sian-pd{max-width:none!important;padding-left:0!important;padding-right:0!important}
 #sian-pd .s-crumb{padding-left:14px}
+html.sian-rail-on #sian-pd .s-crumb{padding-left:0}
+#contents.sian-rail-on{padding-left:max(20px,calc(50% - 600px))!important;box-sizing:border-box}   /* 본문 왼쪽 = 머리글 로고 줄(2026-12-12, 넓은 화면에서 왼쪽 끝에 붙던 것) */
+html.sian-pd-on .xans-product-headcategory{display:none!important}   /* 스킨 경로 '홈'이 따로 남던 것, 우리 경로(.s-crumb)가 있음 */
 html.sian-rail-on #sian-pd .s-pdg{gap:64px}
 html.sian-rail-on .xans-product-detail{width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}   /* 스킨이 92%·1280px로 묶던 틀 */
 
