@@ -22,7 +22,7 @@
       var GEN = [['검색·담기', '목록에서 바로 장바구니에 담습니다.', ['비회원 주문']], ['서류 받기', '결제 전에는 견적서를, 주문 후에는 주문내역에서 거래명세서를 받습니다.', ['거래명세서', '견적서']], ['주문 목적 선택', '시험용·연구용·검사용 중 목적을 고릅니다.', ['모든 주문 필수']],
         ['결제', '편한 방법으로 결제합니다.', ['법인·연구비카드', '무통장', '학교·기관 후불']], ['배송', '재고 확인 후 포장해 보내 드립니다.', ['구매안전(에스크로)']]];
       var HZ = [['검색·담기', '목록에서 <span class="s-tag hz">유해</span> 태그 확인 후 장바구니에 담습니다.', ['유해 태그']], ['서류 받기', '결제 전에는 견적서를, 주문 후에는 주문내역에서 거래명세서를 받습니다.', ['거래명세서', '견적서']], ['주문 목적 선택', '주문 목적과 사용 용도·기관 정보를 적습니다.', ['화학물질관리법 고지']],   // 순서·문구: 사용자 지시 2026-12-12
-        ['결제', '일반 시약과 같은 방법으로 결제하며, 사업자등록증을 제시합니다.', ['거래명세서', '견적서']], ['규정 포장 출고', '유해화학물질 관련 규정에 맞게 포장해 보냅니다.', ['택배 가능 여부 안내']]];
+        ['결제', '일반 시약과 같은 방법으로 결제하며, 본인인증(성인)과 사업자등록증 제출을 함께 합니다.', ['거래명세서', '견적서']], ['규정 포장 출고', '유해화학물질 관련 규정에 맞게 포장해 보냅니다.', ['택배 가능 여부 안내']]];
       var pcard = function (p) { return '<a class="pc" href="' + P + '/product/detail.html?product_no=' + p.no + '"><span class="tg ' + (p.hz === 'Y' ? 'h' : 'g') + '">' + (p.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(p.name) + '</b><small>CAS ' + esc(p.cas) + ' · ' + esc(p.maker) + '</small><div class="pr">' + (p.price ? won(p.price) : '가격문의') + '</div></a>'; };
       var vt = function (c, t, d, L) { return '<div class="vt ' + c + '"><h3>' + t + '</h3><p>' + d + '</p><ol>' + L.map(function (x, i) { return '<li data-n="' + (i + 1) + '"><b>' + x[0] + '</b><p>' + x[1] + '</p></li>'; }).join('') + '</ol></div>'; };
       var head = function (k, t, d) { return '<span class="kk">' + k + '</span><h2>' + t + '</h2><p class="sub">' + d + '</p>'; };
@@ -39,7 +39,7 @@
         '<div>' + head('PAYMENT', '기관 구매에 맞춘 결제 방법', '편한 방법으로 결제하고 필요한 서류를 바로 받습니다.') + '<div class="pays">' + pays.map(function (x) { return '<div class="pay"><div class="ico">' + IC[x[0]] + '</div><b>' + x[1] + '</b><p>' + x[2] + '</p></div>'; }).join('') + '</div></div>' +
         '</div></div>' +
         '<div class="sec alt2"><div class="in">' + head('HOW TO ORDER', '주문 과정', '일반 시약과 유해화학물질은 주문 단계가 다릅니다.') +
-        '<div class="two">' + vt('g', '일반 시약', '<mark>개인 및 사업자 모두 구매가능</mark>하며 개인은 본인인증을 사업자는 사업장을 배송지로 주문하셔야 합니다.', GEN) + vt('h', '유해화학물질', '<mark>사업자만 구매가능</mark>하며 구매 시 사업자등록증을 요청합니다.', HZ) + '</div></div></div>' +
+        '<div class="two">' + vt('g', '일반 시약', '<mark>개인 및 사업자 모두 구매가능</mark>하며 개인은 본인인증을 사업자는 사업장을 배송지로 주문하셔야 합니다.', GEN) + vt('h', '유해화학물질', '<mark>사업자만 구매가능</mark>하며 주문할 때 본인인증(성인)과 사업자등록증 제출을 함께 합니다.', HZ) + '</div></div></div>' +
         '<div class="sec"><div class="in">' + head('POPULAR', '인기 시약', '최근 30일 많이 본 시약입니다.') + '<div class="pg">' + H.featured.slice(0, 8).map(pcard).join('') + '</div></div></div>' +
         '</div>';
       var box = document.createElement('div'); box.id = 'sian-home'; box.innerHTML = html;

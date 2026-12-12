@@ -99,7 +99,7 @@
     var t = f.querySelector('.s-qmin'); if (!t) { t = document.createElement('span'); t.className = 's-qmin'; f.style.position = f.style.position || 'relative'; f.appendChild(t); }
     t.textContent = '2글자 이상 입력해 주세요.'; clearTimeout(t._h); t._h = setTimeout(function () { t.remove(); }, 2500); k.focus();
   }, true);
-  /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 사업자 확인(사업자등록증)은 결제할 때(사용자 지시 2026-12-10, 2026-12-12 사업자만) */
+  /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 본인인증(성인)·사업자등록증은 주문서에서(사용자 지시 2026-12-10, 2026-12-12 사업자만 + 둘 다) */
   // 담기 전에 장바구니에 이미 있는 수량까지 더해 재고 한도(SIAN.qmax)를 넘지 않게(사용자 지시 2026-12-11). 넘는 만큼은 줄이고, 더 담을 수 없으면 빼고 안내
   window.SIAN.addCart = function (items) {
     var hasCart = /(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie);
@@ -270,21 +270,25 @@
     (hd ? hd.parentNode : document.body).insertBefore(h, hd ? hd : document.body.firstChild);
     document.documentElement.classList.add('sian-on');
   }
-  /* 본인인증 도우미 (2026-11-25): 주문서가 회원정보수정 화면을 #sian-auth 로 작은 창에 열면 카페24 '휴대폰인증'을 눌러 주고,
-     인증여부(#MauthText)가 '인증'으로 바뀌면 localStorage 'sian_auth_done' = 시각 을 남기고 창을 닫음. 카페24 단추가 비었으면(서비스 미가입) 실패 문구를 남김 */
-  if (location.hash === '#sian-auth' && /\/member\/modify\.html/.test(location.pathname)) {
-    var tryAuth = function () {
-      var btn = [].slice.call(document.querySelectorAll('#mobileWrap a, .certifForm a')).filter(function (a) { return /휴대폰/.test(a.textContent); })[0];
-      if (!btn) return setTimeout(tryAuth, 300);
-      if (!(btn.getAttribute('onclick') || '').trim()) { try { localStorage.setItem('sian_auth_fail', '카페24 휴대폰 본인인증 서비스가 아직 연결되지 않았습니다(관리자에서 본인인증 서비스 가입 필요).'); } catch (e) { } return; }
-      var before = ((document.getElementById('MauthText') || {}).textContent || '').trim();
-      btn.click();
-      var mo = setInterval(function () {
-        var now = ((document.getElementById('MauthText') || {}).textContent || '').trim();
-        if (now && now !== before && !/미인증/.test(now)) { clearInterval(mo); try { localStorage.setItem('sian_auth_done', String(Date.now())); } catch (e) { } setTimeout(function () { window.close(); }, 600); }
-      }, 700);
+  /* 본인인증(성인) 도우미 (2026-11-25, 2026-12-12 바꿈): 주문서가 카페24 성인인증 화면(intro/adult_i.html, 비회원도 씀)을 #sian-auth 로 작은 창에 열면
+     카페24 휴대폰 인증(KCP, param1=authintro = 19세 이상 확인)을 띄우고, 통과했을 때만 localStorage 'sian_auth_done' = 시각 을 남기고 창을 닫음. 실패·미성년은 카페24가 안내하고 아무것도 남기지 않음 */
+  if (location.hash === '#sian-auth' && /\/intro\/adult_i\.html/.test(location.pathname)) {
+    var authWin = function () {
+      var st = document.createElement('style'); st.textContent = '#sian-head,#sian-foot,#sian-cpop,#sian-cpk{display:none!important}'; document.head.appendChild(st);
+      var bx = document.createElement('div'); bx.style.cssText = 'position:fixed;inset:0;z-index:999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:15px/1.6 "Noto Sans KR",sans-serif';
+      bx.innerHTML = '<b style="font-size:19px">본인인증(성인)</b><span>본인 명의 휴대폰으로 인증합니다.<br>19세 미만은 주문할 수 없습니다.</span><button type="button" style="height:46px;padding:0 26px;border:0;border-radius:10px;background:#0f2747;color:#fff;font-weight:700;font-size:15px;cursor:pointer">휴대폰 본인인증 시작</button>';
+      document.body.appendChild(bx);
+      var go = function () {
+        if (typeof window.fnMobileAuthPopupOrModal !== 'function') return setTimeout(go, 300);
+        var a = [].slice.call(document.querySelectorAll('a[onclick*="mobileAuthIntro"]'))[0], m = a && a.getAttribute('onclick').match(/mobileAuthIntro\(\s*'([^']*)'\s*,\s*'([^']*)'/);
+        window.fnMobileAuthPopupOrModal({ mallId: m ? m[1] : 'toorabbitsmall', authModule: m ? m[2] : 'kcp', param1: 'authintro' }, function () {
+          try { localStorage.setItem('sian_auth_done', String(Date.now())); } catch (e) { }
+          bx.innerHTML = '<b style="font-size:19px;color:#13683a">본인인증(성인)이 끝났습니다</b><span>이 창은 자동으로 닫힙니다.</span>'; setTimeout(function () { window.close(); }, 800);
+        });
+      };
+      bx.querySelector('button').onclick = go; go();
     };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tryAuth); else tryAuth();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', authWin); else authWin();
   }
   /* MSDS 보기(사용자 지시 2026-11-27): MSDS 링크를 누르면 내려받지 않고 PDF를 바로 보여 주고, 저장·인쇄는 단추로 고름.
      PC = 브라우저 PDF 화면(iframe), 모바일 = pdf.js로 쪽마다 그림. 모든 화면의 /file_data/…pdf · msds/…pdf 링크에 자동 적용 */
@@ -354,6 +358,7 @@
     [].slice.call(j.querySelectorAll('section.card')).forEach(function (sec) { var h = sec.querySelector('h2'); if (!h || h.textContent.indexOf('구매절차') < 0) return; var st = sec.querySelector('.steps'); if (!st) return;
       var bx = document.createElement('div'); bx.className = 'hzbar y sian-auth'; bx.style.cssText = 'flex-direction:column;align-items:stretch;gap:10px';
       bx.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="main">🔒 구매인증 필요</span><span style="font-size:12px;color:#8a3b3b">유해화학물질은 사업자만 구매할 수 있으며, 아래 절차를 거칩니다</span></div>';
+      [].slice.call(st.children).forEach(function (e) { var l = e.lastChild; if (!l) return; if (/성인 확인/.test(l.textContent)) l.textContent = '본인인증(성인)'; else if (/기관 증빙/.test(l.textContent)) l.textContent = '사업자등록증 제출'; });   // 2026-12-12
       bx.appendChild(st); sec.remove(); j.parentNode.insertBefore(bx, j.nextSibling); });
     hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; a.textContent = j.hidden ? '상세보기 ↓' : '상세접기 ↑'; }; a.textContent = '상세보기 ↓'; }); }
   var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); };
@@ -438,8 +443,8 @@
       '<section><h3>2. 판매 원칙</h3><ul><li>모든 시약은 <b>시험용·연구용·검사용</b>으로만 판매하며, 주문할 때 주문 목적을 선택합니다.</li>' +
       '<li>금지물질은 판매하지 않습니다(같은 법 제18조제1항).</li></ul></section>' +
       '<section><h3>3. 유해화학물질 구매자 확인</h3><ul>' +
-      '<li>유해화학물질은 <b>사업자만</b> 구매할 수 있습니다.</li>' +
-      '<li><b>주문할 때마다</b> 결제 후 결제완료 화면 또는 주문내역에서 사업자등록증(고유번호증)을 제출합니다. 확인이 끝나야 출고합니다.</li>' +
+      '<li>유해화학물질은 <b>사업자만</b> 구매할 수 있습니다(개인 구매 불가).</li>' +
+      '<li><b>주문할 때마다</b> 주문서에서 휴대폰 본인인증(성인)과 사업자등록증(고유번호증) 제출을 함께 합니다. 등록증 확인이 끝나야 출고합니다.</li>' +
       '<li>환각물질(톨루엔·초산에틸·메틸알코올 등)은 「청소년 보호법」 제28조에 따라 <b>19세 미만에게 판매하지 않습니다</b>.</li></ul></section>' +
       '<section><h3>4. 학교/기관 후불결제</h3><ul><li>학교·공공기관·연구기관 등 공적기관은 회원 로그인 후 주문서에서 <b>학교/기관 후불결제</b>를 선택할 수 있습니다(무통장 입금, 출고일로부터 30일 이내).</li>' +
       '<li>주문 후 담당자 메일·문자로 안내를 드리며, 사업자등록증(고유번호증)은 메일로 제출합니다. 세금계산서는 배송완료 후 주문내역에서 신청합니다.</li></ul></section>';

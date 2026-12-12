@@ -502,6 +502,21 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 
 .s-bizdoc .s-done{background:#effaf3;color:#16803c;border:1px solid #b6e3c5;border-radius:8px;padding:9px 16px;font-weight:800;white-space:nowrap}
 
+/* 유해화학물질: 본인인증(성인) + 사업자등록증 (2026-12-12) */
+.s-auth>span{flex:1 0 100%}
+.s-gs{width:100%;display:flex;gap:12px;background:#fff;border:1px solid #f0c9c9;border-radius:10px;padding:12px 14px;box-sizing:border-box}
+.s-gs>i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--s-red);color:#fff;font:700 13px/24px "Noto Sans KR",sans-serif;text-align:center}
+.s-gs>div{flex:1;min-width:0}
+.s-gs strong{display:block;font-size:14px;color:#1c2430}
+.s-gs em{display:block;font-style:normal;color:#4a5566;margin:2px 0}
+.s-gs .s-gn{color:var(--s-red);font-weight:700}
+.s-gr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
+.s-gr input{height:38px;border:1px solid #c9d2de;border-radius:8px;padding:0 10px;box-sizing:border-box;flex:1 1 150px;min-width:0;font-size:14px}
+.s-gs label{cursor:pointer;display:inline-flex;gap:6px;align-items:center;margin-top:4px}
+.s-gs.ok{border-color:var(--s-green);background:#effaf3}
+.s-gs.ok>i{background:var(--s-green)}
+.s-gs.ok .s-gn{color:var(--s-green)}
+
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
 .sian-on #contents .titleArea h2,.sian-on #contents .titleArea h1{color:var(--s-navy)!important;font-weight:800!important;letter-spacing:-.02em}
