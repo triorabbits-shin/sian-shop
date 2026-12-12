@@ -724,6 +724,7 @@ html.sian-pd-on .detail_tab ul.title_detail li:first-child:not(.tab_open) a,html
 html.sian-pd-on .detail_tab ul.title_detail li.tab_open a,html.sian-pd-on .tabProduct ul li.selected a{font-weight:700}
 html.sian-pd-on .detail_tab ul.title_detail li a span,html.sian-pd-on .tabProduct ul li a span{min-width:15px;height:14px;line-height:14px!important;padding:0 4px;border-radius:2px;font-size:10px!important;background:#98a1ad!important;color:#fff!important;text-align:center}
 html.sian-pd-on .detail_tab ul.title_detail::before,html.sian-pd-on .detail_tab ul.title_detail::after,html.sian-pd-on .tabProduct ul::before,html.sian-pd-on .tabProduct ul::after{display:none!important}html.sian-pd-on .tabProduct{padding:0!important}   /* 탭 줄 좌우 끝 = 아래 상자 */
+@media(min-width:901px){html.sian-pd-on .detail_tab ul.title_detail{width:85%!important}}   /* 탭 줄 가로 폭 15% 줄임, 왼쪽 맞춤(사용자 지시 2026-12-12) */
 @media(max-width:600px){html.sian-pd-on .detail_tab ul.title_detail li a,html.sian-pd-on .tabProduct ul li a{height:44px!important;font-size:13px!important}}
 
 /* 탭을 누르면 고정된 머리글(80px) 뒤로 가려지지 않게(2026-12-12) */
