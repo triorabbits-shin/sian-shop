@@ -132,7 +132,7 @@ function propsBox(n, p) {
 
 // 값이 있는 것만(자료없음·이용 가능하지 않음 등은 없는 것으로)
 const real = v => { const t = String(v || '').trim(); return t && !/^[\s·\-.]*(자료\s*없음|해당\s*없음|없음|이용\s*가능(하지\s*않음|한\s*자료가\s*없음)|Y|N\/?A)?[\s.]*$/i.test(t) ? t : ''; };
-const msdsSrc = () => M && M.msds_file ? `공급사 MSDS <a href="/msds/${encodeURIComponent(M.msds_file)}" download="${esc(M.msds_file)}" style="color:var(--blue)">${esc(M.msds_file)}</a>` : '';
+const msdsSrc = () => M && M.msds_file ? `공급사 MSDS ${esc(M.msds_file)}` : '';
 
 // 1그룹 = 취급·보관·폐기(사용자 지시 2026-12-12: 응급조치와 나눔). 있는 항목만, 하나도 없으면 구역을 만들지 않음
 function msdsBox(n) {
