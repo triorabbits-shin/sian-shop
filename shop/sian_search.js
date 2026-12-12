@@ -114,7 +114,7 @@
       var SORT = { k: '', d: 1 };   // 머리 ▲▼ 정렬(사용자 지시 2026-12-05): 누를 때마다 오름 → 내림 → 기본
       var SEL = {}, PAGE = { own: 1, imp: 1 }, MKMORE = false, OPEN = {};   // OPEN: 검색물질·함유량·포장·등급 펼침(기본 2줄, 사용자 지시 2026-11-28)   // 제조사별은 '더보기'로 펼침(사용자 지시 2026-11-28)
       // 배송구분(사용자 지시 2026-12-03): 지금 시각에 오늘 발송되는 재고 상품. 마감이 모두 지나면 0개라 줄이 숨음(고른 상태면 0으로 남겨 풀 수 있게)
-      var G = [['ship', '배송구분', function (it) { var t = shipTag(it) && shipTxt(it.pk); return t && t[1] ? ['오늘발송'] : []; }], ['sub', '검색물질', function (it) { return [it.subKey]; }], ['content', '함유량', function (it) { return it.content ? [it.content] : []; }], ['packing', '포장', function (it) { return [it.packing]; }],
+      var G = [['ship', '배송구분', function (it) { var t = shipTag(it) && shipTxt(it.pk); return t && t[1] ? ['오늘발송'] : []; }], ['sub', '검색물질', function (it) { return [it.subKey]; }], ['packing', '포장', function (it) { return [it.packing]; }], ['content', '함유량', function (it) { return it.content ? [it.content] : []; }],
         ['grade', '등급', function (it) { return it.grade ? it.grade.split(' | ') : []; }],
         ['origin', '제조사', function (it) { return [it.own ? '국내시약' : '해외시약']; }], ['maker', '', function (it) { return [it.maker]; }]];
       function filt(skip) { return hits.filter(function (it) { return G.every(function (g) { return g[0] === skip || !SEL[g[0]] || !SEL[g[0]].size || g[2](it).some(function (v) { return SEL[g[0]].has(v); }); }); }); }
@@ -258,20 +258,20 @@
         var subR = Object.keys(subN).sort(function (a, b) { return subN[b] - subN[a] || (a < b ? -1 : 1); }), subI = {}; subR.forEach(function (k, i) { subI[k] = i; });
         var sup = function (x) { return /^SJ_/.test(x.pk) ? 0 : /^DSP_/.test(x.pk) ? 1 : /^DJ_/.test(x.pk) ? 2 : 3; };
         var cnt = function (x) { var m = String(x.content || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : -1; };
-        // 포장 정렬(사용자 결정 2026-12-05, 포장이 함유량보다 먼저): 단위 묶음 ① 무게 mg·g·kg ② 부피 mL·L ③ gal ④ 그 밖(3.8L*4ea 같은 묶음 포장·ea 등), 묶음 안은 실제 양 오름차순, ④는 글자 순
-        var PKU = { mg: [0, 0.001], g: [0, 1], kg: [0, 1000], ml: [1, 1], l: [1, 1000], gal: [2, 1] };
-        var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], parseFloat(m[1]) * PKU[m[2]][1]] : [3, 0]; };
+        // 포장 정렬(사용자 결정 2026-12-05, 포장이 함유량보다 먼저): ① 무게 mg·g·kg 와 부피 mL·L 를 같은 크기로 보고(1g = 1mL) 작은 것부터, 크기가 같으면 무게 먼저(500g · 500mL · 1kg · 1L, 사용자 지시 2026-12-13) ② gal ③ 그 밖(3.8L*4ea 같은 묶음 포장·ea 등)은 글자 순
+        var PKU = { mg: [0, 0.001, 0], g: [0, 1, 0], kg: [0, 1000, 0], ml: [0, 1, 1], l: [0, 1000, 1], gal: [2, 1, 0] };
+        var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], +(parseFloat(m[1]) * PKU[m[2]][1]).toFixed(6), PKU[m[2]][2]] : [3, 0, 0]; };
         var tod = function (x) { var t = shipTag(x) && shipTxt(x.pk); return t && t[1] ? 0 : 1; };   // 오늘발송 먼저(사용자 지시 2026-12-07)
         var list = filt(null).sort(function (a, b) {
-          return bad(a) - bad(b) || (PCTNEAR ? pctDist(a) - pctDist(b) : 0) || tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] ||
+          return bad(a) - bad(b) || (PCTNEAR ? pctDist(a) - pctDist(b) : 0) || tod(a) - tod(b) || (subI[a.subKey] - subI[b.subKey]) || sup(a) - sup(b) || pkp(a)[0] - pkp(b)[0] || pkp(a)[1] - pkp(b)[1] || pkp(a)[2] - pkp(b)[2] ||
             String(a.packing).localeCompare(String(b.packing)) || cnt(b) - cnt(a) || a.pk.localeCompare(b.pk);
         });
         if (SORT.k) {   // 머리 정렬: 값 없는 상품(함유량 표기 없음·가격문의)은 방향과 상관없이 맨 뒤, 같으면 기본 순서
           var dflt = {}; list.forEach(function (x, i) { dflt[x.pk] = i; });
           var key = { name: function (x) { return [0, String(cleanTitle(x.name, x.content, x.packing) || x.name || '')]; }, cnt: function (x) { var c = cnt(x); return c < 0 ? [1, 0] : [0, c]; },
-            pk: function (x) { var q = pkp(x); return [0, q[0] * 1e12 + q[1], q[0] === 3 ? String(x.packing || '') : '']; }, price: function (x) { return x.price ? [0, +x.price] : [1, 0]; } }[SORT.k];
+            pk: function (x) { var q = pkp(x); return [0, q[0] * 1e12 + q[1], q[0] === 3 ? String(x.packing || '') : '', q[2]]; }, price: function (x) { return x.price ? [0, +x.price] : [1, 0]; } }[SORT.k];
           var cmp = function (u, v) { return typeof u === 'string' ? u.localeCompare(v, 'ko') : u - v; };
-          list.sort(function (a, b) { var p = key(a), q = key(b); return bad(a) - bad(b) || (p[0] - q[0]) || SORT.d * cmp(p[1], q[1]) || (p[2] !== undefined ? SORT.d * cmp(p[2], q[2]) : 0) || dflt[a.pk] - dflt[b.pk]; });
+          list.sort(function (a, b) { var p = key(a), q = key(b); return bad(a) - bad(b) || (p[0] - q[0]) || SORT.d * cmp(p[1], q[1]) || (p[2] !== undefined ? SORT.d * cmp(p[2], q[2]) : 0) || (p[3] || 0) - (q[3] || 0) || dflt[a.pk] - dflt[b.pk]; });
         }
         h += table('own', '국산시약', list.filter(function (x) { return x.own; })) + table('imp', '수입시약', list.filter(function (x) { return !x.own; }));
         box.firstChild.innerHTML = h;
