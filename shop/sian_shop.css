@@ -699,3 +699,7 @@ html.sian-rail-on .xans-product-detail{width:100%!important;max-width:none!impor
 
 /* 탭을 누르면 고정된 머리글(80px) 뒤로 가려지지 않게(2026-12-12) */
 #detail{scroll-margin-top:96px}   /* 후기·문의·배송은 원래 위 빈칸이 있어 필요 없음 */
+
+/* 탭 줄과 아래 상자 사이 = 예전의 2배(사용자 지시 2026-12-12: PC 16->32, 휴대폰 12->24) */
+html.sian-pd-on .xans-product-additional>.detail_tab{margin-bottom:32px!important}
+html.sian-pd-on .xans-product-additional>.tabProduct{margin-bottom:24px!important}
