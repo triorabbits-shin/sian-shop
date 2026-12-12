@@ -569,7 +569,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-info div:nth-child(1){grid-row:1}.s-info div:nth-child(2){grid-row:2}.s-info div:nth-child(3){grid-row:3;grid-column:1}.s-info div:nth-child(4){grid-row:3;grid-column:2}.s-info div:nth-child(5){grid-row:3;grid-column:3}
 .s-info div:nth-child(4),.s-info div:nth-child(5){grid-template-columns:auto auto;justify-content:start;column-gap:10px}.s-info div:nth-child(4) b,.s-info div:nth-child(5) b{white-space:nowrap}
 .s-info div:nth-child(7){grid-row:4}.s-info div:nth-child(8){grid-row:5}.s-info div:nth-child(6){grid-row:6}
-.s-info small{font-size:13px;color:var(--s-sub);white-space:nowrap}.s-info small::before{content:"";display:inline-block;width:3px;height:13px;border-radius:2px;background:var(--s-navy);margin-right:9px;vertical-align:-2px}   /* 항목 앞 남색 세로 막대(불릿 시안 3안, 2026-12-12) */
+.s-info small{font-size:13px;color:var(--s-sub);white-space:nowrap}.s-info small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#1d5fd1;margin-right:9px;vertical-align:2px}   /* 항목 앞 파란 점(불릿 시안 1안, 2026-12-12 막대에서 바꿈) */
 .s-info b{font-size:15px;line-height:1.45;font-weight:700;color:var(--s-text);word-break:keep-all;overflow-wrap:anywhere}.s-info div:last-child b{color:#1d5fd1}.s-info div:nth-child(6) b{color:var(--s-sub);font-weight:400}
 .s-info em{grid-column:2;font-style:normal;font-size:12px;color:var(--s-sub)}
 .s-cond{margin-top:14px;border:1px solid var(--s-line);background:#f6f8fc;border-radius:12px;padding:12px 16px;font-size:13px;color:#4a5566}
