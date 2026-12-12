@@ -60,7 +60,7 @@
         // 배송안내: 공급사별 '○시 전 주문 시 오늘발송'(사용자 지시 2026-12-12). 재고가 없거나 납기문의면 오늘 발송이 안 되므로 따로, 택배 제한은 앞에 표시
         var shipGuide = function () { var c = ((S.CUT || {})[(me.pk.match(/^(SJ|DJ|DSP)_/) || [])[1]]), m = c % 60, h = Math.floor(c / 60);
           if (me.ship === '택배불가') return me.ship;
-          var t = !c || me.stock === '재고없음' || me.stock === '재고납기문의' ? '재고·납기 확인 후 발송' : (h < 12 ? '오전 ' : '오후 ') + (h > 12 ? h - 12 : h) + '시' + (m ? ' ' + m + '분' : '') + ' 전 주문 시 오늘발송';
+          var t = !c || me.stock === '재고없음' || me.stock === '재고납기문의' ? '재고·납기 확인 후 발송' : (h < 12 ? '오전 ' : '오후 ') + (h > 12 ? h - 12 : h) + '시' + (m ? ' ' + m + '분' : '') + ' 전 주문\u00a0시\u00a0오늘발송';
           return (me.ship ? me.ship + ' · ' : '') + t; };
         var info = [['자체코드', me.pk], ['상품명', (S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.cas ? 'CAS ' + me.cas : ''], ['함유량', me.content || '-'], ['포장', me.packing || '-'],
           ['기타', [me.maker, me.grade].filter(Boolean).join(' / ') || '-'], ['재고', stockTxt(me)], ['배송안내', shipGuide(), /오늘발송/.test(shipGuide()) ? '영업일 기준' : '']];   // 순서 사용자 지시 2026-12-12: 자체코드 | 상품명(아래 CAS) | 함유량 | 포장 | 기타(제조사 / 등급) | 재고 | 배송안내

@@ -604,6 +604,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-bb button:disabled{background:#eef0f3;color:#9aa4b2;border-color:#e3e7ee;cursor:not-allowed}
 .s-oth{padding:10px 16px;border-top:1px solid var(--s-line);font-size:13px;color:#4a5566;background:#fafbfd}
 #sian-pd .s-oth a{color:var(--s-blue);font-weight:700;margin-left:6px}
+@media (min-width:901px) and (max-width:1320px){.s-info{grid-template-columns:repeat(4,auto);justify-content:space-between;row-gap:14px;column-gap:24px}.s-info div:last-child b{max-width:190px}}
 @media (max-width:900px){.s-pdg{grid-template-columns:1fr}.s-info{display:block;margin:16px 0 18px}.s-info div{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:10px;padding:4px 0;align-items:baseline}.s-info small{font-size:13px;margin:0;white-space:normal}.s-info div b,.s-info div:nth-child(n) b{max-width:none}.s-info em{grid-column:2}.s-side{position:static}}
 
 .s-sz{grid-template-columns:auto 1fr auto auto}
