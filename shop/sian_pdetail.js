@@ -59,7 +59,7 @@
         var ASK = me.price && me.stock === '재고납기문의';   // 덕산 Call 재고: 주문 대신 문의(사용자 결정 2026-11-26)
         var info = [['CAS No.', me.cas || '-'], ['자체코드', me.pk], ['제조사', me.maker], ['등급', me.grade || '-'], ['포장', me.packing || '-'], ['재고', stockTxt(me)],
           ['함유량', me.content || '-'], ['배송안내', me.ship || '일반 택배 발송']];
-        // 맨 위 상자 = 카페24 대표이미지 | 상품명 | 영문명 | #동의어 3개(사용자 지시 2026-12-12, 예전: 병 그림·제조사). 동의어는 상세 자료가 온 뒤 SIAN.propsMove 가 채움
+        // 맨 위 상자 = 카페24 대표이미지 | 상품명 | 영문명 | #동의어 3개(사용자 지시 2026-12-12, 예전: 병 그림·제조사). 동의어는 상세 자료가 온 뒤 SIAN.propsFix 가 채움
         var og = document.querySelector('meta[property="og:image"]'), pic = og && /\/web\/product\//.test(og.content) ? og.content : '';
         var left = '<div class="s-dl"><div class="s-ban"><img' + (pic ? ' class="pic"' : '') + ' src="' + esc(pic || img) + '" alt="' + esc(me.name) + '"><div class="s-bt">' +
           '<h1 class="s-ttl">' + esc(me.name) + '</h1><div class="s-st2">' + esc(me.orig) + '</div><div class="s-tags"></div></div></div>' +
@@ -91,7 +91,7 @@
         var box = document.createElement('div'); box.id = 'sian-pd'; box.className = 's-pd';
         box.innerHTML = '<div class="s-crumb"><a href="' + P + '/">홈</a> › ' + (me.own ? '국산시약' : '수입시약') + ' › ' + esc(me.maker) + '</div><div class="s-pdg">' + left + right + '</div>';
         area.parentNode.insertBefore(box, area);
-        document.documentElement.classList.add('sian-pd-on'); if (S.propsMove) S.propsMove();
+        document.documentElement.classList.add('sian-pd-on'); if (S.propsFix) S.propsFix();
         // 수량 -> 원래 수량 칸, 단추 -> 원래 단추
         var nq = document.getElementById('quantity'), q = box.querySelector('#s-q'), tot = box.querySelector('#s-tot');
         var QMAX = S.qmax ? S.qmax(me.stock) : 999;   // 수량 한도: 50+ 무제한, 10- = 9, 숫자 = 그 수(사용자 지시 2026-12-11, SIAN.qmax)

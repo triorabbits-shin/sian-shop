@@ -670,25 +670,7 @@ html.sian-pd-on .tabProduct{position:static!important;top:auto!important}   /* �
 #sian-detail .hzbar a.go i{font-style:normal;display:inline-block;margin-right:4px;animation:sianbob 1.4s ease-in-out infinite}
 
 /* MSDS 단추 = '물성·특성' 제목 줄 오른쪽 끝(2026-12-12) */
-h2.s-msdsh{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h2.s-msdsh .sian-msds-btn{margin:0;line-height:1}
-h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;padding:6px 16px!important}
-
-/* '물성·특성' 상자를 위쪽 상품 정보 표 아래로 옮긴 자리(2026-12-12). sian_detail.css 는 #sian-detail 안에만 적용돼 같은 모양을 여기 둠 */
-.s-pp{margin-top:14px}
-.s-pp section.props{background:#fff;border:1px solid var(--s-line);border-radius:12px;padding:16px 18px 18px;margin:0}
-.s-pp section.props>h2{margin:0 0 12px;font-size:17px;font-weight:700;line-height:1.5;color:var(--s-text)}
-.s-pp .ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.s-pp .ptiles>div{background:#f7f9fc;border-radius:8px;padding:9px 12px;overflow-wrap:anywhere}
-.s-pp .ptiles .k{font-size:12px;color:#6b7685}
-.s-pp .ptiles .v{font-weight:700;margin-top:1px}
-.s-pp .ptiles.phys2{grid-template-columns:repeat(4,minmax(0,1fr))}
-.s-pp .ptiles.phys2 .v{font-weight:600}
-.s-pp .psub{font-size:13px;font-weight:800;color:var(--s-navy);margin:16px 0 8px}
-.s-pp h2+.psub{margin-top:0}
-.s-pp .psub small{font-weight:400;color:#6b7685;margin-left:4px}
-.s-pp .syntags{display:flex;flex-wrap:wrap;gap:6px}
-.s-pp .syntags span{border:1px solid var(--s-line);background:#fff;border-radius:14px;padding:3px 10px;font-size:13px}
-.s-pp .src,.s-pp .sug,.s-pp .wstag{display:none!important}
-#sian-pd .s-pp .sian-msds-btn a{color:#1d5fd1}
-@media (max-width:900px){.s-pp .ptiles,.s-pp .ptiles.phys2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#sian-detail h2.s-msdsh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sian-detail h2.s-msdsh .sian-msds-btn{margin:0;line-height:1}
+#sian-detail h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;padding:6px 16px!important}
+#sian-detail section.props h2+.psub{margin-top:0}
