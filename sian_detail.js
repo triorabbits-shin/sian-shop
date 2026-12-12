@@ -114,10 +114,13 @@ function propsBox(n, p) {
   const tile = ([k, v, cls]) => `<div class="${cls || ''}"><div class="k">${k}</div><div class="v">${v ? esc(v) : '<span class="res-n">-</span>'}</div></div>`;
   const basic = [['CAS No.', D.cas], ['자체코드', CODE], ['제조사', D.maker], ['등급', D.grade], ['포장', D.packing], ['함유량', D.content]];   // 재고·상품가·배송안내는 물성과 관계없어 뺌(2026-11-23)
   const phys = [['성상', m['성상']], ['색상', m['색상']], ['냄새', m['냄새']], ['비중', m['비중']], ['녹는점', m['녹는점']], ['끓는점', m['끓는점']], ['인화점', m['인화점']], ['pH', m['ph']]];
+  // 중요 물성 8개 추가(사용자 지시 2026-12-12): 값이 있을 때만 보임. 분자식·분자량은 MSDS에 없으면 공단 자료
+  const kc = (SUB && SUB.keco) || {}, has = v => v && /[0-9A-Za-z가-힣]/.test(v) && !/^(자료\s*없음|해당\s*없음|확인\s*불가|없음|N\/?A)/i.test(v.trim());
+  phys.push(...[['분자식', has(m.formula_fill) ? m.formula_fill : kc.formula], ['분자량', has(m['분자량']) ? m['분자량'] : kc.mw], ['용해도', m['용해도']], ['증기압', m['증기압']], ['증기밀도', m['증기밀도']], ['자연발화온도', m['자연발화온도']], ['폭발한계(상한/하한)', m['폭발']], ['점도', m['점도']]].filter(x => has(x[1])));
   const syn = n[1] ? n[1].split(' | ') : [];
   return `<section class="card box props"><h2>물성·특성</h2>
    <div class="ptiles">${basic.map(tile).join('')}</div>
-   <div class="psub">물리·화학적 특성 <small>${M ? 'MSDS 9번' : 'MSDS 없음'}</small></div>
+   <div class="psub">물리·화학적 특성 <small>${M ? 'MSDS 9번' : 'MSDS 없음'}${has(kc.formula) || has(kc.mw) ? ' · 한국환경공단' : ''}</small></div>
    <div class="ptiles phys2">${phys.map(tile).join('')}</div>
    <div class="psub">이명(동의어)${n[2] & 2 ? '<span class="sug">제안 동의어</span>' : ''}${src(n[2] & 2 ? '상품명작업/(제안)노출동의어' : '상품명작업/노출동의어')}</div>
    <div class="syntags">${syn.length ? syn.map(s => `<span>${esc(s)}</span>`).join('') : '<span class="res-n">-</span>'}</div></section>`;
