@@ -124,7 +124,7 @@ function propsBox(n, p) {
   return `<section class="card box props"><h2>물성·특성</h2>
    <div class="ptiles">${basic.map(tile).join('')}</div>
    <div class="psub">물리·화학적 특성 <small>${M ? 'MSDS 9번' : 'MSDS 없음'}${has(kc.formula) || has(kc.mw) ? ' · 한국환경공단' : ''}</small></div>
-   <div class="ptiles phys2">${[...phys.slice(0, 3).filter(x => has(x[1])).map(tile), fTile, ...phys.slice(3).filter(x => has(x[1])).map(tile)].join('')}</div>
+   <div class="ptiles phys2">${[...phys.slice(0, 3).filter(x => has(x[1])).map(x => tile(x).replace('class="v"', 'class="v hd"')), fTile, ...phys.slice(3).filter(x => has(x[1])).map(tile)].join('')}</div>
    <div class="psub">이명(동의어)${n[2] & 2 ? '<span class="sug">제안 동의어</span>' : ''}${src(n[2] & 2 ? '상품명작업/(제안)노출동의어' : '상품명작업/노출동의어')}</div>
    <div class="syntags">${syn.length ? syn.map(s => `<span>${esc(s)}</span>`).join('') : '<span class="res-n">-</span>'}</div></section>`;
 }
