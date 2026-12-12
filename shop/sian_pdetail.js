@@ -17,7 +17,7 @@
       if (side.parentNode === R) return;
       side.parentNode.insertBefore(ph, side); R.appendChild(side); C.appendChild(R); C.classList.add('sian-rail-on'); document.documentElement.classList.add('sian-rail-on');
       after().forEach(function (e) { e.classList.add('sian-narrow'); });
-      var g = box.querySelector('.s-pdg'); R.style.top = Math.max(0, g.getBoundingClientRect().top - C.getBoundingClientRect().top) + 'px';
+      R.style.top = '14px';   // 띠를 머리글 바로 아래부터 둬야 화면이 낮아도 맨 위에서부터 아래에 붙음(2026-12-12)
     };
     var off = function () {
       if (side.parentNode !== R) return;
@@ -25,7 +25,8 @@
       after().forEach(function (e) { e.classList.remove('sian-narrow'); });
     };
     var set = function () { if (mq.matches) on(); else off(); };
-    set(); if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
+    set(); var ls = side.querySelector('.s-szs'), cur = ls && ls.querySelector('.s-sz.on'); if (cur && side.parentNode === R) ls.scrollTop = Math.max(0, cur.offsetTop - ls.offsetTop - (ls.clientHeight - cur.offsetHeight) / 2);   // 포장이 많으면 지금 상품이 보이게
+    if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
   }
   function crc32(str) {
     var t = window.__crcT; if (!t) { t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } window.__crcT = t; }
@@ -73,7 +74,7 @@
         var qty = '<div class="s-qty"><button type="button" data-q="-1">−</button><input id="s-q" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div>';
         var right;
         if (sizes.length > 1) {
-          right = '<div class="s-side"><div class="s-sh">같은 시약 · 포장 선택 <small>' + esc(me.maker) + ' · ' + esc(me.grade || '등급 없음') + '</small></div>' +
+          right = '<div class="s-side"><div class="s-sh">같은 시약 · 포장 선택 <small>' + esc(me.maker) + ' · ' + esc(me.grade || '등급 없음') + '</small></div><div class="s-szs">' +
             sizes.map(function (x) {
               var cur = x.pk === pk;
               var can = !STRICT && x.no && x.variant && x.price && x.ok && x.stock !== '재고없음' && x.stock !== '재고납기문의';
@@ -81,7 +82,7 @@
                 '<div class="s-szl"><b>' + esc(x.packing || '-') + '</b><small>' + esc(x.pk) + '</small></div><div class="s-szm">' + esc(stockTxt(x)) + '</div>' +
                 '<div class="s-szr">' + (x.price ? '<b>' + won(x.price) + '</b>' : '<b>문의</b>') +
                 (cur ? '' : (x.no ? '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>' : '<span>준비중</span>')) + '</div></div>';
-            }).join('') +
+            }).join('') + '</div>' +
             '<div class="s-buy">' + qty + '<div class="s-tot"><span>선택: ' + esc(me.packing) + '</span><b id="s-tot">' + (me.price ? won(me.price) : '가격문의') + '</b></div>' +
             '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
             (!STRICT ? '<button type="button" class="s-multi">체크한 포장 모두 담기</button>' : BAN ? '' : '<div class="s-hzn">' + (me.hz === 'Y' ? '유해화학물질' : '환각물질') + '은 포장마다 이 화면에서 담고, 사업자만 구매할 수 있습니다.</div>') + '</div>' +
