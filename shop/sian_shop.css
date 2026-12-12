@@ -715,7 +715,7 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 html.sian-rail-on #sian-pd .s-crumb{padding-left:0}
 /* 상세 틀 = 카페24 상세페이지 너비(최대 1280px, 가운데, 사용자 지시 2026-12-12). 본문과 구매 상자가 모두 그 안에, 로고도 같은 왼쪽 줄 */
 html.sian-rail-on #contents.sian-rail-on{width:calc(100% - 40px)!important;max-width:1280px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
-html.sian-rail-on #sian-head .s-main .s-in{padding-left:max(20px,calc(50% - 640px))}
+html.sian-rail-on #sian-head .s-main .s-in{padding-left:max(20px,calc(50% - 640px));padding-right:max(20px,calc(50% - 640px))}   /* 오른쪽 끝(장바구니·미리보기 창)도 구매 상자와 같은 줄(사용자 지시) */
 html.sian-pd-on .xans-product-headcategory{display:none!important}   /* 스킨 경로 '홈'이 따로 남던 것, 우리 경로(.s-crumb)가 있음 */
 html.sian-rail-on #sian-pd .s-pdg{gap:64px}
 html.sian-rail-on .xans-product-detail{width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}   /* 스킨이 92%·1280px로 묶던 틀 */
