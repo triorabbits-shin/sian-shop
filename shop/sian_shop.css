@@ -707,7 +707,9 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 #sian-detail .s-pp .sian-msds-btn a{color:#1d5fd1}
 @media (max-width:900px){#sian-detail .s-pp .ptiles,#sian-detail .s-pp .ptiles.phys2{grid-template-columns:repeat(2,minmax(0,1fr))}#sian-detail .s-pp .ptiles .pf.im{grid-column:2}}
 @media (max-width:600px){#sian-detail .s-pp section.props>h2{padding:14px 18px}#sian-detail .s-pp section.props>h2:not(.s-msdsh) small,#sian-detail .s-pp section.props>h2.s-msdsh small{padding-top:0}#sian-detail .s-pp section.props>h2.s-msdsh{flex-wrap:wrap;gap:0 12px;position:relative;padding-right:110px}#sian-detail .s-pp section.props>h2.s-msdsh small{flex:1 0 100%;margin:0}#sian-detail .s-pp section.props>h2.s-msdsh .sian-msds-btn{position:absolute;right:18px;top:50%;transform:translateY(-50%)}#sian-detail .s-pp .ptiles>div{padding:11px 14px}}
-#sian-detail .s-pp .ptiles .pf.im:first-child:nth-last-child(-n+2){grid-column:auto}   /* 다른 항목이 0~1개뿐이면(MSDS 없는 상품) 왼쪽부터 */
+/* 그림 칸은 되도록 오른쪽, 단 칸끼리는 빈칸 없이 붙임(사용자 지시 2026-12-13): 값이 적으면 그림을 마지막 값 바로 오른쪽 칸에. 앞 = 성상·색상·냄새, 뒤 = 나머지 값 */
+@media (min-width:901px){#sian-detail .s-pp .ptiles .pf.im:only-child,#sian-detail .s-pp .ptiles .pf.im:nth-child(4):last-child{grid-column:1}#sian-detail .s-pp .ptiles .pf.im:first-child:nth-last-child(2),#sian-detail .s-pp .ptiles .pf.im:nth-child(2):last-child,#sian-detail .s-pp .ptiles .pf.im:nth-child(4):nth-last-child(2){grid-column:2}}
+@media (max-width:900px){#sian-detail .s-pp .ptiles .pf.im:only-child,#sian-detail .s-pp .ptiles .pf.im:nth-child(3):last-child{grid-column:1}}
 
 /* 위쪽 상품 정보 폭 = 아래쪽 상세 폭(넓은 쪽)에 맞춤(사용자 지시 2026-12-12). PC 구매 상자가 따라다닐 때 아래쪽 여백 424 = 360 + 간격 64 */
 #sian-pd{max-width:none!important;padding-left:0!important;padding-right:0!important}
