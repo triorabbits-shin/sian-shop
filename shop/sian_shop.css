@@ -10,6 +10,8 @@
 /* 머리글 */
 #sian-head .s-main{background:#fff;border-bottom:1px solid var(--s-line)}
 #sian-head .s-main .s-in{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:20px;align-items:center;padding-top:14px;padding-bottom:14px}
+/* 오른쪽 묶음(로그인·장바구니)을 화면 맨 오른쪽에 = 상세의 구매 상자 오른쪽 끝과 같은 선, 장바구니 미리보기 폭 360 = 구매 상자 폭(사용자 지시 2026-12-12). 로고 자리는 그대로 */
+@media (min-width:901px){#sian-head .s-main .s-in{max-width:none;padding-right:0;padding-left:max(20px,calc(50% - 600px))}}
 #sian-head .s-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--s-navy)}
 #sian-head .s-logo i{width:38px;height:38px;border-radius:10px;background:var(--s-navy);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
 #sian-head .s-logo small{display:block;font-size:11px;font-weight:600;color:var(--s-sub);letter-spacing:.04em}
@@ -28,10 +30,10 @@
 #sian-head .s-ic{display:inline-flex;align-items:center;gap:5px;padding:8px 6px;font-size:13px;font-weight:600;white-space:nowrap}
 #sian-head{position:sticky;top:0;z-index:1000}
 html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 머리글 고정(sticky)을 막음 -> clip(잘림은 같고 고정은 됨) */
-#sian-cpop{position:fixed;z-index:1001;width:400px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 16px 40px rgba(15,39,71,.22);font:13px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);overflow:hidden;text-align:left}
+#sian-cpop{position:fixed;z-index:1001;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 16px 40px rgba(15,39,71,.22);font:13px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);overflow:hidden;text-align:left}
 #sian-cpop[hidden]{display:none}
 #sian-cpop::after{content:"";position:absolute;top:-2px;right:0;width:var(--cw,60px);height:4px;background:#f7f9fc}
-#sian-cpk{position:fixed;z-index:1001;width:400px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 10px 24px rgba(28,36,48,.12);font:13px/1.4 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);padding:10px 0 18px;cursor:pointer;text-align:left}
+#sian-cpk{position:fixed;z-index:1001;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 10px 24px rgba(28,36,48,.12);font:13px/1.4 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);padding:10px 0 18px;cursor:pointer;text-align:left}
 #sian-cpk[hidden]{display:none}
 #sian-cpk::after{content:"";position:absolute;top:-2px;right:0;width:var(--cw,60px);height:4px;background:#fff}
 #sian-cpk .w{height:38px;overflow:hidden}

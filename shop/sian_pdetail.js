@@ -57,7 +57,12 @@
         var img = S.B + 'shop/img/' + (me.state === '액체' ? 'liquid' : 'solid') + '.svg';
         var stockTxt = function (x) { return !x.price ? '재고납기문의' : (!x.ok || x.stock === '재고없음' ? '재고없음' : (/^\d/.test(x.stock) ? '재고 ' : '') + x.stock); };
         var ASK = me.price && me.stock === '재고납기문의';   // 덕산 Call 재고: 주문 대신 문의(사용자 결정 2026-11-26)
-        var info = [['자체코드', me.pk], ['CAS', me.cas || '-'], ['함유량', me.content || '-'], ['포장', me.packing || '-'], ['재고', stockTxt(me)], ['배송안내', me.ship || '일반 택배 발송'],
+        // 배송안내: 공급사별 '○시 전 주문 시 오늘발송'(사용자 지시 2026-12-12). 재고가 없거나 납기문의면 오늘 발송이 안 되므로 따로, 택배 제한은 앞에 표시
+        var shipGuide = function () { var c = ((S.CUT || {})[(me.pk.match(/^(SJ|DJ|DSP)_/) || [])[1]]), m = c % 60, h = Math.floor(c / 60);
+          if (me.ship === '택배불가') return me.ship;
+          var t = !c || me.stock === '재고없음' || me.stock === '재고납기문의' ? '재고·납기 확인 후 발송' : (h < 12 ? '오전 ' : '오후 ') + (h > 12 ? h - 12 : h) + '시' + (m ? ' ' + m + '분' : '') + ' 전 주문 시 오늘발송';
+          return (me.ship ? me.ship + ' · ' : '') + t; };
+        var info = [['자체코드', me.pk], ['CAS', me.cas || '-'], ['함유량', me.content || '-'], ['포장', me.packing || '-'], ['재고', stockTxt(me)], ['배송안내 (영업일 기준)', shipGuide()],
           ['기타', [me.maker, me.grade].filter(Boolean).join(' / ') || '-']];   // 순서·묶음 사용자 지시 2026-12-12, 기타 = 제조사 / 등급
         // 맨 위 상자 = 카페24 대표이미지 | 상품명 | 영문명 | #동의어 3개(사용자 지시 2026-12-12, 예전: 병 그림·제조사). 동의어는 상세 자료가 온 뒤 SIAN.propsMove 가 채움
         var og = document.querySelector('meta[property="og:image"]'), pic = og && /\/web\/product\//.test(og.content) ? og.content : '';

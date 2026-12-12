@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = 'https://triorabbits-shin.github.io/sian-shop/';
   var P = (location.pathname.match(/^\/skin-skin\d+/) || [''])[0];   // 미리보기 주소면 /skin-skinN 유지
-  window.SIAN = { B: B, P: P };
+  window.SIAN = { B: B, P: P, CUT: { SJ: 13 * 60 + 30, DJ: 10 * 60, DSP: 14 * 60 } };   // CUT = 공급사별 오늘발송 주문 마감(분): 삼전 13:30 | 대정 10:00 | 덕산 14:00, 검색 목록·상세 배송안내가 같이 씀
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'shop/sian_shop.css?v=' + Date.now(); document.head.appendChild(css);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.SIAN.esc = esc;
@@ -191,7 +191,7 @@
     var peek = function () {
       var L = POP._L || [], on = !NOPK && POP.hidden && L.length > 0;
       clearInterval(PT); PK.hidden = !on; CB.classList.toggle('pk', on); if (!on) return;
-      var r = CB.getBoundingClientRect(); PK.style.top = (r.bottom - 1) + 'px'; PK.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px'; PK.style.setProperty('--cw', (r.width - 1.5) + 'px');
+      var r = CB.getBoundingClientRect(); PK.style.top = (r.bottom - 1) + 'px'; PK.style.right = Math.max(0, document.documentElement.clientWidth - r.right) + 'px'; PK.style.setProperty('--cw', (r.width - 1.5) + 'px');
       PK.classList.toggle('m', L.length > 1);
       var T = PK.querySelector('.t'); if (!T || L.length < 2) return;
       PT = setInterval(function () { if (PK.matches(':hover')) return; T.classList.add('go'); T.style.transform = 'translateY(-44px)'; T.firstElementChild.style.opacity = '0';
@@ -199,7 +199,7 @@
     };
     PK.addEventListener('click', function () { window.SIAN.cartOpen(true); });
     var won = function (n) { return n.toLocaleString() + '원'; };
-    var place = function () { CB.classList.toggle('on', !POP.hidden); var r = CB.getBoundingClientRect(); POP.style.top = (r.bottom - 1) + 'px'; POP.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px'; POP.style.setProperty('--cw', (r.width - 1.5) + 'px'); };   // 카트가 탭처럼 팝업과 이어짐(사용자 결정 2026-12-07, 시안 1)
+    var place = function () { CB.classList.toggle('on', !POP.hidden); var r = CB.getBoundingClientRect(); POP.style.top = (r.bottom - 1) + 'px'; POP.style.right = Math.max(0, document.documentElement.clientWidth - r.right) + 'px'; POP.style.setProperty('--cw', (r.width - 1.5) + 'px'); };   // 카트가 탭처럼 팝업과 이어짐(사용자 결정 2026-12-07, 시안 1)
     var parse = function (d) {
       return [].slice.call(d.querySelectorAll('.xans-order-list .prdBox')).map(function (b) {
         var a = b.querySelector('.prdName a'), m = ((a && a.getAttribute('href')) || '').match(/product_no=(\d+)|\/(\d+)\/category\//), q = b.querySelector('input[id^="quantity_id"]'), c = b.querySelector('input[type="checkbox"]');
