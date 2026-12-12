@@ -353,7 +353,7 @@
       var bx = document.createElement('div'); bx.className = 'hzbar y sian-auth'; bx.style.cssText = 'flex-direction:column;align-items:stretch;gap:10px';
       bx.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="main">🔒 구매인증 필요</span><span style="font-size:12px;color:#8a3b3b">유해화학물질은 아래 절차를 거친 뒤 주문할 수 있습니다</span></div>';
       bx.appendChild(st); sec.remove(); j.parentNode.insertBefore(bx, j.nextSibling); });
-    hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; a.textContent = j.hidden ? '판정 근거 보기 ↓' : '판정 근거 접기 ↑'; }; }); }
+    hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; a.textContent = j.hidden ? '상세보기 ↓' : '상세접기 ↑'; }; a.textContent = '상세보기 ↓'; }); }
   var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
   setTimeout(msdsBtnFix, 1500);
