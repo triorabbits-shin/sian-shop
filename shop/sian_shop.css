@@ -668,3 +668,8 @@ html.sian-pd-on .tabProduct{position:static!important;top:auto!important}   /* �
 #sian-detail .hzbar a.go{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);margin:0;background:#fff;border:1px solid #f0b4b4;font-size:12px;font-weight:600;line-height:1.5;border-radius:999px;padding:3px 16px;box-shadow:0 2px 6px rgba(28,36,48,.10);white-space:nowrap;text-decoration:none;cursor:pointer}
 #sian-detail .hzbar.n a.go{border-color:#bfe3cc}
 #sian-detail .hzbar a.go i{font-style:normal;display:inline-block;margin-right:4px;animation:sianbob 1.4s ease-in-out infinite}
+
+/* MSDS 단추 = '물성·특성' 제목 줄 오른쪽 끝(2026-12-12) */
+#sian-detail h2.s-msdsh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sian-detail h2.s-msdsh .sian-msds-btn{margin:0;line-height:1}
+#sian-detail h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;padding:6px 16px!important}
