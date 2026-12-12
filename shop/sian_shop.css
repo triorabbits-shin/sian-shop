@@ -30,10 +30,10 @@
 #sian-head .s-ic{display:inline-flex;align-items:center;gap:5px;padding:8px 6px;font-size:13px;font-weight:600;white-space:nowrap}
 #sian-head{position:sticky;top:0;z-index:1000}
 html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 머리글 고정(sticky)을 막음 -> clip(잘림은 같고 고정은 됨) */
-#sian-cpop{position:fixed;z-index:1001;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 16px 40px rgba(15,39,71,.22);font:13px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);overflow:hidden;text-align:left}
+#sian-cpop{position:fixed;z-index:1001;box-sizing:border-box;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 16px 40px rgba(15,39,71,.22);font:13px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);overflow:hidden;text-align:left}
 #sian-cpop[hidden]{display:none}
 #sian-cpop::after{content:"";position:absolute;top:-2px;right:0;width:var(--cw,60px);height:4px;background:#f7f9fc}
-#sian-cpk{position:fixed;z-index:1001;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 10px 24px rgba(28,36,48,.12);font:13px/1.4 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);padding:10px 0 18px;cursor:pointer;text-align:left}
+#sian-cpk{position:fixed;z-index:1001;box-sizing:border-box;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 10px 24px rgba(28,36,48,.12);font:13px/1.4 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);padding:10px 0 18px;cursor:pointer;text-align:left}
 #sian-cpk[hidden]{display:none}
 #sian-cpk::after{content:"";position:absolute;top:-2px;right:0;width:var(--cw,60px);height:4px;background:#fff}
 #sian-cpk .w{height:38px;overflow:hidden}
