@@ -366,6 +366,7 @@
     var no = function (e) { return /^(-|자료\s*없음)?$/.test(e.textContent.trim()); }, all = function (l) { return [].every.call(l, no); }, hide = function (e) { if (e) e.style.display = 'none'; };
     document.querySelectorAll('#sian-detail > section.card, .s-pp section.props').forEach(function (sec) {
       var g = sec.querySelectorAll('.ptiles, .syntags, dl.kv, .expo'), left = 0;
+      sec.querySelectorAll('.ptiles .v, dl.kv dd').forEach(function (e) { if (/^자료\s*없음$/.test(e.textContent.trim())) { if (e.matches('dd')) { hide(e); hide(e.previousElementSibling); } else hide(e.parentNode); } });   // '자료없음' 항목은 하나씩도 숨김(사용자 지시 2026-12-12)
       g.forEach(function (b) { var it = b.querySelectorAll(b.matches('.ptiles') ? '.v' : b.matches('.syntags') ? 'span' : b.matches('dl') ? 'dd' : 'p'); if (!all(it)) { left++; return; }
         hide(b); var h = b.previousElementSibling; if (h && h.matches('.psub, h3')) hide(h); });
       if (g.length ? !left && !sec.querySelector('.sian-msds-btn, table') : !!sec.querySelector(':scope > .res-n')) hide(sec);
