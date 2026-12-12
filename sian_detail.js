@@ -116,12 +116,15 @@ function propsBox(n, p) {
   const phys = [['성상', m['성상']], ['색상', m['색상']], ['냄새', m['냄새']], ['비중', m['비중']], ['녹는점', m['녹는점']], ['끓는점', m['끓는점']], ['인화점', m['인화점']], ['pH', m['ph']]];
   // 중요 물성 8개 추가(사용자 지시 2026-12-12): 기본 8개도 같이 값이 있을 때만 보임('자료없음' 숨김). 분자식·분자량은 MSDS에 없으면 공단 자료
   const kc = (SUB && SUB.keco) || {}, has = v => v && /[0-9A-Za-z가-힣]/.test(v) && !/^(자료\s*없음|해당\s*없음|확인\s*불가|없음|N\/?A)/i.test(v.trim());
-  phys.push(...[['분자식', has(m.formula_fill) ? m.formula_fill : kc.formula], ['분자량', has(m['분자량']) ? m['분자량'] : kc.mw], ['용해도', m['용해도']], ['증기압', m['증기압']], ['증기밀도', m['증기밀도']], ['자연발화온도', m['자연발화온도']], ['폭발한계(상한/하한)', m['폭발']], ['점도', m['점도']]]);
+  // 분자식·구조식 그림을 한 칸에(사용자 지시 2026-12-12). 정확한 것만: pubchem_check.py가 확정한 SUB.pc = {f, cid}
+  const pc = (SUB && SUB.pc) || {}, sub = f => esc(f).replace(/([A-Za-z)\]])(\d+(?:\.\d+)?)/g, '$1<sub>$2</sub>');
+  const fTile = pc.f ? `<div class="pf${pc.cid ? ' im' : ''}"><div class="k">분자식</div><div class="v">${sub(pc.f)}</div>${pc.cid ? `<img src="${BASE}struct/${pc.cid}.png" alt="${esc(pc.f)} 구조식" loading="lazy" onerror="this.remove()">` : ''}</div>` : '';
+  phys.push(...[['분자량', has(m['분자량']) ? m['분자량'] : kc.mw], ['용해도', m['용해도']], ['증기압', m['증기압']], ['증기밀도', m['증기밀도']], ['자연발화온도', m['자연발화온도']], ['폭발한계(상한/하한)', m['폭발']], ['점도', m['점도']]]);
   const syn = n[1] ? n[1].split(' | ') : [];
   return `<section class="card box props"><h2>물성·특성</h2>
    <div class="ptiles">${basic.map(tile).join('')}</div>
    <div class="psub">물리·화학적 특성 <small>${M ? 'MSDS 9번' : 'MSDS 없음'}${has(kc.formula) || has(kc.mw) ? ' · 한국환경공단' : ''}</small></div>
-   <div class="ptiles phys2">${phys.filter(x => has(x[1])).map(tile).join('')}</div>
+   <div class="ptiles phys2">${fTile}${phys.filter(x => has(x[1])).map(tile).join('')}</div>
    <div class="psub">이명(동의어)${n[2] & 2 ? '<span class="sug">제안 동의어</span>' : ''}${src(n[2] & 2 ? '상품명작업/(제안)노출동의어' : '상품명작업/노출동의어')}</div>
    <div class="syntags">${syn.length ? syn.map(s => `<span>${esc(s)}</span>`).join('') : '<span class="res-n">-</span>'}</div></section>`;
 }
