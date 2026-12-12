@@ -61,8 +61,6 @@
           ['함유량', me.content || '-'], ['배송안내', me.ship || '일반 택배 발송']];
         var left = '<div class="s-dl"><div class="s-ban"><img src="' + img + '" alt=""><div><small>REAGENT · BRAND</small><b>' + esc(me.maker) + '</b><span>' + (me.own ? '국산시약 · 공급사 직송' : '수입시약 · 공급사 입고') + '</span></div></div>' +
           '<h1 class="s-ttl">' + esc(me.name) + '</h1><div class="s-st2">' + esc(me.orig) + '</div>' +
-          '<div class="s-dbtn">' + (me.murl ? '<a href="' + me.murl + '" target="_blank">MSDS</a>' : '<span class="off">MSDS 없음</span>') +   // 받기(PDF) 단추 삭제·이름 MSDS(사용자 지시 2026-12-11)
-          '</div>' +   // 규격·COA 문의는 주문정보 페이지에서 제공(사용자 지시 2026-12-11)
           '<div class="s-info">' + info.map(function (r) { return '<div><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
           cond.join('') + '</div>';
         var qty = '<div class="s-qty"><button type="button" data-q="-1">−</button><input id="s-q" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div>';

@@ -645,6 +645,8 @@ html.sian-pd-on .detail_tab ul.title_detail li.tab_open a{color:#fff!important;b
 html.sian-pd-on .detail_tab ul.title_detail li a span{display:inline-block;min-width:18px;height:18px;line-height:18px!important;padding:0 5px;border-radius:9px;font-size:11px!important;font-weight:600;background:#dfe5ee!important;color:var(--s-sub)!important;box-sizing:border-box}
 html.sian-pd-on .detail_tab ul.title_detail li.tab_open a span{background:rgba(255,255,255,.22)!important;color:#fff!important}
 @media(max-width:600px){html.sian-pd-on .detail_tab ul.title_detail{gap:2px;padding:3px!important}html.sian-pd-on .detail_tab ul.title_detail li a{height:34px!important;line-height:34px!important;font-size:12px!important;padding:0 4px!important;gap:3px}}
+/* 맨 위 탭 줄(상세정보 앞)만 없앰, 후기·문의·배송 앞의 줄은 남김(사용자 지시 2026-12-12). 휴대폰 탭(.tabProduct)은 후기·문의·배송을 여는 길이라 남김 */
+html.sian-pd-on .xans-product-additional>.detail_tab{display:none!important}
 /* 모바일 탭(.tabProduct) 같은 모양 */
 html.sian-pd-on .tabProduct{margin:20px 0 12px!important;padding:0 12px!important;border:0!important;background:transparent!important;height:auto!important}
 html.sian-pd-on .tabProduct ul{display:flex!important;gap:2px;margin:0!important;padding:3px!important;background:var(--s-bg)!important;border:1px solid var(--s-line)!important;border-radius:10px;box-sizing:border-box;height:auto!important}
