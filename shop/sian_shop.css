@@ -716,6 +716,12 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 html.sian-rail-on #sian-pd .s-pdg{gap:64px}
 html.sian-rail-on .xans-product-detail{width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}   /* 스킨이 92%·1280px로 묶던 틀 */
 
+/* 선택 안 된 탭 = 흰 배경에 윤곽선만, 탭 줄 전체의 회색 바탕·테두리는 없앰(사용자 지시 2026-12-12) */
+html.sian-pd-on .detail_tab ul.title_detail,html.sian-pd-on .tabProduct ul{background:transparent!important;border:0!important;padding:0!important;gap:6px}
+html.sian-pd-on .detail_tab ul.title_detail li:not(.tab_open) a,html.sian-pd-on .tabProduct ul li:not(.selected) a{background:#fff!important;box-shadow:inset 0 0 0 1px #cfd6e0}
+html.sian-pd-on .detail_tab ul.title_detail li:not(.tab_open) a:hover{box-shadow:inset 0 0 0 1px var(--s-navy)}
+@media(max-width:600px){html.sian-pd-on .detail_tab ul.title_detail,html.sian-pd-on .tabProduct ul{gap:4px}}
+
 /* 탭을 누르면 고정된 머리글(80px) 뒤로 가려지지 않게(2026-12-12) */
 #detail{scroll-margin-top:96px}   /* 후기·문의·배송은 원래 위 빈칸이 있어 필요 없음 */
 

@@ -129,9 +129,9 @@
   "msds/125.json": "e03731087b22",
   "msds/126.json": "c708db3641b5",
   "msds/127.json": "bd590600a1a0",
-  "names/DJ.json": "c7094d149b63",
-  "names/DSP.json": "a01477a47758",
-  "names/SJ.json": "1f774af0727f",
+  "names/DJ.json": "d8d1e725a22d",
+  "names/DSP.json": "54e06849aa55",
+  "names/SJ.json": "be46ae9787dd",
   "price/DJ.json": "8b23858a7e0c",
   "price/DSP.json": "7bdfc0e718e2",
   "price/SJ.json": "d4066effcb49",
@@ -285,6 +285,6 @@
   },
   "substance": 8
  },
- "updated": "2026-12-12 18:37:56",
- "version": "aabcde65cd48"
+ "updated": "2026-12-12 20:52:39",
+ "version": "6b2945548115"
 }
