@@ -116,6 +116,7 @@ function propsBox(n, p) {
   const phys = [['성상', m['성상']], ['색상', m['색상']], ['냄새', m['냄새']], ['비중', m['비중']], ['녹는점', m['녹는점']], ['끓는점', m['끓는점']], ['인화점', m['인화점']], ['pH', m['ph']]];
   // 중요 물성 8개 추가(사용자 지시 2026-12-12): 값이 있을 때만 보임. 분자식·분자량은 MSDS에 없으면 공단 자료
   const kc = (SUB && SUB.keco) || {}, has = v => v && /[0-9A-Za-z가-힣]/.test(v) && !/^(자료\s*없음|해당\s*없음|확인\s*불가|없음|N\/?A)/i.test(v.trim());
+  if (!phys.some(x => has(x[1]))) phys.length = 0;   // 기본 8개가 모두 비면 숨기고 아래 추가 항목만
   phys.push(...[['분자식', has(m.formula_fill) ? m.formula_fill : kc.formula], ['분자량', has(m['분자량']) ? m['분자량'] : kc.mw], ['용해도', m['용해도']], ['증기압', m['증기압']], ['증기밀도', m['증기밀도']], ['자연발화온도', m['자연발화온도']], ['폭발한계(상한/하한)', m['폭발']], ['점도', m['점도']]].filter(x => has(x[1])));
   const syn = n[1] ? n[1].split(' | ') : [];
   return `<section class="card box props"><h2>물성·특성</h2>
