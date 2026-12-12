@@ -697,4 +697,4 @@ h2.s-msdsh .sian-msds-btn a{margin:0!important;font-size:13px;line-height:18px;p
 #sian-pd{max-width:none!important;padding-left:0!important;padding-right:0!important}
 #sian-pd .s-crumb{padding-left:14px}
 html.sian-rail-on #sian-pd .s-pdg{gap:64px}
-html.sian-rail-on .xans-product-detail{max-width:none!important;margin-left:0!important;margin-right:0!important}   /* 스킨이 1280px로 묶던 틀 */
+html.sian-rail-on .xans-product-detail{width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}   /* 스킨이 92%·1280px로 묶던 틀 */
