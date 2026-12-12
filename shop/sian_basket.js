@@ -84,12 +84,18 @@
     inst.querySelector('[data-doc="est"]').onclick = function () {   // 견적서 PDF(sian_docs.js, 2026-12-12). 거래명세서는 주문내역에서만
       Promise.all([S.docsLoad(), fetch(S.B + 'shop/cartinfo.json').then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (a) {
         var X = a[0], rows = items.map(function (b) {
-          var q = +((b.querySelector('input[id^="quantity"]') || {}).value || 1), u = X.num(((b.querySelector('.price strong') || b.querySelector('.price')) || {}).textContent);
-          return Object.assign(X.item(b, a[1]), { qty: q, unit: u, sum: u * q });
+          // 카페24 장바구니의 금액(.sumPrice)은 이미 수량을 곱한 줄 합계. 수량은 '변경'을 누르기 전 값(서버 값)을 씀
+          var i = b.querySelector('input[id^="quantity"]'), q = +((i && i.defaultValue) || 1), t = X.num((b.querySelector('.sumPrice strong') || b.querySelector('.price strong') || {}).textContent);
+          return Object.assign(X.item(b, a[1]), { qty: q, unit: t / q, sum: t });
         });
         if (rows.some(function (r) { return !r.sum; })) { S.toast('가격문의 상품이 있어 견적서를 만들 수 없습니다. 문의해 주세요'); return; }
         var ship = X.num((document.querySelector('.total_delv_price_front') || {}).textContent);
         if (ship) rows.push({ name: '배송비', qty: 0, sum: ship });
+        // 화면의 결제예정금액과 맞춤: 적으면 할인 줄, 많으면(잘못 읽음) 만들지 않음
+        var pay = [].slice.call(document.querySelectorAll('#contents *')).map(function (e) { return e.children.length < 8 && !e.closest('.displaynone') && e.textContent.replace(/\s+/g, '').match(/^결제예정금액([\d,]+)원$/); }).filter(Boolean)[0];
+        var tot = rows.reduce(function (t, r) { return t + r.sum; }, 0), dc = pay ? tot - X.num(pay[1]) : 0;
+        if (!pay || dc < 0) throw new Error('결제예정금액과 다름 ' + tot + ' / ' + (pay && pay[1]));
+        if (dc) rows.push({ name: '할인', qty: 0, sum: -dc });
         X.open('est', { rows: rows, date: new Date(), to: '' });
       }).catch(function (e) { console.error('sian est', e); S.toast('견적서를 준비하지 못했습니다. 잠시 뒤 다시 해 주세요'); });
     };
