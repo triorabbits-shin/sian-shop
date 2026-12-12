@@ -30,8 +30,8 @@
 #sian-head .s-ic{display:inline-flex;align-items:center;gap:5px;padding:8px 6px;font-size:13px;font-weight:600;white-space:nowrap}
 #sian-head{position:sticky;top:0;z-index:1000}
 html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 머리글 고정(sticky)을 막음 -> clip(잘림은 같고 고정은 됨) */
-#sian-cpop{position:fixed;z-index:1001;box-sizing:border-box;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 16px 40px rgba(15,39,71,.22);font:13px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);overflow:hidden;text-align:left}
-#sian-cpop[hidden]{display:none}
+#sian-cpop{position:fixed;z-index:1001;box-sizing:border-box;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 16px 40px rgba(15,39,71,.22);font:13px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);text-align:left}
+#sian-cpop .s-cph{border-radius:10px 0 0 0}#sian-cpop[hidden]{display:none}
 #sian-cpop::after{content:"";position:absolute;top:-2px;right:0;width:var(--cw,60px);height:4px;background:#f7f9fc}
 #sian-cpk{position:fixed;z-index:1001;box-sizing:border-box;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 10px 24px rgba(28,36,48,.12);font:13px/1.4 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);padding:10px 0 18px;cursor:pointer;text-align:left}
 #sian-cpk[hidden]{display:none}
@@ -43,7 +43,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cpk .q{font-weight:700;white-space:nowrap;color:var(--s-red);background:#fff5f5;border-radius:6px;padding:1px 8px}
 #sian-cpk .h{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:#fff;color:var(--s-red);border:1px solid #f0b4b4;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 14px;box-shadow:0 2px 6px rgba(28,36,48,.10);white-space:nowrap}
 #sian-cpk .h i{font-style:normal;display:inline-block;margin-right:3px;animation:sianbob 1.4s ease-in-out infinite}
-#sian-cpop .s-cpf{text-align:center;padding:0 0 12px}#sian-cpop .s-cpfold{background:#fff;color:var(--s-red);border:1px solid #f0b4b4;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.4;border-radius:999px;padding:3px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(28,36,48,.10)}#sian-cpop .s-cpfold i{font-style:normal;display:inline-block;margin-right:3px}
+#sian-cpop .s-cpf{position:absolute;left:0;right:0;bottom:-13px;text-align:center;padding:0;pointer-events:none}#sian-cpop .s-cpfold{pointer-events:auto}#sian-cpop .s-cpfold{background:#fff;color:var(--s-red);border:1px solid #f0b4b4;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.4;border-radius:999px;padding:3px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(28,36,48,.10)}#sian-cpop .s-cpfold i{font-style:normal;display:inline-block;margin-right:3px}
 @keyframes sianbob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
 #sian-head .s-cartb.pk{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
 #sian-head .s-cartb.on{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
@@ -60,7 +60,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-cpq{display:inline-flex;border:1px solid #d5dbe5;border-radius:5px;overflow:hidden;vertical-align:middle}.s-cpq button{border:0;width:26px;height:26px;background:#f3f5f8;cursor:pointer;font-size:14px}.s-cpq button:disabled{color:#c3cad5;cursor:default}.s-cpq b{width:34px;text-align:center;line-height:26px;border-left:1px solid #d5dbe5;border-right:1px solid #d5dbe5}
 .s-cpd{border:0;background:none;color:#9aa4b2;font-size:12px;cursor:pointer;margin-left:8px}.s-cpd:hover{color:var(--s-red)}
 .s-cps{display:flex;gap:6px;padding:10px 16px;border-top:1px solid var(--s-line)}.s-cps span{flex:1;background:#f3f5f8;border-radius:8px;padding:6px 8px;text-align:center;font-size:12px;color:var(--s-sub)}.s-cps b{display:block;font-size:14px;color:var(--s-text)}.s-cps .t{background:#fff1f1}.s-cps .t b{color:var(--s-red);font-size:16px}
-.s-cpb{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;padding:4px 16px 14px}.s-cpb a{text-align:center;border-radius:8px;padding:10px;font-weight:700;border:1px solid var(--s-navy);color:var(--s-navy)!important}.s-cpb a.o{background:var(--s-navy);color:#fff!important}
+.s-cpb{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;padding:4px 16px 24px}.s-cpb a{text-align:center;border-radius:8px;padding:10px;font-weight:700;border:1px solid var(--s-navy);color:var(--s-navy)!important}.s-cpb a.o{background:var(--s-navy);color:#fff!important}
 .s-intag{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#14703f;background:#d9f2e3;border-radius:4px;padding:1px 6px;white-space:nowrap}
 #sian-head .s-cartb{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--s-red);color:var(--s-red);border-radius:8px;padding:7px 14px;font-weight:700;font-size:13px}
 #sian-head .s-bx{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--s-line);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;white-space:nowrap}
