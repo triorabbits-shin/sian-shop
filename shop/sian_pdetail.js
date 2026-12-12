@@ -64,7 +64,7 @@
           var t = !c || /^재고(없음|납기문의)$/.test(stockTxt(me)) ? '재고·납기 확인 후 발송' : (h < 12 ? '오전 ' : '오후 ') + (h > 12 ? h - 12 : h) + '시' + (m ? ' ' + m + '분' : '') + ' 전 주문\u00a0시\u00a0오늘발송';
           return (me.ship ? me.ship + ' · ' : '') + t; };
         var info = [['자체코드', me.pk], ['상품명', (S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.cas ? 'CAS ' + me.cas : ''], ['함유량', me.content || '-'], ['포장', me.packing || '-'],
-          ['기타', [me.maker, me.grade].filter(Boolean).join(' / ') || '-'], ['재고', stockTxt(me)], ['배송안내', shipGuide(), /오늘발송/.test(shipGuide()) ? '영업일 기준' : '']];   // 순서 사용자 지시 2026-12-12: 자체코드 | 상품명(아래 CAS) | 함유량 | 포장 | 기타(제조사 / 등급) | 재고 | 배송안내
+          ['기타', [me.maker, me.grade].filter(Boolean).join(' / ') || '-'], ['재고', stockTxt(me)], ['배송정보', shipGuide(), /오늘발송/.test(shipGuide()) ? '영업일 기준' : '']];   // 순서 사용자 지시 2026-12-12: 자체코드 | 상품명(아래 CAS) | 함유량 | 포장 | 기타(제조사 / 등급) | 재고 | 배송안내
         // 맨 위 상자 = 카페24 대표이미지 | 상품명 | 영문명 | #동의어 3개(사용자 지시 2026-12-12, 예전: 병 그림·제조사). 동의어는 상세 자료가 온 뒤 SIAN.propsMove 가 채움
         var og = document.querySelector('meta[property="og:image"]'), pic = og && /\/web\/product\//.test(og.content) ? og.content : '';
         var left = '<div class="s-dl"><div class="s-ban' + (me.hz === 'Y' ? ' hz' : '') + '"><img' + (pic ? ' class="pic"' : '') + ' src="' + esc(pic || img) + '" alt="' + esc(me.name) + '"><div class="s-bt">' +
