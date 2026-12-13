@@ -243,6 +243,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-sug-ic{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#f1f4f8;align-items:center;justify-content:center;color:#64748b;font-size:13px;flex:none}
 .s-sug a span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .s-sug small{color:#94a3b8;font-size:12px;flex:none}
+.s-sug-h{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 6px;font-size:12px;color:#64748b;cursor:default}.s-sug .s-sug-h button,.s-sug a button{all:unset;cursor:pointer;color:#94a3b8;font-size:12px;flex:none;padding:4px 6px;margin-right:-6px}.s-sug .s-sug-h button:hover,.s-sug a button:hover{color:#1f2937}
 .s-qmin{position:absolute;left:12px;top:calc(100% + 6px);z-index:50;background:#1f2937;color:#fff;font-size:13px;font-weight:400;padding:6px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .s-rh{margin-left:10px;color:#3a4656;font-weight:400}.s-rh b{color:var(--s-text);font-weight:700}
 .s-flt{border:1px solid var(--s-line);border-radius:14px;padding:14px 18px;margin-bottom:18px;background:#fff}

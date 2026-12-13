@@ -86,8 +86,9 @@
   function sugShow(k) {
     var f = k.form, d = sugBox(f), q = k.value;
     var go = function () {
+      if (k.value !== q) return;   // 그사이 글자가 바뀌었으면 새 차례가 그림
       var L = SUG ? sugList(q) : []; d._L = L; d._i = -1;
-      if (!L.length || k.value !== q || document.activeElement !== k) { d.hidden = true; return; }
+      if (!L.length || document.activeElement !== k) { d.hidden = true; return; }
       d.innerHTML = L.map(function (x, i) { return '<a href="#none" data-i="' + i + '"><span class="s-sug-ic">⌕</span><span>' + esc(x[0]) + '</span><small>' + x[1] + '</small></a>'; }).join('');
       d.hidden = false;
     };
@@ -95,8 +96,21 @@
   }
   function sugPick(k, name) { k.value = name; var d = k.form.querySelector('.s-sug'); if (d) d.hidden = true; if (k.form.requestSubmit) k.form.requestSubmit(); else k.form.submit(); }
   var isKw = function (e) { return e.target && e.target.matches && e.target.matches('form input[name="keyword"]'); };
-  document.addEventListener('focusin', function (e) { if (isKw(e)) { sugLoad(); if (e.target.value) sugShow(e.target); } });
-  document.addEventListener('input', function (e) { if (isKw(e)) sugShow(e.target); });
+  /* 이전 검색어(사용자 지시 2026-12-13): 검색창을 누르면 이전에 조회한 검색어(최근 순 최대 10개), 글자를 치면 추천 검색어, 다 지우면 다시 이전 검색어.
+     이 브라우저에만 저장(localStorage sian_recent), 검색 결과 화면을 열 때 기록. 하나씩 ✕ · 전체 삭제 */
+  var RK = 'sian_recent';
+  function recGet() { try { var L = JSON.parse(localStorage.getItem(RK) || '[]'); return Array.isArray(L) ? L.filter(function (x) { return typeof x === 'string' && x; }) : []; } catch (e) { return []; } }
+  function recSet(L) { try { if (L.length) localStorage.setItem(RK, JSON.stringify(L.slice(0, 10))); else localStorage.removeItem(RK); } catch (e) { } }
+  function recShow(k) {
+    var d = sugBox(k.form), L = recGet(); d._L = L.map(function (x) { return [x]; }); d._i = -1;
+    if (!L.length) { d.hidden = true; return; }
+    d.innerHTML = '<div class="s-sug-h"><b>이전 검색어</b><button type="button" data-rall="1">전체 삭제</button></div>' +
+      L.map(function (x, i) { return '<a href="#none" data-i="' + i + '"><span class="s-sug-ic">↺</span><span>' + esc(x) + '</span><button type="button" data-rdel="' + i + '" title="삭제" aria-label="' + esc(x) + ' 삭제">✕</button></a>'; }).join('');
+    d.hidden = false;
+  }
+  document.addEventListener('focusin', function (e) { if (isKw(e)) { sugLoad(); e.target._typed = false; recShow(e.target); } });
+  document.addEventListener('click', function (e) { if (isKw(e) && !e.target._typed) recShow(e.target); });
+  document.addEventListener('input', function (e) { if (!isKw(e)) return; var k = e.target; k._typed = !!k.value.trim(); if (k._typed) sugShow(k); else recShow(k); });
   document.addEventListener('focusout', function (e) { if (isKw(e)) { var d = e.target.form.querySelector('.s-sug'); if (d) setTimeout(function () { d.hidden = true; }, 150); } });
   document.addEventListener('keydown', function (e) {
     if (!isKw(e)) return; var k = e.target, d = k.form.querySelector('.s-sug'); if (!d || d.hidden || !d._L) return;
@@ -106,10 +120,20 @@
     } else if (e.key === 'Enter' && d._i >= 0) { e.preventDefault(); sugPick(k, d._L[d._i][0]); }
     else if (e.key === 'Escape') d.hidden = true;
   });
+  document.addEventListener('mousedown', function (e) {   // 이전 검색어 지우기(이름 고르기보다 먼저)
+    var h = e.target.closest && e.target.closest('.s-sug-h,[data-rdel]'); if (!h || !h.closest('.s-sug')) return; e.preventDefault(); e.stopImmediatePropagation();
+    var b = e.target.closest('[data-rdel],[data-rall]'); if (!b) return; var L = recGet(); if (b.dataset.rall) L = []; else L.splice(+b.dataset.rdel, 1);
+    recSet(L); recShow(b.closest('form').querySelector('input[name="keyword"]'));
+  });
   document.addEventListener('mousedown', function (e) { var a = e.target.closest && e.target.closest('.s-sug a'); if (!a) return; e.preventDefault(); var f = a.closest('form'), k = f.querySelector('input[name="keyword"]'), d = a.closest('.s-sug'); sugPick(k, d._L[+a.dataset.i][0]); });
   // 수량 한도(사용자 지시 2026-12-11): 재고 50+ = 무제한(999), 10- = 9, 정확한 숫자(덕산) = 그 수. 목록·상세·장바구니가 같이 씀
   window.SIAN.qmax = function (st) { st = String(st == null ? '' : st).trim(); return /^\d+$/.test(st) ? Math.max(1, +st) : /^10-$/.test(st) ? 9 : 999; };
   window.SIAN.qok = function (q) { var t = String(q || '').replace(/\s+/g, ''); return /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(t) ? t.length >= 1 : t.length >= 2; };
+  // 검색 결과 화면을 열면 이전 검색어에 기록
+  if (/\/product\/search\.html$/.test(location.pathname)) {
+    var rq = (new URLSearchParams(location.search).get('keyword') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (rq && window.SIAN.qok(rq)) recSet([rq].concat(recGet().filter(function (x) { return window.SIAN.N(x) !== window.SIAN.N(rq); })));
+  }
   document.addEventListener('submit', function (e) {
     var f = e.target, k = f && f.querySelector && f.querySelector('input[name="keyword"]'); if (!k) return;
     if (window.SIAN.qok(k.value)) return;
