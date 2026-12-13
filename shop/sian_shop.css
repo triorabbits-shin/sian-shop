@@ -766,9 +766,8 @@ html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매
 .s-side.cmp{background:#f4f6f9}.s-side.cmp .s-sh{background:#f4f6f9;border-bottom:0;padding-bottom:2px}
 .s-side.cmp .s-now{margin:10px 12px 0;border:2px solid #8296b3;border-radius:12px;overflow:hidden}
 .s-side.cmp .s-div{position:relative;height:40px}
-.s-side.cmp .s-div::before{content:"";position:absolute;left:12px;right:12px;top:50%;border-top:1.5px solid #e2474b}
-.s-side.cmp .s-div span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #e2474b;color:var(--s-red);border-radius:999px;padding:3px 18px;font-size:13px;font-weight:700;white-space:nowrap}
-.s-side.cmp .s-div i{font-style:normal;font-size:10px;margin-right:6px;vertical-align:1px}
+.s-side.cmp .s-div::before{content:"";position:absolute;left:12px;right:12px;top:50%;border-top:1.5px solid #3e5478}
+.s-side.cmp .s-div span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#3e5478;border:1.5px solid #3e5478;color:#fff;border-radius:999px;padding:3px 18px;font-size:13px;font-weight:700;white-space:nowrap}
 .s-side.cmp .s-szs{margin:0 12px 12px;border:1px solid #dfe6f0;border-radius:12px;background:#fff;overflow:auto}
 .s-side.cmp .s-sz{grid-template-columns:18px minmax(0,1fr) auto auto auto;gap:5px 8px;padding:11px 10px;border-bottom:0}
 .s-side.cmp .s-sz+.s-sz{border-top:1px solid var(--s-line)}

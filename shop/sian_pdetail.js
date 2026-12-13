@@ -89,7 +89,7 @@
         var qty = '<div class="s-qty"><button type="button" data-q="-1">−</button><input id="s-q" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div>';
         var right;
         if (sizes.length > 1) {
-          /* 다른 포장과 가격비교(사용자 선택 시안 3번, 2026-12-13): 위 상자 = 지금 보는 상품, 빨간 선 '가격비교', 아래 상자 = 같은 제조사·등급·함유량의 다른 포장.
+          /* 다른 포장과 가격비교(사용자 선택 시안 3번, 2026-12-13): 위 상자 = 지금 보는 상품, 남색 선 'vs. 가격비교', 아래 상자 = 같은 제조사·등급·함유량의 다른 포장.
              아래는 위 상품 용량으로 환산한 값과 차이(저렴·비쌈). 무게와 부피처럼 단위가 다르거나 용량을 못 읽거나 위 상품 가격이 없으면 환산 줄은 뺌 */
           var mBase = vol(me.packing);
           var cmp = function (x) {
@@ -106,7 +106,7 @@
               (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';
           };
           right = '<div class="s-side cmp"><div class="s-sh">다른 포장과 가격비교 <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content].filter(Boolean).join(' · ')) + '</small></div>' +
-            '<div class="s-now">' + line(me) + '</div><div class="s-div"><span><i>▾</i>가격비교</span></div>' +
+            '<div class="s-now">' + line(me) + '</div><div class="s-div"><span>vs. 가격비교</span></div>' +
             '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).map(line).join('') + '</div>' +
             '<div class="s-buy"><div class="s-tot"><b id="s-tot"></b></div>' +
             '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
