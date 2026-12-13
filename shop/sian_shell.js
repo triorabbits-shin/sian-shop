@@ -64,7 +64,7 @@
   };
   var SUG = null, SUGP = null;
   function sugLoad() {
-    if (!SUGP) SUGP = fetch(B + 'shop/suggest.json?v=315e4c41ef').then(function (r) { return r.json(); }).then(function (L) { SUG = L.map(function (x) { return [x[0], x[1], window.SIAN.N(x[0])]; }); return SUG; }).catch(function () { SUGP = null; return null; });
+    if (!SUGP) SUGP = fetch(B + 'shop/suggest.json?v=52f42e01db').then(function (r) { return r.json(); }).then(function (L) { SUG = L.map(function (x) { return [x[0], x[1], window.SIAN.N(x[0])]; }); return SUG; }).catch(function () { SUGP = null; return null; });
     return SUGP;
   }
   function sugFind(q) {
