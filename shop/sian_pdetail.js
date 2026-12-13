@@ -59,7 +59,6 @@
         var vol = function (t) { var m = String(t || '').toLowerCase().replace(/[\s,]/g, '').match(/^(?:(\d+)[x×*])?(\d+(?:\.\d+)?)(mg|kg|g|ml|l)$/), k = m && { mg: ['g', .001], g: ['g', 1], kg: ['g', 1000], ml: ['mL', 1], l: ['mL', 1000] }[m[3]], v = m && (+m[1] || 1) * m[2] * k[1]; return v ? [k[0], v] : null; };
         var group = fam.filter(function (x) { return x.maker === me.maker && (x.grade || '') === (me.grade || '') && ct(x) === ct(me); });   // CAS·제조사·등급·함유량이 모두 같은 상품(사용자 지시 2026-12-13)
         var sizes = group.filter(function (x) { return x.pk === pk || canBuy(x); });   // 재고납기문의·재고없음·가격문의 등 당장 살 수 없는 상품은 빼고, 지금 보는 상품은 남김(사용자 지시 2026-12-13)
-        var others = fam.filter(function (x) { return group.indexOf(x) < 0; });
         var img = S.B + 'shop/img/' + (me.state === '액체' ? 'liquid' : 'solid') + '.svg';
         var stockTxt = function (x) { return !x.price ? '재고납기문의' : (!x.ok || x.stock === '재고없음' ? '재고없음' : (/^\d/.test(x.stock) ? '재고 ' : '') + x.stock); };
         var ASK = me.price && me.stock === '재고납기문의';   // 덕산 Call 재고: 주문 대신 문의(사용자 결정 2026-11-26)
@@ -95,19 +94,17 @@
               '<div class="s-szm">' + esc(stockTxt(x)) + '</div><div class="s-szr"><b>' + (x.price ? won(x.price) : '문의') + '</b>' +
               (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';
           };
-          right = '<div class="s-side cmp"><div class="s-sh">다른 포장과 가격비교 <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content, me.grade].filter(Boolean).join(' · ')) + '</small></div>' +
+          right = '<div class="s-side cmp"><div class="s-sh">다른 포장과 가격비교 <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content].filter(Boolean).join(' · ')) + '</small></div>' +
             '<div class="s-now">' + line(me) + '</div><div class="s-div"><span><i>▾</i>가격비교</span></div>' +
             '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).map(line).join('') + '</div>' +
             '<div class="s-buy"><div class="s-tot"><b id="s-tot"></b></div>' +
             '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
-            (!STRICT ? '<button type="button" class="s-multi">체크한 포장 모두 담기</button>' : '') + '</div>' +
-            (others.length ? '<div class="s-oth">같은 물질 다른 메이커·등급·함유량 ' + others.length + '개 <a href="' + S.search(me.cas || me.name) + '">비교하기 →</a></div>' : '') + '</div>';
+            (!STRICT && !canBuy(me) ? '<button type="button" class="s-multi">체크한 포장 장바구니에 담기</button>' : '') + '</div></div>';   // 장바구니 단추가 체크한 포장을 담으므로 따로 두지 않음. 지금 상품을 살 수 없어 장바구니 단추가 문의로 바뀔 때만 둠(2026-12-13)
         } else {
           right = '<div class="s-side"><div class="s-sh">구매</div><div class="s-one"><div><small>' + esc(me.packing || '') + '</small><b>' + esc(stockTxt(me)) + '</b></div>' +
             (me.price ? '<div><del>' + won(me.was) + '</del><em>' + me.rate + '%</em><b>' + won(me.price) + '</b></div>' : '<div><b>가격문의</b></div>') + '</div>' +
             '<div class="s-buy">' + qty + '<div class="s-tot"><span>판매가 합계 (VAT 포함)</span><b id="s-tot">' + (me.price ? won(me.price) : '가격문의') + '</b></div>' +
-            '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div></div>' +
-            (fam.length > 1 ? '<div class="s-oth">같은 물질 다른 상품 ' + (fam.length - 1) + '개 <a href="' + S.search(me.cas || me.name) + '">비교하기 →</a></div>' : '') + '</div>';
+            '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div></div></div>';
         }
         var box = document.createElement('div'); box.id = 'sian-pd'; box.className = 's-pd';
         box.innerHTML = '<div class="s-crumb"><a href="' + P + '/">홈</a> › ' + (me.own ? '국산시약' : '수입시약') + ' › ' + esc(me.maker) + '</div><div class="s-pdg">' + left + right + '</div>';
@@ -164,6 +161,16 @@
             var t = document.getElementById(b.className === 'c' ? 'actionCart' : 'actionBuy'); if (t) t.click();
           };
         });
+        /* 네이버페이: 카페24 원래 단추(#NaverChk_Button)를 구매 단추 아래로 옮김(사용자 지시 2026-12-13). 지금 보는 상품과 원래 수량 칸 값으로 주문됨.
+           네이버페이는 우리 주문서를 거치지 않아 본인인증·사업자등록증·용도 확인을 받을 수 없으므로 유해화학물질·환각물질·용도제한·금지물질과 지금 살 수 없는 상품에는 안 보임 */
+        var NP = document.getElementById('NaverChk_Button');
+        if (NP && canBuy(me) && me.hz !== 'Y' && !HAL && !BAN && !has(me, 'LIM') && !me.lim) {
+          var npw = document.createElement('div'); npw.className = 's-npay'; npw.appendChild(NP); sideEl.querySelector('.s-buy').appendChild(npw);
+          npw.addEventListener('click', function (e) {
+            if (!LIST || !e.target.closest('.npay_btn_pay')) return; var L = picks(); if (L.length === 1 && L[0].pk === pk) return;
+            e.preventDefault(); e.stopImmediatePropagation(); S.toast('네이버페이는 지금 보는 상품만 됩니다. 여러 포장은 장바구니에 담아 주문해 주세요');
+          }, true);
+        }
         rail(box);
       });
     }).catch(function (e) { console.error('sian pdetail', e); });

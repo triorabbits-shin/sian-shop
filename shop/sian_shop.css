@@ -762,16 +762,16 @@ html.sian-pd-on .xans-product-additional>.tabProduct{margin-bottom:24px!importan
 #sian-pd .s-info .s-msdsq:hover{background:#eef4ff}
 html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매 조건 상자와 탭 사이 104 -> 78px(25% 줄임, 사용자 지시 2026-12-12). 78 = 54 + #sian-pd 아래 여백 24 */
 /* 다른 포장과 가격비교(시안 3번, 2026-12-13): 위 = 지금 보는 상품(파란 테두리), 빨간 선, 아래 = 다른 포장(흰 상자) */
-.s-side.cmp{background:#e9eef5}
-.s-side.cmp .s-now{margin:12px 12px 0;border:1.5px solid var(--s-blue);border-radius:12px;overflow:hidden}
+.s-side.cmp{background:#fff}.s-side.cmp .s-sh{background:#fff;border-bottom:0;padding-bottom:2px}
+.s-side.cmp .s-now{margin:10px 12px 0;border:1.5px solid var(--s-blue);border-radius:12px;overflow:hidden}
 .s-side.cmp .s-div{position:relative;height:40px}
 .s-side.cmp .s-div::before{content:"";position:absolute;left:12px;right:12px;top:50%;border-top:1.5px solid #e2474b}
 .s-side.cmp .s-div span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #e2474b;color:var(--s-red);border-radius:999px;padding:3px 18px;font-size:13px;font-weight:700;white-space:nowrap}
 .s-side.cmp .s-div i{font-style:normal;font-size:10px;margin-right:6px;vertical-align:1px}
-.s-side.cmp .s-szs{margin:0 12px 12px;border:1px solid #cfd8e5;border-radius:12px;background:#fff;overflow:auto}
+.s-side.cmp .s-szs{margin:0 12px 12px;border:1px solid #dfe6f0;border-radius:12px;background:#fff;overflow:auto}
 .s-side.cmp .s-sz{grid-template-columns:18px minmax(0,1fr) auto auto auto;gap:5px 8px;padding:11px 10px;border-bottom:0}
 .s-side.cmp .s-sz+.s-sz{border-top:1px solid var(--s-line)}
-.s-side.cmp .s-sz.on{box-shadow:none}
+.s-side.cmp .s-sz.on{box-shadow:none;background:#f5f9ff}
 .s-side.cmp .s-ck{width:18px;height:18px;margin:0}
 .s-side.cmp .s-szl b{font-size:15px}.s-side.cmp .s-szl small{display:block;line-height:1.3;overflow-wrap:anywhere}
 .s-side.cmp .s-sh small{margin-top:2px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
@@ -779,7 +779,7 @@ html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매
 .s-qty.sm{border-radius:6px;background:#fff}
 .s-qty.sm button{width:22px;height:26px;padding:0;font-size:13px}
 .s-qty.sm input{width:28px;height:26px;padding:0;font-size:12.5px}
-.s-cmp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:12px;white-space:nowrap;color:var(--s-sub);background:#eef8f2;border-radius:8px;padding:5px 10px}
+.s-cmp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:12px;white-space:nowrap;color:var(--s-sub);background:#f3faf6;border-radius:8px;padding:5px 10px}
 .s-cmp b{color:var(--s-text)}
 .s-cmp em{font-style:normal;font-weight:700;color:#fff;background:#1c8a4c;border-radius:999px;padding:1px 9px;margin-left:auto}
 .s-cmp i{font-style:normal;font-weight:700;color:#1c8a4c}
@@ -787,3 +787,4 @@ html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매
 .s-side.cmp .s-buy{background:#fff;border-top:1px solid var(--s-line);padding-top:10px}
 .s-side.cmp .s-tot{justify-content:flex-end;margin:0 0 10px}
 .s-side.cmp .s-tot b{font-size:22px}
+.s-npay{display:flex;justify-content:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--s-line)}.s-npay #NaverChk_Button{float:none!important;margin:0!important;padding:0!important;max-width:100%}
