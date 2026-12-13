@@ -25,7 +25,7 @@
       after().forEach(function (e) { e.classList.remove('sian-narrow'); });
     };
     var set = function () { if (mq.matches) on(); else off(); };
-    set(); var ls = side.querySelector('.s-szs'), cur = ls && ls.querySelector('.s-sz.on'); if (cur && side.parentNode === R) ls.scrollTop = Math.max(0, cur.offsetTop - ls.offsetTop - (ls.clientHeight - cur.offsetHeight) / 2);   // 포장이 많으면 지금 상품이 보이게
+    set();
     if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
   }
   function crc32(str) {
@@ -55,6 +55,8 @@
         var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
         var ct = function (x) { return String(x.content || '').replace(/\s+/g, '').toLowerCase().replace(/(\.\d*?)0+(?!\d)/g, '$1').replace(/\.(?!\d)/g, ''); };   // 99.0% = 99%만 같게. 98%·98+%·>98%는 다른 값
         var canBuy = function (x) { return !!(x.no && x.variant && x.price && x.ok && x.stock !== '재고없음' && x.stock !== '재고납기문의'); };
+        // 포장 글자 -> [무게 g | 부피 mL, 양]. '5x2mL'는 곱한 값. 못 읽는 것(1pack·1gal·100/box 등)은 null
+        var vol = function (t) { var m = String(t || '').toLowerCase().replace(/[\s,]/g, '').match(/^(?:(\d+)[x×*])?(\d+(?:\.\d+)?)(mg|kg|g|ml|l)$/), k = m && { mg: ['g', .001], g: ['g', 1], kg: ['g', 1000], ml: ['mL', 1], l: ['mL', 1000] }[m[3]], v = m && (+m[1] || 1) * m[2] * k[1]; return v ? [k[0], v] : null; };
         var group = fam.filter(function (x) { return x.maker === me.maker && (x.grade || '') === (me.grade || '') && ct(x) === ct(me); });   // CAS·제조사·등급·함유량이 모두 같은 상품(사용자 지시 2026-12-13)
         var sizes = group.filter(function (x) { return x.pk === pk || canBuy(x); });   // 재고납기문의·재고없음·가격문의 등 당장 살 수 없는 상품은 빼고, 지금 보는 상품은 남김(사용자 지시 2026-12-13)
         var others = fam.filter(function (x) { return group.indexOf(x) < 0; });
@@ -77,18 +79,28 @@
         var qty = '<div class="s-qty"><button type="button" data-q="-1">−</button><input id="s-q" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div>';
         var right;
         if (sizes.length > 1) {
-          right = '<div class="s-side"><div class="s-sh">같은 시약 · 포장 선택 <small>' + esc(me.maker) + ' · ' + esc(me.grade || '등급 없음') + (me.content ? ' · ' + esc(me.content) : '') + '</small></div><div class="s-szs">' +
-            sizes.map(function (x) {
-              var cur = x.pk === pk;
-              var can = !STRICT && canBuy(x);
-              return '<div class="s-sz' + (cur ? ' on' : '') + '">' + (!STRICT ? '<input type="checkbox" class="s-ck" data-pk="' + esc(x.pk) + '"' + (can ? (cur ? ' checked' : '') : ' disabled') + '>' : '') +
-                '<div class="s-szl"><b>' + esc(x.packing || '-') + '</b><small>' + esc(x.pk) + '</small></div><div class="s-szm">' + esc(stockTxt(x)) + '</div>' +
-                '<div class="s-szr">' + (x.price ? '<b>' + won(x.price) + '</b>' : '<b>문의</b>') +
-                (cur ? '' : (x.no ? '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>' : '<span>준비중</span>')) + '</div></div>';
-            }).join('') + '</div>' +
-            '<div class="s-buy">' + qty + '<div class="s-tot"><span>선택: ' + esc(me.packing) + '</span><b id="s-tot">' + (me.price ? won(me.price) : '가격문의') + '</b></div>' +
+          /* 다른 포장과 가격비교(사용자 선택 시안 3번, 2026-12-13): 위 상자 = 지금 보는 상품, 빨간 선 '가격비교', 아래 상자 = 같은 제조사·등급·함유량의 다른 포장.
+             아래는 위 상품 용량으로 환산한 값과 차이(저렴·비쌈). 무게와 부피처럼 단위가 다르거나 용량을 못 읽거나 위 상품 가격이 없으면 환산 줄은 뺌 */
+          var mBase = vol(me.packing);
+          var cmp = function (x) {
+            var v = vol(x.packing); if (!me.price || !x.price || !mBase || !v || v[0] !== mBase[0]) return '';
+            var u = Math.round(x.price * mBase[1] / v[1]), d = me.price - u, pc = Math.round(Math.abs(d) / me.price * 100);
+            return '<div class="s-cmp' + (d < 0 ? ' up' : '') + '"><span>' + esc(me.packing) + ' 기준 <b>' + won(u) + '</b></span>' + (pc ? '<em>' + pc + '% ' + (d > 0 ? '저렴' : '비쌈') + '</em><i>' + won(Math.abs(d)) + (d > 0 ? ' ↓' : ' ↑') + '</i>' : '<em class="eq">같은 값</em>') + '</div>';
+          };
+          var line = function (x) {
+            var cur = x.pk === pk, can = !STRICT && canBuy(x);
+            return '<div class="s-sz' + (cur ? ' on' : '') + '" data-pk="' + esc(x.pk) + '">' + (!STRICT ? '<input type="checkbox" class="s-ck" aria-label="' + esc(x.packing) + ' 선택" data-pk="' + esc(x.pk) + '"' + (can ? (cur ? ' checked' : '') : ' disabled') + '>' : '<span></span>') +
+              '<div class="s-szl"><b>' + esc(x.packing || '-') + '</b><small>' + esc(x.pk) + '</small></div>' +
+              (can ? '<div class="s-qty sm"><button type="button" data-d="-1" aria-label="수량 줄이기">−</button><input class="s-rq" value="1" inputmode="numeric" aria-label="수량"><button type="button" data-d="1" aria-label="수량 늘리기">+</button></div>' : '<span></span>') +
+              '<div class="s-szm">' + esc(stockTxt(x)) + '</div><div class="s-szr"><b>' + (x.price ? won(x.price) : '문의') + '</b>' +
+              (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';
+          };
+          right = '<div class="s-side cmp"><div class="s-sh">다른 포장과 가격비교 <small>' + esc([me.grade, me.content].filter(Boolean).join(' · ')) + '</small></div>' +
+            '<div class="s-now">' + line(me) + '</div><div class="s-div"><span><i>▾</i>가격비교</span></div>' +
+            '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).map(line).join('') + '</div>' +
+            '<div class="s-buy"><div class="s-tot"><b id="s-tot"></b></div>' +
             '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
-            (!STRICT ? '<button type="button" class="s-multi">체크한 포장 모두 담기</button>' : BAN ? '' : '<div class="s-hzn">' + (me.hz === 'Y' ? '유해화학물질' : '환각물질') + '은 포장마다 이 화면에서 담고, 사업자만 구매할 수 있습니다.</div>') + '</div>' +
+            (!STRICT ? '<button type="button" class="s-multi">체크한 포장 모두 담기</button>' : '') + '</div>' +
             (others.length ? '<div class="s-oth">같은 물질 다른 메이커·등급·함유량 ' + others.length + '개 <a href="' + S.search(me.cas || me.name) + '">비교하기 →</a></div>' : '') + '</div>';
         } else {
           right = '<div class="s-side"><div class="s-sh">구매</div><div class="s-one"><div><small>' + esc(me.packing || '') + '</small><b>' + esc(stockTxt(me)) + '</b></div>' +
@@ -104,16 +116,28 @@
         // 수량 -> 원래 수량 칸, 단추 -> 원래 단추
         var nq = document.getElementById('quantity'), q = box.querySelector('#s-q'), tot = box.querySelector('#s-tot');
         var QMAX = S.qmax ? S.qmax(me.stock) : 999;   // 수량 한도: 50+ 무제한, 10- = 9, 숫자 = 그 수(사용자 지시 2026-12-11, SIAN.qmax)
-        var setQ = function (v) { v = Math.max(1, parseInt(v, 10) || 1); if (v > QMAX) { v = QMAX; if (S.toast) S.toast('재고 ' + QMAX + '개까지 주문할 수 있습니다'); } q.value = v; if (nq) { nq.value = v; nq.dispatchEvent(new Event('change', { bubbles: true })); } if (me.price) tot.textContent = won(me.price * v); };
-        box.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { setQ((+q.value || 1) + +b.dataset.q); }; });
-        q.onchange = function () { setQ(q.value); };
+        var LIST = sizes.length > 1, by = {}; sizes.forEach(function (x) { by[x.pk] = x; });
+        var cap = function (v, mx) { v = Math.max(1, parseInt(v, 10) || 1); if (v > mx) { v = mx; if (S.toast) S.toast('재고 ' + mx + '개까지 주문할 수 있습니다'); } return v; };
+        var native = function (v) { if (nq) { nq.value = v; nq.dispatchEvent(new Event('change', { bubbles: true })); } };   // 카페24 원래 수량 칸(바로구매·장바구니 단추가 씀)
+        var setQ = function (v) { v = cap(v, QMAX); q.value = v; native(v); if (me.price) tot.textContent = won(me.price * v); };
+        if (q) {
+          box.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { setQ((+q.value || 1) + +b.dataset.q); }; });
+          q.onchange = function () { setQ(q.value); };
+        }
+        // 가격비교 상자: 줄마다 수량, 합계 = 체크한 포장의 합
+        var picks = function () { return [].slice.call(box.querySelectorAll('.s-ck:checked')).map(function (c) { var x = by[c.dataset.pk], i = c.closest('.s-sz').querySelector('.s-rq'); return { pk: x.pk, no: x.no, variant: x.variant, name: x.name, price: x.price, qty: i ? +i.value || 1 : 1 }; }); };
         var mb = box.querySelector('.s-multi');
-        if (mb) mb.onclick = function () {
-          var picks = [].slice.call(box.querySelectorAll('.s-ck:checked')).map(function (c) { return sizes.filter(function (x) { return x.pk === c.dataset.pk; })[0]; })
-            .map(function (x) { return { no: x.no, variant: x.variant, name: x.name, price: x.price, qty: x.pk === pk ? (+q.value || 1) : 1 }; });
-          if (!picks.length) { S.toast('담을 포장을 체크해 주세요'); return; }
-          mb.disabled = true; S.addCart(picks).then(function () { mb.disabled = false; });
-        };
+        var sumUp = function () { var L = picks(), t = L.reduce(function (a, x) { return a + x.price * x.qty; }, 0); tot.textContent = t ? won(t) : me.price ? (STRICT ? won(me.price) : '0원') : '가격문의'; };
+        var addAll = function (btn) { var L = picks(); if (!L.length) { S.toast('담을 포장을 체크해 주세요'); return; } btn.disabled = true; var end = function () { btn.disabled = false; }; S.addCart(L).then(end, end); };
+        if (LIST) {
+          box.querySelectorAll('.s-sz').forEach(function (r) {
+            var x = by[r.dataset.pk], i = r.querySelector('.s-rq'), c = r.querySelector('.s-ck'); if (c) c.onchange = sumUp; if (!i) return;
+            var put = function (v) { i.value = cap(v, S.qmax ? S.qmax(x.stock) : 999); if (x.pk === pk) native(i.value); sumUp(); };
+            r.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { if (c && !c.checked && +b.dataset.d > 0) { c.checked = true; put(i.value); return; } put((+i.value || 1) + +b.dataset.d); }; });   // 체크 안 한 줄에서 +를 누르면 먼저 체크(1개)
+            i.onchange = function () { if (c) c.checked = true; put(i.value); };
+          });
+          sumUp(); if (mb) mb.onclick = function () { addAll(mb); };
+        }
         var AK = { pk: me.pk, name: me.name, packing: me.packing, cas: me.cas, content: me.content, state: me.state, no: (location.search.match(/product_no=(\d+)/) || location.pathname.match(/\/(\d+)\/category\//) || [])[1] || me.no };   // 문의 글에 이 상품 연결
         box.querySelectorAll('[data-ask]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); S.ask(a.dataset.ask, AK); }; });
         box.querySelectorAll('[data-msave]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); if (S.msdsSave) S.msdsSave(a.dataset.msave, 'MSDS_' + me.pk); }; });
@@ -131,7 +155,13 @@
           }
           if (BAN) { b.disabled = true; b.textContent = i ? '' : '판매하지 않는 물질'; if (i) b.style.display = 'none'; else b.style.gridColumn = '1 / 3'; return; }
           if (off) { b.disabled = true; b.textContent = '재고없음'; return; }
-          b.onclick = function () { var t = document.getElementById(b.className === 'c' ? 'actionCart' : 'actionBuy'); if (t) t.click(); };
+          b.onclick = function () {
+            if (LIST) {   // 지금 보는 상품만 체크했으면 카페24 원래 단추, 아니면 체크한 포장을 장바구니에. 바로구매는 지금 보는 상품만
+              var L = picks(), only = L.length === 1 && L[0].pk === pk;
+              if (!only) { if (b.className === 'c' || !L.length) addAll(b); else S.toast('바로구매는 지금 보는 상품만 됩니다. 여러 포장은 장바구니에 담아 주문해 주세요'); return; }
+            }
+            var t = document.getElementById(b.className === 'c' ? 'actionCart' : 'actionBuy'); if (t) t.click();
+          };
         });
         rail(box);
       });
