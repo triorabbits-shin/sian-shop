@@ -172,9 +172,12 @@
     return rows.slice(0, i).concat(L, rows.slice(i + 1));
   }
 
+  // 견적서 배송비 줄의 빈 칸 채움: 규격 건 | 수량 1 | 단가 = 금액 (사용자 지시 2026-12-13)
+  function estRows(rows) { return byShip(rows).map(function (r) { return /^배송비/.test(r.name) && !r.qty ? Object.assign({}, r, { spec: '건', qty: 1, unit: r.sum }) : r; }); }
+
   /* 받는 곳을 묻고 PDF로 저장 */
   function open(kind, D) {
-    if (kind === 'est') D.rows = byShip(D.rows);
+    if (kind === 'est') D.rows = estRows(D.rows);
     var title = kind === 'est' ? '견적서' : '거래명세서', old = document.getElementById('s-docbox'); if (old) old.remove();
     var saved = ''; try { saved = localStorage.getItem('sian_doc_to') || ''; } catch (e) { }
     var bx = document.createElement('div'); bx.id = 's-docbox';
@@ -194,5 +197,5 @@
       }).catch(function (x) { console.error('sian docs', x); go.disabled = false; go.textContent = 'PDF 다운로드'; alert(title + '를 만들지 못했습니다. 잠시 뒤 다시 해 주세요.'); });
     };
   }
-  S.docs = { open: open, make: make, fromOrder: fromOrder, item: item, calc: calc, num: num, byShip: byShip };
+  S.docs = { open: open, make: make, fromOrder: fromOrder, item: item, calc: calc, num: num, byShip: byShip, estRows: estRows };
 })();
