@@ -231,7 +231,7 @@
       h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = L.length; });
       try { window.dispatchEvent(new Event('sian-cart')); } catch (e) { }
       return info().then(function (I) {
-        POP.innerHTML = '<div class="s-cph"><span>🛒 장바구니 <small>' + L.length + '개</small></span><button type="button" class="s-cpx" title="닫기">✕</button></div>' +
+        POP.innerHTML = '<div class="s-cph"><span>🛒 장바구니 요약보기 <small>' + L.length + '개</small></span><button type="button" class="s-cpx" title="닫기">✕</button></div>' +
           (!L.length ? '<div class="s-cpe">장바구니가 비어 있습니다.</div>' :
           '<div class="s-cpl">' + L.map(function (x, i) { var o = I[x.no] || {};
             return '<div class="s-cpc"><span class="s-cpn"><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><a href="' + P + '/product/detail.html?product_no=' + x.no + '">' + esc(o.nm || x.name) + '</a></span>' +
