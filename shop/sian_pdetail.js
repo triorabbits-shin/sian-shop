@@ -105,7 +105,7 @@
               '<div class="s-szm">' + esc(stockTxt(x)) + '</div><div class="s-szr"><b>' + (x.price ? won(x.price) : '문의') + '</b>' +
               (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';
           };
-          right = '<div class="s-side cmp"><div class="s-sh">다른 포장과 가격비교 <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content].filter(Boolean).join(' · ')) + '</small></div>' +
+          right = '<div class="s-side cmp"><div class="s-sh">현 상품과 가격비교 <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content].filter(Boolean).join(' · ')) + '</small></div>' +
             '<div class="s-now">' + line(me) + '</div><div class="s-div"><span>vs. 가격비교</span></div>' +
             '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).map(line).join('') + '</div>' +
             '<div class="s-buy"><div class="s-tot"><b id="s-tot"></b></div>' +
