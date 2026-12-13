@@ -17,6 +17,8 @@
       if (window.is_order_page === undefined) window.is_order_page = 'N';
       var c = document.createElement('script'); c.charset = 'UTF-8'; c.src = j[1] + 'innerCheckoutButton.js?site_preference=normal&' + Math.round(Date.now() / 3600000);
       c.onload = function () { if (!window.nhn || !nhn.CheckoutButton) return; done(); nhn.CheckoutButton.apply(o); };
+      // 네이버 스크립트는 모양(CSS)을 document.write로 넣어 나중에 부르면 빠짐 -> 같은 CSS를 직접 넣음
+      var k = document.createElement('link'); k.rel = 'stylesheet'; k.href = 'https://img.pay.naver.net/static/css/button/' + (/mobile/.test(j[1]) ? 'm' : '') + 'button2.css'; document.head.appendChild(k);
       document.head.appendChild(c);
     }).catch(function () { });
   }
