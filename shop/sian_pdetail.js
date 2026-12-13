@@ -6,6 +6,20 @@
   if (window.SIAN_PDETAIL) return; window.SIAN_PDETAIL = 1;
   /* PC(1024px 이상): 오른쪽 구매 상자를 페이지 오른쪽 세로 띠로 옮겨 스크롤해도 보이게(sticky), 아래 탭·상세정보는 왼쪽 칸 폭으로(사용자 지시 2026-11-28).
      모바일은 그대로 위아래로 쌓음 */
+  /* 로그인한 회원에게는 카페24가 네이버페이 단추 코드를 빼고 내보냄 -> 같은 상품의 비회원 화면에서 단추 설정(카페24 분류에서 켠 상품에만 있음)을 읽어 그대로 그림(사용자 지시 2026-12-13).
+     누르면 카페24 원래 함수(nv_add_basket_…)가 처리 */
+  function npMember(done) {
+    fetch(location.pathname + location.search, { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (t) {
+      var a = t.match(/CheckoutButton\.apply\(\{([\s\S]*?)\}\)/), j = t.match(/(https:\/\/checkout\.naver\.com\/[^"'?]*)checkoutButton\.js/); if (!a || !j) return;
+      var o = {}; a[1].replace(/(\w+)\s*:\s*(?:"([^"]*)"|(\w+))/g, function (_, k, v, f) { o[k] = f ? window[f] : v; });
+      if (typeof o.BUY_BUTTON_HANDLER !== 'function') return;
+      if (window._isProc === undefined) window._isProc = (t.match(/var _isProc = "(\w)"/) || [])[1] || 'F';
+      if (window.is_order_page === undefined) window.is_order_page = 'N';
+      var c = document.createElement('script'); c.charset = 'UTF-8'; c.src = j[1] + 'innerCheckoutButton.js?site_preference=normal&' + Math.round(Date.now() / 3600000);
+      c.onload = function () { if (!window.nhn || !nhn.CheckoutButton) return; done(); nhn.CheckoutButton.apply(o); };
+      document.head.appendChild(c);
+    }).catch(function () { });
+  }
   function rail(box) {
     var C = document.getElementById('contents'), side = box.querySelector('.s-side'), sec = box.parentNode;
     if (!C || !side || !sec) return;
@@ -164,8 +178,11 @@
         /* 네이버페이: 카페24 원래 단추(#NaverChk_Button)를 구매 단추 아래로 옮김(사용자 지시 2026-12-13). 지금 보는 상품과 원래 수량 칸 값으로 주문됨.
            네이버페이는 우리 주문서를 거치지 않아 본인인증·사업자등록증·용도 확인을 받을 수 없으므로 유해화학물질·환각물질·용도제한·금지물질과 지금 살 수 없는 상품에는 안 보임 */
         var NP = document.getElementById('NaverChk_Button');
-        if (NP && /CheckoutButton\.apply/.test([].slice.call(document.scripts).map(function (e) { return e.src ? '' : e.textContent; }).join('')) && canBuy(me) && me.hz !== 'Y' && !HAL && !BAN && !has(me, 'LIM') && !me.lim) {
-          var npw = document.createElement('div'); npw.className = 's-npay'; npw.appendChild(NP); sideEl.querySelector('.s-buy').appendChild(npw);
+        if (NP && canBuy(me) && me.hz !== 'Y' && !HAL && !BAN && !has(me, 'LIM') && !me.lim) {
+          var npw = document.createElement('div'); npw.className = 's-npay';
+          var npOn = function () { npw.appendChild(NP); sideEl.querySelector('.s-buy').appendChild(npw); };
+          if (/CheckoutButton\.apply/.test([].slice.call(document.scripts).map(function (e) { return e.src ? '' : e.textContent; }).join(''))) npOn();
+          else if (!NP.children.length) npMember(npOn);
           npw.addEventListener('click', function (e) {
             if (!LIST || !e.target.closest('.npay_btn_pay')) return; var L = picks(); if (L.length === 1 && L[0].pk === pk) return;
             e.preventDefault(); e.stopImmediatePropagation(); S.toast('네이버페이는 지금 보는 상품만 됩니다. 여러 포장은 장바구니에 담아 주문해 주세요');
