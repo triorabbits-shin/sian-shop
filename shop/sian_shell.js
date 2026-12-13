@@ -94,7 +94,7 @@
       d.innerHTML = L.map(function (x, i) { return '<a href="#none" data-i="' + i + '"><span class="s-sug-ic">⌕</span><span>' + esc(x[0]) + '</span><small>' + x[1] + '</small></a>'; }).join('');
       d.hidden = false;
     };
-    if (SUG) go(); else sugLoad().then(go);
+    if (SUG) go(); else { d.hidden = true; d._L = null; sugLoad().then(go); }   // 추천을 처음 받는 동안 이전 검색어가 남지 않게
   }
   function sugPick(k, name) { k.value = name; var d = k.form.querySelector('.s-sug'); if (d) d.hidden = true; if (k.form.requestSubmit) k.form.requestSubmit(); else k.form.submit(); }
   var isKw = function (e) { return e.target && e.target.matches && e.target.matches('form input[name="keyword"]'); };
