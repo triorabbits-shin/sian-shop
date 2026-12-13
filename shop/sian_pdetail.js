@@ -60,8 +60,8 @@
           var h = [].slice.call(g.children).filter(function (e) { return /반품이\s*가능한\s*경우/.test(e.textContent); })[0]; if (!h) return;
           while (h.nextSibling) g.removeChild(h.nextSibling); g.removeChild(h);
           var li = function (t, L) { return '<strong>' + t + '</strong>' + L.map(function (x) { return '<br>- ' + x; }).join('') + '<br><br>'; };
-          g.insertAdjacentHTML('beforeend', li('교환·반품이 가능한 경우', ['배송완료 후 7일 이내에 신청하신 미개봉 상품', '상품이 파손·변질되어 도착했거나 상품 설명·주문 내용과 다른 경우 (받은 날부터 3개월 이내, 그 사실을 안 날부터 30일 이내)']) +
-            li('교환·반품이 불가능한 경우', ['용기를 개봉했거나 일부라도 사용한 경우 (배송 상자만 연 것은 괜찮습니다)', '받으신 뒤 보관 온도를 지키지 않아 변질되었거나 변질될 우려가 있는 경우 (냉장·냉동 보관 상품 등)', '직사광선·습기 등 보관 부주의로 변질되거나 오염된 경우', '고객님의 부주의로 용기·라벨·포장이 훼손되거나 상품이 없어진 경우', '시간이 지나 다시 판매하기 어려울 만큼 가치가 떨어진 경우', '고객님 주문에 맞춰 따로 준비하는 상품으로, 주문 전에 교환·반품이 안 된다고 동의하신 경우']) + '※ 용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있습니다.');
+          g.insertAdjacentHTML('beforeend', li('교환·반품이 가능한 경우', ['배송완료 후 7일 이내에 신청하신 미개봉 상품', '상품이 파손·변질되어 도착했거나 상품 설명·주문 내용과 다른 경우']) +
+            li('교환·반품이 불가능한 경우', ['용기를 개봉한 경우', '변질될 우려가 있는 경우 (예. 냉동 냉장 보관 상품)', '다시 판매하기 어려워진 경우', '고객님 주문에 맞춰 준비하는 상품의 경우']) + '※ 용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있습니다.');
         });
         var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
         var ct = function (x) { return String(x.content || '').replace(/\s+/g, '').toLowerCase().replace(/(\.\d*?)0+(?!\d)/g, '$1').replace(/\.(?!\d)/g, ''); };   // 99.0% = 99%만 같게. 98%·98+%·>98%는 다른 값
