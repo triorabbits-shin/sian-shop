@@ -86,7 +86,8 @@
         var X = a[0], rows = items.map(function (b) {
           // 카페24 장바구니의 금액(.sumPrice)은 이미 수량을 곱한 줄 합계. 수량은 '변경'을 누르기 전 값(서버 값)을 씀
           var i = b.querySelector('input[id^="quantity"]'), q = +((i && i.defaultValue) || 1), t = X.num((b.querySelector('.sumPrice strong') || b.querySelector('.price strong') || {}).textContent);
-          return Object.assign(X.item(b, a[1]), { qty: q, unit: t / q, sum: t });
+          var fl = [].slice.call(b.querySelectorAll('.info li')).filter(function (e) { return /^\s*배송\s*:/.test(e.textContent); })[0], fe = fl && fl.querySelector('.notranslate');   // 카페24가 상품마다 보여 주는 배송비(공급사별로 나눠 적을 때 씀)
+          return Object.assign(X.item(b, a[1]), { qty: q, unit: t / q, sum: t }, fe ? { fee: X.num(fe.textContent) } : {});
         });
         if (rows.some(function (r) { return !r.sum; })) { S.toast('가격문의 상품이 있어 견적서를 만들 수 없습니다. 문의해 주세요'); return; }
         var ship = X.num((document.querySelector('.total_delv_price_front') || {}).textContent);

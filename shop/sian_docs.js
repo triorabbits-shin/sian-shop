@@ -141,8 +141,8 @@
       if (alt === goods) rows.forEach(function (r) { r.unit = r.sum; r.sum *= r.qty; });
       else return null;
     }
-    var ship = num(row('배송비')) + num(row('지역별 배송비'));
-    if (ship) rows.push({ name: '배송비', qty: 0, sum: ship });
+    var area = num(row('지역별 배송비')), ship = num(row('배송비')) + area;
+    if (ship) rows.push({ name: '배송비', qty: 0, sum: ship, area: area });
     var h = [].slice.call(doc.querySelectorAll('h3')).filter(function (e) { return e.textContent.trim() === '총 할인금액'; })[0], dc = h && num((h.parentNode.querySelector('p') || {}).textContent);
     if (dc) rows.push({ name: '할인', qty: 0, sum: -dc });
     var d = (row('주문일자').match(/(\d{4})-(\d\d)-(\d\d)/) || []), no = (row('주문번호').match(/20\d{6}-\d{7}/) || [''])[0];
@@ -152,11 +152,29 @@
     var a = b.querySelector('a[href*="product_no="], .prdName a'), m = a && (a.getAttribute('href') || '').match(/product_no=(\d+)|\/(\d+)\/category\//), o = (I || {})[m && (m[1] || m[2])] || {};
     var nm = o.nm || ((b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), pk = o.pack || '';
     if (pk && nm.slice(-pk.length) === pk) nm = nm.slice(0, -pk.length).trim();
-    return { name: nm, spec: pk };
+    return { name: nm, spec: pk, pk: o.pk || '' };
+  }
+
+  /* 견적서의 배송비 줄을 공급사별로 나눠 적음: 배송비(대정화금 상품) (사용자 지시 2026-12-13, 견적서만).
+     배송비는 공급사마다 8,000원·10만원 이상 무료(카페24 공급사배송비 설정). 장바구니는 카페24가 상품마다 보여 주는 배송비(fee)를, 주문내역은 이 규칙을 씀.
+     나눈 합이 카페24 배송비와 다르면 나누지 않고 '배송비' 한 줄 그대로 */
+  var SUPN = { SJ: '삼전순약', DJ: '대정화금', DSP: '덕산약품' }, FEE = 8000, FREE = 100000;
+  function byShip(rows) {
+    var i = rows.findIndex(function (r) { return r.name === '배송비' && !r.qty; }); if (i < 0) return rows;
+    var ship = rows[i], area = ship.area || 0, G = {}, real = false, ok = true;
+    rows.forEach(function (r) {
+      if (!r.qty) return; var k = (String(r.pk || '').match(/^(SJ|DJ|DSP)_/) || [])[1]; if (!k) { ok = false; return; }
+      var g = G[k] = G[k] || { sum: 0, fee: 0 }; g.sum += r.sum; if (r.fee != null) { real = true; g.fee += r.fee; }
+    });
+    var L = Object.keys(SUPN).filter(function (k) { return G[k]; }).map(function (k) { return { name: '배송비(' + SUPN[k] + ' 상품)', qty: 0, sum: real ? G[k].fee : G[k].sum < FREE ? FEE : 0 }; }).filter(function (r) { return r.sum; });
+    if (!ok || L.reduce(function (t, r) { return t + r.sum; }, 0) !== ship.sum - area) return rows;
+    if (area) L.push({ name: '배송비(지역별 추가)', qty: 0, sum: area });
+    return rows.slice(0, i).concat(L, rows.slice(i + 1));
   }
 
   /* 받는 곳을 묻고 PDF로 저장 */
   function open(kind, D) {
+    if (kind === 'est') D.rows = byShip(D.rows);
     var title = kind === 'est' ? '견적서' : '거래명세서', old = document.getElementById('s-docbox'); if (old) old.remove();
     var saved = ''; try { saved = localStorage.getItem('sian_doc_to') || ''; } catch (e) { }
     var bx = document.createElement('div'); bx.id = 's-docbox';
@@ -176,5 +194,5 @@
       }).catch(function (x) { console.error('sian docs', x); go.disabled = false; go.textContent = 'PDF 다운로드'; alert(title + '를 만들지 못했습니다. 잠시 뒤 다시 해 주세요.'); });
     };
   }
-  S.docs = { open: open, make: make, fromOrder: fromOrder, item: item, calc: calc, num: num };
+  S.docs = { open: open, make: make, fromOrder: fromOrder, item: item, calc: calc, num: num, byShip: byShip };
 })();
