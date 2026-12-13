@@ -69,7 +69,9 @@
         // 포장 글자 -> [무게 g | 부피 mL, 양]. '5x2mL'는 곱한 값. 못 읽는 것(1pack·1gal·100/box 등)은 null
         var vol = function (t) { var m = String(t || '').toLowerCase().replace(/[\s,]/g, '').match(/^(?:(\d+)[x×*])?(\d+(?:\.\d+)?)(mg|kg|g|ml|l)$/), k = m && { mg: ['g', .001], g: ['g', 1], kg: ['g', 1000], ml: ['mL', 1], l: ['mL', 1000] }[m[3]], v = m && (+m[1] || 1) * m[2] * k[1]; return v ? [k[0], v] : null; };
         var group = fam.filter(function (x) { return x.maker === me.maker && (x.grade || '') === (me.grade || '') && ct(x) === ct(me); });   // CAS·제조사·등급·함유량이 모두 같은 상품(사용자 지시 2026-12-13)
-        var sizes = group.filter(function (x) { return x.pk === pk || canBuy(x); });   // 재고납기문의·재고없음·가격문의 등 당장 살 수 없는 상품은 빼고, 지금 보는 상품은 남김(사용자 지시 2026-12-13)
+        // 현 상품보다 싼 것만(사용자 지시 2026-12-13): 현 상품 용량으로 환산해 1% 이상 싼 포장. 같은 값·비싼 것·환산할 수 없는 것(무게와 부피, 못 읽는 용량, 현 상품 가격 없음)은 뺌. 하나도 없으면 비교 없는 구매 상자
+        var cheaper = function (x) { var a = vol(me.packing), v = vol(x.packing); return !!(me.price && x.price && a && v && a[0] === v[0] && Math.round((me.price - x.price * a[1] / v[1]) / me.price * 100) >= 1); };
+        var sizes = group.filter(function (x) { return x.pk === pk || (canBuy(x) && cheaper(x)); });   // 재고납기문의·재고없음·가격문의 등 당장 살 수 없는 상품은 빼고, 지금 보는 상품은 남김(사용자 지시 2026-12-13)
         var img = S.B + 'shop/img/' + (me.state === '액체' ? 'liquid' : 'solid') + '.svg';
         var stockTxt = function (x) { return !x.price ? '재고납기문의' : (!x.ok || x.stock === '재고없음' ? '재고없음' : (/^\d/.test(x.stock) ? '재고 ' : '') + x.stock); };
         var ASK = me.price && me.stock === '재고납기문의';   // 덕산 Call 재고: 주문 대신 문의(사용자 결정 2026-11-26)
