@@ -61,7 +61,7 @@
           while (h.nextSibling) g.removeChild(h.nextSibling); g.removeChild(h);
           var li = function (t, L) { return '<strong>' + t + '</strong>' + L.map(function (x) { return '<br>- ' + x; }).join('') + '<br><br>'; };
           g.insertAdjacentHTML('beforeend', li('교환·반품이 가능한 경우', ['배송완료 후 7일 이내에 신청하신 미개봉 상품', '상품이 파손·변질되어 도착했거나 상품 설명·주문 내용과 다른 경우']) +
-            li('교환·반품이 불가능한 경우', ['용기를 개봉한 경우', '변질될 우려가 있는 경우 (예. 냉동 냉장 보관 상품)', '직사광선·습기 등 보관 부주의로 변질되거나 오염된 경우', '고객님의 부주의로 용기·라벨·포장이 훼손되거나 상품이 없어진 경우', '다시 판매하기 어려워진 경우', '고객님 주문에 맞춰 준비하는 상품의 경우']) + '※ 용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있습니다.');
+            li('교환·반품이 불가능한 경우', ['용기를 개봉한 경우', '냉동/냉장 보관 상품 등 변질될 우려가 있는 경우', '직사광선·습기 등 보관 부주의로 변질되거나 오염된 경우', '용기·라벨·포장이 훼손된 경우', '다시 판매하기 어려워진 경우', '고객님 주문에 맞춰 준비하는 상품의 경우']) + '※ 용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있습니다.');
         });
         var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
         var ct = function (x) { return String(x.content || '').replace(/\s+/g, '').toLowerCase().replace(/(\.\d*?)0+(?!\d)/g, '$1').replace(/\.(?!\d)/g, ''); };   // 99.0% = 99%만 같게. 98%·98+%·>98%는 다른 값
