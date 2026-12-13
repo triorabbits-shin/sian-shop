@@ -788,3 +788,4 @@ html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매
 .s-side.cmp .s-tot{justify-content:flex-end;margin:0 0 10px}
 .s-side.cmp .s-tot b{font-size:22px}
 .s-npay{display:flex;justify-content:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--s-line)}.s-npay #NaverChk_Button{float:none!important;margin:0!important;padding:0!important;max-width:100%}
+#sian-rail .s-side.cmp>.s-szs:not(:has(.s-sz+.s-sz)){min-height:0;flex:none}   /* 다른 포장이 하나면 아래 빈칸 없이 */

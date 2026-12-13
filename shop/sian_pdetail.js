@@ -164,7 +164,7 @@
         /* 네이버페이: 카페24 원래 단추(#NaverChk_Button)를 구매 단추 아래로 옮김(사용자 지시 2026-12-13). 지금 보는 상품과 원래 수량 칸 값으로 주문됨.
            네이버페이는 우리 주문서를 거치지 않아 본인인증·사업자등록증·용도 확인을 받을 수 없으므로 유해화학물질·환각물질·용도제한·금지물질과 지금 살 수 없는 상품에는 안 보임 */
         var NP = document.getElementById('NaverChk_Button');
-        if (NP && canBuy(me) && me.hz !== 'Y' && !HAL && !BAN && !has(me, 'LIM') && !me.lim) {
+        if (NP && /CheckoutButton\.apply/.test([].slice.call(document.scripts).map(function (e) { return e.src ? '' : e.textContent; }).join('')) && canBuy(me) && me.hz !== 'Y' && !HAL && !BAN && !has(me, 'LIM') && !me.lim) {
           var npw = document.createElement('div'); npw.className = 's-npay'; npw.appendChild(NP); sideEl.querySelector('.s-buy').appendChild(npw);
           npw.addEventListener('click', function (e) {
             if (!LIST || !e.target.closest('.npay_btn_pay')) return; var L = picks(); if (L.length === 1 && L[0].pk === pk) return;
