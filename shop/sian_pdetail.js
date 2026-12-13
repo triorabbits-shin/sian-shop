@@ -53,7 +53,8 @@
         if (!cond.length) cond.push('<div class="s-cond"><b>구매 조건 안내</b>시험용·연구용·검사용으로만 판매합니다. 주문할 때 주문 목적을 선택합니다.</div>');
         else cond = ['<div class="s-cgrp"><div class="s-cgh"><b>판매자 고지</b>' + (me.hz === 'Y' || has(me, 'LIM') || has(me, 'PER') ? '<span>(화학물질관리법 제29조의2제1항) ① 시험용·연구용·검사용 시약은 해당 용도로만 사용 ② 취급 시 유해화학물질 취급기준 준수 ③ 이 상품은 유해화학물질등에 해당' + (has(me, 'LIM') ? ' ④ 아래 용도제한 용도로 취급 금지' : '') + '</span>' : '') + '</div>' + cond.join('') + '</div>'];   // 판매자 고지가 맨 위 제목, 그 안에 유해화학물질·19세 미만·용도제한 등을 묶음(사용자 지시 2026-12-12). 제한이 없으면 '구매 조건 안내'만
         var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
-        var sizes = fam.filter(function (x) { return x.maker === me.maker && x.grade === me.grade; });
+        var ct = function (x) { return String(x.content || '').replace(/\s+/g, '').toLowerCase().replace(/(\.\d*?)0+(?!\d)/g, '$1').replace(/\.(?!\d)/g, ''); };   // 99.0% = 99%만 같게. 98%·98+%·>98%는 다른 값
+        var sizes = fam.filter(function (x) { return x.maker === me.maker && (x.grade || '') === (me.grade || '') && ct(x) === ct(me); });   // CAS·제조사·등급·함유량이 모두 같은 상품(사용자 지시 2026-12-13)
         var others = fam.filter(function (x) { return sizes.indexOf(x) < 0; });
         var img = S.B + 'shop/img/' + (me.state === '액체' ? 'liquid' : 'solid') + '.svg';
         var stockTxt = function (x) { return !x.price ? '재고납기문의' : (!x.ok || x.stock === '재고없음' ? '재고없음' : (/^\d/.test(x.stock) ? '재고 ' : '') + x.stock); };
@@ -74,7 +75,7 @@
         var qty = '<div class="s-qty"><button type="button" data-q="-1">−</button><input id="s-q" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div>';
         var right;
         if (sizes.length > 1) {
-          right = '<div class="s-side"><div class="s-sh">같은 시약 · 포장 선택 <small>' + esc(me.maker) + ' · ' + esc(me.grade || '등급 없음') + '</small></div><div class="s-szs">' +
+          right = '<div class="s-side"><div class="s-sh">같은 시약 · 포장 선택 <small>' + esc(me.maker) + ' · ' + esc(me.grade || '등급 없음') + (me.content ? ' · ' + esc(me.content) : '') + '</small></div><div class="s-szs">' +
             sizes.map(function (x) {
               var cur = x.pk === pk;
               var can = !STRICT && x.no && x.variant && x.price && x.ok && x.stock !== '재고없음' && x.stock !== '재고납기문의';
@@ -86,7 +87,7 @@
             '<div class="s-buy">' + qty + '<div class="s-tot"><span>선택: ' + esc(me.packing) + '</span><b id="s-tot">' + (me.price ? won(me.price) : '가격문의') + '</b></div>' +
             '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
             (!STRICT ? '<button type="button" class="s-multi">체크한 포장 모두 담기</button>' : BAN ? '' : '<div class="s-hzn">' + (me.hz === 'Y' ? '유해화학물질' : '환각물질') + '은 포장마다 이 화면에서 담고, 사업자만 구매할 수 있습니다.</div>') + '</div>' +
-            (others.length ? '<div class="s-oth">같은 물질 다른 메이커·등급 ' + others.length + '개 <a href="' + S.search(me.cas || me.name) + '">비교하기 →</a></div>' : '') + '</div>';
+            (others.length ? '<div class="s-oth">같은 물질 다른 메이커·등급·함유량 ' + others.length + '개 <a href="' + S.search(me.cas || me.name) + '">비교하기 →</a></div>' : '') + '</div>';
         } else {
           right = '<div class="s-side"><div class="s-sh">구매</div><div class="s-one"><div><small>' + esc(me.packing || '') + '</small><b>' + esc(stockTxt(me)) + '</b></div>' +
             (me.price ? '<div><del>' + won(me.was) + '</del><em>' + me.rate + '%</em><b>' + won(me.price) + '</b></div>' : '<div><b>가격문의</b></div>') + '</div>' +
