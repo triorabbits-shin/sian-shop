@@ -88,7 +88,7 @@
           (me.hz === 'Y' ? '<div class="s-hzt">⚠ 유해화학물질</div>' : '') + '<h1 class="s-ttl">' + esc(me.name) + '</h1><div class="s-st2">' + esc(me.orig) + '</div><div class="s-tags"></div></div></div>' +
           '<div class="s-info">' + info.map(function (r) { return '<div><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b>' + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>' +
           cond.join('') + '</div>';
-        var right, LIST = sizes.length > 1;   // LIST = 아래에 비교할 포장이 있음. 없으면 같은 모양에서 구분선·비교 목록·체크칸만 뺌(사용자 지시 2026-12-13, 예전엔 다른 모양)
+        var right, LIST = sizes.length > 1;   // LIST = 아래에 비교할 포장이 있음. 없으면 같은 모양에서 구분선·비교 목록만 뺌(사용자 지시 2026-12-13, 예전엔 다른 모양)
         {
           /* 다른 포장과 가격비교(사용자 선택 시안 3번, 2026-12-13): 위 상자 = 지금 보는 상품, 남색 선 'vs. 가격비교', 아래 상자 = 같은 제조사·등급·함유량의 다른 포장.
              아래는 위 상품 용량으로 환산한 값과 차이(저렴·비쌈). 무게와 부피처럼 단위가 다르거나 용량을 못 읽거나 위 상품 가격이 없으면 환산 줄은 뺌 */
@@ -100,7 +100,7 @@
           };
           var line = function (x) {
             var cur = x.pk === pk, can = !STRICT && canBuy(x);
-            return '<div class="s-sz' + (cur ? ' on' : '') + '" data-pk="' + esc(x.pk) + '">' + (!STRICT ? '<input type="checkbox" class="s-ck" aria-label="' + esc(x.packing) + ' 선택" data-pk="' + esc(x.pk) + '"' + (can ? (cur ? ' checked' : '') : ' disabled') + '>' : '<span></span>') +
+            return '<div class="s-sz' + (cur ? ' on' : '') + '" data-pk="' + esc(x.pk) + '">' + (!STRICT ? '<input type="checkbox" class="s-ck"' + (LIST ? '' : ' tabindex="-1"') + ' aria-label="' + esc(x.packing) + ' 선택" data-pk="' + esc(x.pk) + '"' + (can ? (cur ? ' checked' : '') : ' disabled') + '>' : '<span></span>') +
               '<div class="s-szl"><b>' + esc(x.packing || '-') + '</b><small>' + esc(x.pk) + '</small></div>' +
               (can ? '<div class="s-qty sm"><button type="button" data-d="-1" aria-label="수량 줄이기">−</button><input class="s-rq" value="1" inputmode="numeric" aria-label="수량"><button type="button" data-d="1" aria-label="수량 늘리기">+</button></div>' : '<span></span>') +
               '<div class="s-szm">' + esc(stockTxt(x)) + '</div><div class="s-szr"><b>' + (x.price ? won(x.price) : '문의') + '</b>' +
