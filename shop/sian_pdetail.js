@@ -52,7 +52,11 @@
         if (has(me, 'LIM') || me.lim) cond.push('<div class="s-cond lim"><b>' + (has(me, 'LIM') ? '용도제한' : '확인 필요') + '</b>' + esc(me.lim) + (has(me, 'LIM') ? ' 이 용도로는 취급할 수 없습니다(화학물질관리법 제29조의2제1항제4호).' : '') + '</div>');
         if (!cond.length) cond.push('<div class="s-cond"><b>구매 조건 안내</b>시험용·연구용·검사용으로만 판매합니다. 주문할 때 주문 목적을 선택합니다.</div>');
         else cond = ['<div class="s-cgrp"><div class="s-cgh"><b>판매자 고지</b>' + (me.hz === 'Y' || has(me, 'LIM') || has(me, 'PER') ? '<span>(화학물질관리법 제29조의2제1항) ① 시험용·연구용·검사용 시약은 해당 용도로만 사용 ② 취급 시 유해화학물질 취급기준 준수 ③ 이 상품은 유해화학물질등에 해당' + (has(me, 'LIM') ? ' ④ 아래 용도제한 용도로 취급 금지' : '') + '</span>' : '') + '</div>' + cond.join('') + '</div>'];   // 판매자 고지가 맨 위 제목, 그 안에 유해화학물질·19세 미만·용도제한 등을 묶음(사용자 지시 2026-12-12). 제한이 없으면 '구매 조건 안내'만
-        if (!BAN) cond.push('<div class="s-cond ret"><b>용기·반품 안내</b>용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있으며 변심에 의한 반품불가합니다.</div>');   // 사용자 지시 2026-12-13, 모든 판매 상품
+        var RET = '용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있으며 변심에 의한 반품불가합니다.';
+        if (!BAN) cond.push('<div class="s-cond ret"><b>용기·반품 안내</b>' + RET + '</div>');   // 사용자 지시 2026-12-13, 모든 판매 상품
+        // '배송/교환/환불 안내' 탭(카페24 공통 글)의 변심 반품 문장을 같은 문구로(사용자 지시 2026-12-13). 시약 상품 화면에서만 바꿔 보이고 카페24 설정은 그대로
+        document.querySelectorAll('.detail_guide .info').forEach(function (g) { [].slice.call(g.childNodes).forEach(function (n) {
+          if (n.nodeType !== 3) return; if (/마음이\s*바뀌어/.test(n.data)) n.data = '※ ' + RET; else if (/색상\s*교환,\s*사이즈\s*교환/.test(n.data)) n.data = ''; }); });
         var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
         var ct = function (x) { return String(x.content || '').replace(/\s+/g, '').toLowerCase().replace(/(\.\d*?)0+(?!\d)/g, '$1').replace(/\.(?!\d)/g, ''); };   // 99.0% = 99%만 같게. 98%·98+%·>98%는 다른 값
         var canBuy = function (x) { return !!(x.no && x.variant && x.price && x.ok && x.stock !== '재고없음' && x.stock !== '재고납기문의'); };
