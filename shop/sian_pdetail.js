@@ -88,9 +88,8 @@
           (me.hz === 'Y' ? '<div class="s-hzt">⚠ 유해화학물질</div>' : '') + '<h1 class="s-ttl">' + esc(me.name) + '</h1><div class="s-st2">' + esc(me.orig) + '</div><div class="s-tags"></div></div></div>' +
           '<div class="s-info">' + info.map(function (r) { return '<div><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b>' + (r[2] ? '<em>' + esc(r[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>' +
           cond.join('') + '</div>';
-        var qty = '<div class="s-qty"><button type="button" data-q="-1">−</button><input id="s-q" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div>';
-        var right;
-        if (sizes.length > 1) {
+        var right, LIST = sizes.length > 1;   // LIST = 아래에 비교할 포장이 있음. 없으면 같은 모양에서 구분선·비교 목록·체크칸만 뺌(사용자 지시 2026-12-13, 예전엔 다른 모양)
+        {
           /* 다른 포장과 가격비교(사용자 선택 시안 3번, 2026-12-13): 위 상자 = 지금 보는 상품, 남색 선 'vs. 가격비교', 아래 상자 = 같은 제조사·등급·함유량의 다른 포장.
              아래는 위 상품 용량으로 환산한 값과 차이(저렴·비쌈). 무게와 부피처럼 단위가 다르거나 용량을 못 읽거나 위 상품 가격이 없으면 환산 줄은 뺌 */
           var mBase = vol(me.packing);
@@ -107,40 +106,29 @@
               '<div class="s-szm">' + esc(stockTxt(x)) + '</div><div class="s-szr"><b>' + (x.price ? won(x.price) : '문의') + '</b>' +
               (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';
           };
-          right = '<div class="s-side cmp"><div class="s-sh">현 상품과 가격비교 <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content].filter(Boolean).join(' · ')) + '</small></div>' +
-            '<div class="s-now">' + line(me) + '</div><div class="s-div"><span>vs. 가격비교</span></div>' +
-            '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).map(line).join('') + '</div>' +
+          right = '<div class="s-side cmp' + (LIST ? '' : ' one') + '"><div class="s-sh">' + (LIST ? '현 상품과 가격비교' : '구매') + ' <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content].filter(Boolean).join(' · ')) + '</small></div>' +
+            '<div class="s-now">' + line(me) + '</div>' + (LIST ? '<div class="s-div"><span>vs. 가격비교</span></div>' +
+            '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).map(line).join('') + '</div>' : '') +
             '<div class="s-buy"><div class="s-tot"><b id="s-tot"></b></div>' +
             '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
-            (!STRICT && !canBuy(me) ? '<button type="button" class="s-multi">체크한 포장 장바구니에 담기</button>' : '') + '</div></div>';   // 장바구니 단추가 체크한 포장을 담으므로 따로 두지 않음. 지금 상품을 살 수 없어 장바구니 단추가 문의로 바뀔 때만 둠(2026-12-13)
-        } else {
-          right = '<div class="s-side"><div class="s-sh">구매</div><div class="s-one"><div><small>' + esc(me.packing || '') + '</small><b>' + esc(stockTxt(me)) + '</b></div>' +
-            (me.price ? '<div><del>' + won(me.was) + '</del><em>' + me.rate + '%</em><b>' + won(me.price) + '</b></div>' : '<div><b>가격문의</b></div>') + '</div>' +
-            '<div class="s-buy">' + qty + '<div class="s-tot"><span>판매가 합계 (VAT 포함)</span><b id="s-tot">' + (me.price ? won(me.price) : '가격문의') + '</b></div>' +
-            '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div></div></div>';
+            (LIST && !STRICT && !canBuy(me) ? '<button type="button" class="s-multi">체크한 포장 장바구니에 담기</button>' : '') + '</div></div>';   // 장바구니 단추가 체크한 포장을 담으므로 따로 두지 않음. 지금 상품을 살 수 없어 장바구니 단추가 문의로 바뀔 때만 둠(2026-12-13)
         }
         var box = document.createElement('div'); box.id = 'sian-pd'; box.className = 's-pd';
         box.innerHTML = '<div class="s-crumb"><a href="' + P + '/">홈</a> › ' + (me.own ? '국산시약' : '수입시약') + ' › ' + esc(me.maker) + '</div><div class="s-pdg">' + left + right + '</div>';
         area.parentNode.insertBefore(box, area);
         document.documentElement.classList.add('sian-pd-on'); if (S.propsMove) S.propsMove();
         // 수량 -> 원래 수량 칸, 단추 -> 원래 단추
-        var nq = document.getElementById('quantity'), q = box.querySelector('#s-q'), tot = box.querySelector('#s-tot');
-        var QMAX = S.qmax ? S.qmax(me.stock) : 999;   // 수량 한도: 50+ 무제한, 10- = 9, 숫자 = 그 수(사용자 지시 2026-12-11, SIAN.qmax)
+        var nq = document.getElementById('quantity'), tot = box.querySelector('#s-tot');
         var sideEl = box.querySelector('.s-side');   // PC에서는 rail()이 box 밖으로 옮기므로 미리 잡아 둠
-        var LIST = sizes.length > 1, by = {}; sizes.forEach(function (x) { by[x.pk] = x; });
+        var by = {}; sizes.forEach(function (x) { by[x.pk] = x; });
         var cap = function (v, mx) { v = Math.max(1, parseInt(v, 10) || 1); if (v > mx) { v = mx; if (S.toast) S.toast('재고 ' + mx + '개까지 주문할 수 있습니다'); } return v; };
         var native = function (v) { if (nq) { nq.value = v; nq.dispatchEvent(new Event('change', { bubbles: true })); } };   // 카페24 원래 수량 칸(바로구매·장바구니 단추가 씀)
-        var setQ = function (v) { v = cap(v, QMAX); q.value = v; native(v); if (me.price) tot.textContent = won(me.price * v); };
-        if (q) {
-          box.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { setQ((+q.value || 1) + +b.dataset.q); }; });
-          q.onchange = function () { setQ(q.value); };
-        }
         // 가격비교 상자: 줄마다 수량, 합계 = 체크한 포장의 합
         var picks = function () { return [].slice.call(sideEl.querySelectorAll('.s-ck:checked')).map(function (c) { var x = by[c.dataset.pk], i = c.closest('.s-sz').querySelector('.s-rq'); return { pk: x.pk, no: x.no, variant: x.variant, name: x.name, price: x.price, qty: i ? +i.value || 1 : 1 }; }); };
         var mb = box.querySelector('.s-multi');
-        var sumUp = function () { var L = picks(), t = L.reduce(function (a, x) { return a + x.price * x.qty; }, 0); tot.textContent = t ? won(t) : me.price ? (STRICT ? won(me.price) : '0원') : '가격문의'; };
+        var sumUp = function () { var L = picks(), t = L.reduce(function (a, x) { return a + x.price * x.qty; }, 0); tot.textContent = t ? won(t) : me.price ? (STRICT || !LIST ? won(me.price) : '0원') : '가격문의'; };
         var addAll = function (btn) { var L = picks(); if (!L.length) { S.toast('담을 포장을 체크해 주세요'); return; } btn.disabled = true; var end = function () { btn.disabled = false; }; S.addCart(L).then(end, end); };
-        if (LIST) {
+        {
           box.querySelectorAll('.s-sz').forEach(function (r) {
             var x = by[r.dataset.pk], i = r.querySelector('.s-rq'), c = r.querySelector('.s-ck'); if (c) c.onchange = sumUp; if (!i) return;
             var put = function (v) { i.value = cap(v, S.qmax ? S.qmax(x.stock) : 999); if (x.pk === pk) native(i.value); sumUp(); };
