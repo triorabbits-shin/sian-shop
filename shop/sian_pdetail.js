@@ -90,7 +90,7 @@
           var line = function (x) {
             var cur = x.pk === pk, can = !STRICT && canBuy(x);
             return '<div class="s-sz' + (cur ? ' on' : '') + '" data-pk="' + esc(x.pk) + '">' + (!STRICT ? '<input type="checkbox" class="s-ck" aria-label="' + esc(x.packing) + ' 선택" data-pk="' + esc(x.pk) + '"' + (can ? (cur ? ' checked' : '') : ' disabled') + '>' : '<span></span>') +
-              '<div class="s-szl"><b>' + esc(x.packing || '-') + '</b></div>' +
+              '<div class="s-szl"><b>' + esc(x.packing || '-') + '</b><small>' + esc(x.pk) + '</small></div>' +
               (can ? '<div class="s-qty sm"><button type="button" data-d="-1" aria-label="수량 줄이기">−</button><input class="s-rq" value="1" inputmode="numeric" aria-label="수량"><button type="button" data-d="1" aria-label="수량 늘리기">+</button></div>' : '<span></span>') +
               '<div class="s-szm">' + esc(stockTxt(x)) + '</div><div class="s-szr"><b>' + (x.price ? won(x.price) : '문의') + '</b>' +
               (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';

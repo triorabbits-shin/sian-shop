@@ -773,7 +773,7 @@ html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매
 .s-side.cmp .s-sz+.s-sz{border-top:1px solid var(--s-line)}
 .s-side.cmp .s-sz.on{box-shadow:none}
 .s-side.cmp .s-ck{width:18px;height:18px;margin:0}
-.s-side.cmp .s-szl b{font-size:15px}
+.s-side.cmp .s-szl b{font-size:15px}.s-side.cmp .s-szl small{display:block;line-height:1.3;overflow-wrap:anywhere}
 .s-side.cmp .s-sh small{margin-top:2px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .s-side.cmp .s-szm,.s-side.cmp .s-szr b{white-space:nowrap}
 .s-qty.sm{border-radius:6px;background:#fff}
