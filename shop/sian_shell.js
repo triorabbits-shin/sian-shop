@@ -110,9 +110,11 @@
       L.map(function (x, i) { return '<a href="#none" data-i="' + i + '"><span class="s-sug-ic">↺</span><span>' + esc(x) + '</span><button type="button" data-rdel="' + i + '" title="삭제" aria-label="' + esc(x) + ' 삭제">✕</button></a>'; }).join('');
     d.hidden = false;
   }
-  document.addEventListener('focusin', function (e) { if (isKw(e)) { sugLoad(); e.target._typed = false; recShow(e.target); } });
-  document.addEventListener('click', function (e) { if (isKw(e) && !e.target._typed) recShow(e.target); });
-  document.addEventListener('input', function (e) { if (!isKw(e)) return; var k = e.target; k._typed = !!k.value.trim(); if (k._typed) sugShow(k); else recShow(k); });
+  // 누를 때: 치다 만 글자가 있으면 그 글자의 추천(사용자 지시 2026-12-13), 비었거나 방금 조회한 검색어 그대로면(defaultValue = 결과 화면이 넣은 값) 이전 검색어
+  function kwOpen(k) { var v = k.value.trim(); if (v && v !== k.defaultValue.trim()) sugShow(k); else recShow(k); }
+  document.addEventListener('focusin', function (e) { if (isKw(e)) { sugLoad(); kwOpen(e.target); } });
+  document.addEventListener('click', function (e) { if (isKw(e)) kwOpen(e.target); });
+  document.addEventListener('input', function (e) { if (!isKw(e)) return; var k = e.target; if (k.value.trim()) sugShow(k); else recShow(k); });
   document.addEventListener('focusout', function (e) { if (isKw(e)) { var d = e.target.form.querySelector('.s-sug'); if (d) setTimeout(function () { d.hidden = true; }, 150); } });
   document.addEventListener('keydown', function (e) {
     if (!isKw(e)) return; var k = e.target, d = k.form.querySelector('.s-sug'); if (!d || d.hidden || !d._L) return;
