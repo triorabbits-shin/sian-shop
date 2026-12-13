@@ -53,10 +53,16 @@
         if (!cond.length) cond.push('<div class="s-cond"><b>구매 조건 안내</b>시험용·연구용·검사용으로만 판매합니다. 주문할 때 주문 목적을 선택합니다.</div>');
         else cond = ['<div class="s-cgrp"><div class="s-cgh"><b>판매자 고지</b>' + (me.hz === 'Y' || has(me, 'LIM') || has(me, 'PER') ? '<span>(화학물질관리법 제29조의2제1항) ① 시험용·연구용·검사용 시약은 해당 용도로만 사용 ② 취급 시 유해화학물질 취급기준 준수 ③ 이 상품은 유해화학물질등에 해당' + (has(me, 'LIM') ? ' ④ 아래 용도제한 용도로 취급 금지' : '') + '</span>' : '') + '</div>' + cond.join('') + '</div>'];   // 판매자 고지가 맨 위 제목, 그 안에 유해화학물질·19세 미만·용도제한 등을 묶음(사용자 지시 2026-12-12). 제한이 없으면 '구매 조건 안내'만
         var RET = '용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있으며 변심에 의한 반품불가합니다.';
-        if (!BAN) cond.push('<div class="s-cond ret"><b>용기·반품 안내</b>' + RET + '</div>');   // 사용자 지시 2026-12-13, 모든 판매 상품
-        // '배송/교환/환불 안내' 탭(카페24 공통 글)의 변심 반품 문장을 같은 문구로(사용자 지시 2026-12-13). 시약 상품 화면에서만 바꿔 보이고 카페24 설정은 그대로
-        document.querySelectorAll('.detail_guide .info').forEach(function (g) { [].slice.call(g.childNodes).forEach(function (n) {
-          if (n.nodeType !== 3) return; if (/마음이\s*바뀌어/.test(n.data)) n.data = '※ ' + RET; else if (/색상\s*교환,\s*사이즈\s*교환/.test(n.data)) n.data = ''; }); });
+        if (!BAN) cond.push('<div class="s-cond ret"><b>구매 안내</b>' + RET + '</div>');   // 사용자 지시 2026-12-13, 모든 판매 상품
+        // '배송/교환/환불 안내' 탭(카페24 공통 글)의 교환·반품 부분을 쇼핑몰에 맞는 쉬운 말로(사용자 지시 2026-12-13, 서면·계약·재화·청약철회 같은 말 뺌. 디지털 콘텐츠·복제 항목은 시약과 무관해 뺌).
+        // 시약 상품 화면에서만 바꿔 보이고 카페24 설정은 그대로. 앞의 '교환 및 반품 주소'는 카페24 값 그대로
+        document.querySelectorAll('.detail_guide .info').forEach(function (g) {
+          var h = [].slice.call(g.children).filter(function (e) { return /반품이\s*가능한\s*경우/.test(e.textContent); })[0]; if (!h) return;
+          while (h.nextSibling) g.removeChild(h.nextSibling); g.removeChild(h);
+          var li = function (t, L) { return '<strong>' + t + '</strong>' + L.map(function (x) { return '<br>- ' + x; }).join('') + '<br><br>'; };
+          g.insertAdjacentHTML('beforeend', li('교환·반품이 가능한 경우', ['상품을 받은 날부터 7일 이내에 신청하신 경우', '받은 상품이 상품 설명이나 주문 내용과 다른 경우 (받은 날부터 3개월 이내, 다른 것을 안 날부터 30일 이내)']) +
+            li('교환·반품이 어려운 경우', ['고객님의 부주의로 상품이 없어지거나 훼손된 경우 (내용물을 확인하려고 포장을 연 경우는 제외)', '상품을 사용했거나 일부를 써서 가치가 크게 떨어진 경우', '시간이 지나 다시 판매하기 어려울 만큼 가치가 떨어진 경우', '고객님 주문에 맞춰 따로 준비하는 상품으로, 주문 전에 교환·반품이 안 된다고 동의하신 경우']) + '※ ' + RET);
+        });
         var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
         var ct = function (x) { return String(x.content || '').replace(/\s+/g, '').toLowerCase().replace(/(\.\d*?)0+(?!\d)/g, '$1').replace(/\.(?!\d)/g, ''); };   // 99.0% = 99%만 같게. 98%·98+%·>98%는 다른 값
         var canBuy = function (x) { return !!(x.no && x.variant && x.price && x.ok && x.stock !== '재고없음' && x.stock !== '재고납기문의'); };
