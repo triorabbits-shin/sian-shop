@@ -64,21 +64,23 @@
   };
   var SUG = null, SUGP = null;
   function sugLoad() {
-    if (!SUGP) SUGP = fetch(B + 'shop/suggest.json?v=52f42e01db').then(function (r) { return r.json(); }).then(function (L) { SUG = L.map(function (x) { return [x[0], x[1], window.SIAN.N(x[0])]; }); return SUG; }).catch(function () { SUGP = null; return null; });
+    if (!SUGP) SUGP = fetch(B + 'shop/suggest.json?v=8668b455b6').then(function (r) { return r.json(); }).then(function (L) { SUG = L.map(function (x) { return [x[0], x[1], window.SIAN.N(x[0]), x[2]]; }); return SUG; }).catch(function () { SUGP = null; return null; });
     return SUGP;
   }
   function sugFind(q) {
     var k = window.SIAN.N(q); if (!k) return [];
-    var a = [], b = [];
-    for (var i = 0; i < SUG.length && a.length < 8; i++) { var p = SUG[i][2].indexOf(k); if (p === 0) a.push(SUG[i]); else if (p > 0 && b.length < 8) b.push(SUG[i]); }
-    return a.concat(b).slice(0, 8);   // 앞부분이 맞는 이름 먼저, 그다음 중간에 든 이름(각각 상품 수 많은 순)
+    // 순서(사용자 결정 2026-12-13): 친 글자와 똑같은 이름 -> 나머지는 위치와 관계없이 상품 수 많은 순(같으면 앞부분이 맞는 이름, 짧은 이름 먼저). 가진 상품이 거의 같은 이름(노말헥산·n-헥산)은 하나만
+    var H = []; for (var i = 0; i < SUG.length; i++) { var p = SUG[i][2].indexOf(k); if (p >= 0) H.push([SUG[i], SUG[i][2] === k ? 0 : 1, p ? 1 : 0]); }
+    H.sort(function (x, y) { return x[1] - y[1] || y[0][1] - x[0][1] || x[2] - y[2] || x[0][0].length - y[0][0].length; });
+    var g = {}, R = []; for (i = 0; i < H.length && R.length < 8; i++) { var x = H[i][0]; if (g[x[3]]) continue; g[x[3]] = 1; R.push(x); }
+    return R;
   }
   function sugList(q) {
     var raw = q.replace(/\s+/g, ' ').trim(); if (!window.SIAN.qok(raw)) return [];
     var L = sugFind(raw);
     if (L.length < 8 && /[a-zA-Z]/.test(raw) && !/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(raw)) {   // 영문 자판으로 친 한글
       var ko = window.SIAN.en2ko(raw);
-      if (/[가-힣]/.test(ko)) { var seen = {}; L.forEach(function (x) { seen[x[0]] = 1; }); sugFind(ko).forEach(function (x) { if (!seen[x[0]] && L.length < 8) L.push(x); }); }
+      if (/[가-힣]/.test(ko)) { var seen = {}; L.forEach(function (x) { seen[x[3]] = 1; }); sugFind(ko).forEach(function (x) { if (!seen[x[3]] && L.length < 8) L.push(x); }); }
     }
     return L;
   }
