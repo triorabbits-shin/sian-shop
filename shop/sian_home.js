@@ -5,8 +5,10 @@
     var S = window.SIAN; if (!S) return setTimeout(run, 50);
     var esc = S.esc, P = S.P;
     document.documentElement.classList.add('sian-home');
+    // 배너 = 3화면 롤링(sian_banner.js, 사용자 결정 2026-12-14). home.json과 같이 받음
+    var BN = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = S.B + 'shop/sian_banner.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     fetch(S.B + 'shop/home.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (H) {
-      /* 홈 (사용자 결정 2026-12-07, 시안 2 '인기 먼저'): 메이커 영역 없앰. 남색 머리(소개·검색·숫자 | 인기 TOP 5) -> 인기 시약 카드 -> 주문 과정(일반/유해 나란히) -> 장점 | 결제. 이모티콘 대신 선 아이콘 */
+      /* 홈 (사용자 결정 2026-12-07, 시안 2 '인기 먼저'): 메이커 영역 없앰. 3화면 롤링 배너(2026-12-14, 예전 남색 머리·TOP 5 대신) -> 인기 시약 카드 -> 주문 과정(일반/유해 나란히) -> 장점 | 결제. 이모티콘 대신 선 아이콘 */
       var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
       var sv = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
       var IC = { search: sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'), cmp: sv('<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>'),
@@ -27,13 +29,7 @@
       var vt = function (c, t, d, L) { return '<div class="vt ' + c + '"><h3>' + t + '</h3><p>' + d + '</p><ol>' + L.map(function (x, i) { return '<li data-n="' + (i + 1) + '"><b>' + x[0] + '</b><p>' + x[1] + '</p></li>'; }).join('') + '</ol></div>'; };
       var head = function (k, t, d) { return '<span class="kk">' + k + '</span><h2>' + t + '</h2><p class="sub">' + d + '</p>'; };
       var html = '<div class="hm3 hm2">' +
-        '<div class="hero2"><div class="in"><div><span class="kk">ABOUT JIIN SCIENCE</span><h1>찾기 어려운 시약도<br><em>이름 하나로</em> 찾아 드립니다</h1>' +
-        '<p class="lead">지인과학은 국내 3대 시약 공급사와 해외 메이커의 시약을 한곳에 모았습니다. 같은 물질의 여러 이름을 정리해 두어 어떤 이름으로 검색해도 같은 시약이 나옵니다.</p>' +
-        '<form class="srch" action="' + P + '/product/search.html"><input name="keyword" placeholder="CAS No. · 시약명 · 동의어 · 상품코드" autocomplete="off"><button>검색</button></form>' +
-        '<div class="pop"><span>인기 검색</span>' + H.popular.map(function (k) { return '<a href="' + S.search(k) + '">' + esc(k) + '</a>'; }).join('') + '</div>' +
-        '<div class="nums">' + H.stats.map(function (x) { return '<div><small>' + esc(x[0] === '메이커' ? '취급 메이커' : x[0]) + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div></div>' +
-        '<div class="rank"><h4>인기 시약 TOP 5 <small>최근 30일</small></h4>' + H.featured.slice(0, 5).map(function (p, i) {
-          return '<a href="' + P + '/product/detail.html?product_no=' + p.no + '"><i>' + (i + 1) + '</i><span><span class="tg ' + (p.hz === 'Y' ? 'h' : 'g') + '">' + (p.hz === 'Y' ? '유해' : '일반') + '</span> ' + esc(p.name) + '</span><b>' + (p.price ? won(p.price) : '가격문의') + '</b></a>'; }).join('') + '</div></div></div>' +
+        '<div class="hb" id="sian-hb"></div>' +
         '<div class="sec"><div class="in two w">' +
         '<div>' + head('WHY JIIN', '쉽고 빠르고 명쾌한 검색', '학교·연구소·기업 실험실을 위한 시약 전문 쇼핑몰입니다.') + '<div class="plist">' + why.map(function (x) { return '<div class="prow"><div class="ico">' + IC[x[0]] + '</div><div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></div>'; }).join('') + '</div></div>' +
         '<div>' + head('PAYMENT', '기관 구매에 맞춘 결제 방법', '편한 방법으로 결제하고 필요한 서류를 바로 받습니다.') + '<div class="pays">' + pays.map(function (x) { return '<div class="pay"><div class="ico">' + IC[x[0]] + '</div><b>' + x[1] + '</b><p>' + x[2] + '</p></div>'; }).join('') + '</div></div>' +
@@ -44,6 +40,7 @@
         '</div>';
       var box = document.createElement('div'); box.id = 'sian-home'; box.innerHTML = html;
       var c = document.getElementById('contents') || document.body; c.insertBefore(box, c.firstChild);
+      BN.then(function () { S.banner(document.getElementById('sian-hb'), H); }).catch(function (e) { console.error('sian banner', e); document.getElementById('sian-hb').style.display = 'none'; });
     }).catch(function (e) { console.error('sian home', e); document.documentElement.classList.remove('sian-home'); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
