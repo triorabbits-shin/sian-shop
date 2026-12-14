@@ -102,12 +102,12 @@
     var draw = function () {
       var X = [['배송지', val('rname') && val('raddr1') && val('rphone2_2') && val('rphone2_3'), 'mCafe24Order'], ['주문 목적', !!ST.purpose, 's-purpose']];
       if (ST.hz || ST.hal) X.push(['본인인증(성인)', !!ST.adult, 's-auth'], ['사업자등록증', ST.biz === 'ok', 's-auth']);
-      X.push(['결제수단', !!ST.pay, 's-pay'], ['약관 동의', on('mallAgree') && on('personAgree'), 'ec-jigsaw-area-agreement']);
+      X.push(['결제수단', !!ST.pay && (reason() || [])[1] !== 's-pay', 's-pay'], ['약관 동의', on('mallAgree') && on('personAgree'), 'ec-jigsaw-area-agreement']);
       var h = X.map(function (x) { return '<li class="' + (x[1] ? 'y' : '') + '"><button type="button" data-to="' + x[2] + '">' + x[0] + '<b>' + (x[1] ? '완료' : '필요') + '</b></button></li>'; }).join('');
       if (h !== last) { last = h; u.innerHTML = h; }
     };
     u.addEventListener('click', function (e) { var t = e.target.closest('[data-to]'), to = t && document.getElementById(t.dataset.to); if (to) to.scrollIntoView({ behavior: 'smooth', block: to.id === 'mCafe24Order' ? 'start' : 'center' }); });
-    draw(); setInterval(draw, 700);   // 주소 검색·주소록은 값만 바뀌고 신호가 없음
+    ST.draw = draw; draw(); setInterval(draw, 700);   // 주소 검색·주소록은 값만 바뀌고 신호가 없음
   }
   /* 결제가 끝나지 않고 주문서로 돌아옴: 안내 + 같은 주문이면 목적·본인인증·등록증·결제수단 되살림 */
   function sig() { var o = {}; [].forEach.call(document.querySelectorAll('#frm_order_act a[href*="product_no="]'), function (a) { var m = a.getAttribute('href').match(/product_no=(\d+)/); if (m) o[m[1]] = 1; }); return Object.keys(o).sort().join(','); }
@@ -153,7 +153,7 @@
       }, true);
     }
     var r = reason();
-    pay.classList.toggle('s-locked', !!r);
+    pay.classList.toggle('s-locked', !!r); if (ST.draw) ST.draw();
     pay.classList.toggle('s-np', !r && ST.pay === 'np');
     pay.innerHTML = r ? r[0] : (PAYS[ST.pay] || [])[2] || PAYLABEL;
   }
