@@ -70,16 +70,18 @@
       var prod = num(document.querySelector('.total_product_price_display_front')), ship = num(document.querySelector('.total_delv_price_front')), pay = num(document.querySelector('.total_order_price_front')) || prod + ship, dc = prod + ship - pay;
       var sup = {}; L.forEach(function (x) { var m = x.d && /^(SJ|DJ|DSP)_/.exec(x.d.pk); sup[m ? m[1] : '?'] = 1; }); var ns = sup['?'] ? 0 : Object.keys(sup).length, cnt = L.reduce(function (s, x) { return s + x.qty; }, 0);
       // 위쪽 안내(사용자 지시 2026-12-14): 담긴 상품에 맞는 줄만. 빨강 = 주문 전에 꼭 볼 것, 파랑 = 결제·서류·배송
-      var N = function (f) { return L.filter(f).length; }, nBan = N(function (x) { return x.ban; }), nAsk = N(function (x) { return x.ask; }), nHz = N(function (x) { return x.hz && !x.ban; }), nHal = N(function (x) { return x.hal; }), nLim = N(function (x) { return x.lim; }), nEtc = N(function (x) { return !x.d; }), R = [], B = [];
-      if (nBan) R.push(['판매불가 ' + nBan + '개', '금지물질(화학물질관리법 제18조제1항)은 주문할 수 없습니다. 선택을 풀거나 삭제하고 주문해 주세요.']);
-      if (nAsk) R.push(['재고납기문의 ' + nAsk + '개', '공급사 재고와 납기를 확인해야 해서 바로 주문할 수 없습니다. 상품 화면에서 문의하고, 나머지 상품을 먼저 주문해 주세요.']);
-      if (nHz) R.push(['유해화학물질 ' + nHz + '개', '<b>사업자만 구매할 수 있습니다(개인 구매 불가).</b> 주문서에서 구매담당자 휴대폰 본인인증(성인)을 하고, 사업자등록증(고유번호증)은 주문할 때 또는 주문완료 후 제출해 주세요. 등록증 확인이 끝나야 출고됩니다.' + (nHz < L.length ? ' 일반시약만 골라 먼저 주문할 수도 있습니다.' : '')]);
-      if (nHal) R.push(['19세 이상 ' + nHal + '개', '환각물질(청소년유해약물)은 19세 미만에게 판매하지 않습니다(청소년 보호법 제28조).']);
-      if (nLim) R.push(['용도제한 ' + nLim + '개', '상품 아래에 적힌 용도로는 취급할 수 없습니다. 주문서에서 한 번 더 확인합니다.']);
-      if (!R.length && !nEtc) B.push(['주문', '일반시약만 담겨 있어 비회원도 주문할 수 있습니다. 주문서에서 주문 목적(시험용, 연구용, 검사용)을 선택해 주세요.']);
-      B.push(['결제', '연구비카드와 법인카드는 주문서에서 <b>신용카드</b>로 결제합니다(할부 불가). 기관명, 과제번호, 필요한 서류는 주문서의 <b>구매 정보</b>에 적어 주세요.']);
-      B.push(['서류', '견적서는 이 화면의 <b>견적서 PDF 받기</b>에서, 거래명세서는 주문 후 주문내역에서 받습니다.']);
-      B.push(['재고 | 배송', (ns > 1 ? '배송비는 공급사마다 따로 붙습니다(지금 공급사 ' + ns + '곳). ' : '') + '재고와 가격은 공급사 사정으로 바뀔 수 있어 주문서에서 최종 금액을 확인합니다. 택배불가 상품은 따로 안내해 드립니다.']);
+      var N = function (f) { return L.filter(f).length; }, nBan = N(function (x) { return x.ban; }), nAsk = N(function (x) { return x.ask; }), nHz = N(function (x) { return x.hz && !x.ban; }), nHal = N(function (x) { return x.hal; }), nLim = N(function (x) { return x.lim; }), R = [], B = [];
+      // 문구는 장바구니에서 필요한 것만 짧게. 주문서에서 할 일(주문 목적·구매 정보 등)은 주문서에서 안내(사용자 지시 2026-12-14)
+      if (nBan) R.push(['판매불가 ' + nBan + '개', '주문할 수 없는 상품입니다. 삭제해 주세요.']);
+      if (nAsk) R.push(['재고납기문의 ' + nAsk + '개', '바로 주문할 수 없습니다. 상품 화면에서 문의해 주세요.']);
+      if (nHz) R.push(['유해화학물질 ' + nHz + '개', '사업자만 구매 가능합니다. 본인인증(성인)과 사업자등록증(고유번호증)을 확인한 뒤 출고합니다.']);
+      if (nHal) R.push(['19세 이상 ' + nHal + '개', '19세 미만은 구매할 수 없습니다.']);
+      if (nLim) R.push(['용도제한 ' + nLim + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
+      var nOk = N(function (x) { return x.d && !x.hz && !x.ask; });
+      if (nOk) B.push([nHz ? '일반시약 ' + nOk + '개' : '구매', '개인 및 사업자 회원 또는 비회원도 구매 가능합니다.' + (nHz ? ' 일반시약만 선택해 먼저 주문할 수 있습니다.' : '')]);
+      B.push(['결제', '신용카드, 연구비카드, 법인카드로 결제할 수 있습니다.']);
+      B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
+      if (ns > 1) B.push(['배송비', '공급사마다 따로 붙습니다(공급사 ' + ns + '곳).']);
       var box = function (k, X) { return X.length ? '<dl class="sc-if ' + k + '">' + X.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
       var info = document.createElement('div'); info.innerHTML = box('r', R) + box('b', B); head.appendChild(info);
       main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button></div>' +
