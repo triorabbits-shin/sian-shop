@@ -79,15 +79,15 @@
       if (nLim) R.push(['용도제한 ' + nLim + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
       var nOk = N(function (x) { return x.d && !x.hz && !x.ask; });
       if (nOk) B.push([nHz ? '일반시약 ' + nOk + '개' : '구매', '개인 및 사업자 회원 또는 비회원도 구매 가능합니다.' + (nHz ? ' 일반시약만 선택해 먼저 주문할 수 있습니다.' : '')]);
-      B.push(['결제', '신용카드, 연구비카드, 법인카드로 결제할 수 있습니다.']);
+      B.push(['결제', '신용카드, 연구비카드, 법인카드, 학교/기관 후불 결제(회원 전용)를 이용할 수 있습니다.']);
       B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
-      if (ns > 1) B.push(['배송비', '공급사마다 따로 붙습니다(공급사 ' + ns + '곳).']);
+      if (ns) B.push(['배송비', '주문 수량 및 발송 거점에 따라 ' + ns + '개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
       var box = function (k, X) { return X.length ? '<dl class="sc-if ' + k + '">' + X.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
       var info = document.createElement('div'); info.innerHTML = box('r', R) + box('b', B); head.appendChild(info);
       main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button></div>' +
         group('hz', '유해화학물질') +
         group('ok', '일반시약') + group('etc', '기타 상품') + '</div>' +
-        '<aside class="sc-s"><h2>결제 예정 금액</h2><div class="sc-b"><div class="sc-r">상품금액 (' + L.length + '종 ' + cnt + '개)<b>' + won(prod) + '</b></div><div class="sc-r">배송비' + (ns ? ' (공급사 ' + ns + '곳)' : '') + '<b>' + won(ship) + '</b></div>' + (dc > 0 ? '<div class="sc-r">할인<b>-' + won(dc) + '</b></div>' : '') +
+        '<aside class="sc-s"><h2>결제 예정 금액</h2><div class="sc-b"><div class="sc-r">상품금액 (' + L.length + '종 ' + cnt + '개)<b>' + won(prod) + '</b></div><div class="sc-r">배송비' + (ns ? ' (택배 ' + ns + '개)' : '') + '<b>' + won(ship) + '</b></div>' + (dc > 0 ? '<div class="sc-r">할인<b>-' + won(dc) + '</b></div>' : '') +
         '<div class="sc-tt">합계<b>' + won(pay) + '</b></div><p class="sc-sel" hidden></p><button type="button" class="sc-o" data-a="all">전체 주문하기</button><button type="button" class="sc-o w" data-a="sel">선택한 상품만 주문</button><a class="sc-est" href="#none" data-a="est">견적서 PDF 받기</a><div class="sc-np" hidden></div></div></aside>';
 
       // 네이버페이(카페24 원래 단추)는 우리 주문서를 거치지 않아 본인인증·사업자 확인을 받을 수 없음 -> 유해·19세·용도제한·문의 상품이 하나라도 있으면 안 보임(상품 상세와 같은 기준)
