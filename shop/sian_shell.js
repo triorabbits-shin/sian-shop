@@ -306,7 +306,7 @@
     };
     var info = function () { return CI ? Promise.resolve(CI) : fetch(B + 'shop/cartinfo.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { return (CI = j); }).catch(function () { return (CI = {}); }); };
     var paint = function (d) {
-      var L = parse(d), ship = num((d.querySelector('.total_delv_price_front') || {}).textContent), tot = num((d.querySelector('#total_order_price_front') || {}).textContent), goods = L.reduce(function (a, x) { return a + x.sum; }, 0);
+      var L = parse(d), ship = num((d.querySelector('.total_delv_price_front') || {}).textContent), goods = L.reduce(function (a, x) { return a + x.sum; }, 0);
       var map = {}; L.forEach(function (x) { if (x.no) map[x.no] = (map[x.no] || 0) + x.qty; }); window.SIAN.cart = map;
       h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = L.length; });
       try { window.dispatchEvent(new Event('sian-cart')); } catch (e) { }
@@ -318,8 +318,8 @@
               '<span class="s-cpu">' + won(x.unit) + ' / 개</span>' +
               '<span><span class="s-cpq"><button type="button" data-cq="-1" data-i="' + i + '"' + (x.qty <= 1 ? ' disabled' : '') + '>−</button><b>' + x.qty + '</b><button type="button" data-cq="1" data-i="' + i + '">+</button></span><button type="button" class="s-cpd" data-cd="' + i + '">삭제</button></span>' +
               '<b class="s-cpm">' + won(x.sum) + '</b></div>'; }).join('') + '</div>' +
-          // 총합계 = 카페24 결제예정금액(배송비 포함) 한 줄(사용자 지시 2026-12-14). 상품금액·배송비를 나눈 칸은 뺌(2026-12-07)
-          '<div class="s-cptot"><span>총 합계금액' + (ship ? '<small>배송비 ' + won(ship) + ' 포함</small>' : '') + '</span><b>' + won(tot || goods + ship) + '</b></div>') +
+          // 총합계 = 상품 금액 합(배송비 뺌, '배송비 별도'로 적음) 한 줄(사용자 지시 2026-12-14). 상품금액·배송비를 나눈 칸은 뺌(2026-12-07)
+          '<div class="s-cptot"><span>총 합계금액' + (ship ? '<small>배송비 별도</small>' : '') + '</span><b>' + won(goods) + '</b></div>') +
           '<div class="s-cpb"><a href="' + P + '/order/basket.html">장바구니 상세보기</a>' + (L.length ? '<a class="o" href="' + P + '/order/basket.html#sian-order">주문하기</a>' : '') + '</div>' +
           '<div class="s-cpf"><button type="button" class="s-cpfold"><i>▴</i>장바구니 상품보기 접기</button></div>';   // 2026-12-10 사용자 지시
         POP._L = L; if (!POP.hidden) place();

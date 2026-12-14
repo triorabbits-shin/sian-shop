@@ -66,7 +66,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-cpq{display:inline-flex;border:1px solid #d5dbe5;border-radius:5px;overflow:hidden;vertical-align:middle}.s-cpq button{border:0;width:26px;height:26px;background:#f3f5f8;cursor:pointer;font-size:14px}.s-cpq button:disabled{color:#c3cad5;cursor:default}.s-cpq b{width:34px;text-align:center;line-height:26px;border-left:1px solid #d5dbe5;border-right:1px solid #d5dbe5}
 .s-cpd{border:0;background:none;color:#9aa4b2;font-size:12px;cursor:pointer;margin-left:8px}.s-cpd:hover{color:var(--s-red)}
 .s-cps{display:flex;gap:6px;padding:10px 16px;border-top:1px solid var(--s-line)}.s-cps span{flex:1;background:#f3f5f8;border-radius:8px;padding:6px 8px;text-align:center;font-size:12px;color:var(--s-sub)}.s-cps b{display:block;font-size:14px;color:var(--s-text)}.s-cps .t{background:#fff1f1}.s-cps .t b{color:var(--s-red);font-size:16px}
-.s-cptot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px 8px;border-top:1px solid var(--s-line);font-size:13px;font-weight:700}.s-cptot small{display:block;font-size:12px;font-weight:400;color:var(--s-sub)}.s-cptot b{font-size:22px;line-height:1.2;color:var(--s-red);white-space:nowrap}
+.s-cptot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px 8px;border-top:1px solid var(--s-line);font-size:13px;font-weight:700}.s-cptot small{margin-left:6px;font-size:12px;font-weight:400;color:var(--s-sub)}.s-cptot b{font-size:22px;line-height:1.2;color:var(--s-red);white-space:nowrap}
 .s-cpb{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;padding:4px 16px 24px}.s-cpb a{text-align:center;border-radius:8px;padding:10px;font-weight:700;border:1px solid var(--s-navy);color:var(--s-navy)!important}.s-cpb a.o{background:var(--s-navy);color:#fff!important}
 .s-intag{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#14703f;background:#d9f2e3;border-radius:4px;padding:1px 6px;white-space:nowrap}
 #sian-head .s-cartb{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--s-red);color:var(--s-red);border-radius:8px;padding:7px 14px;font-weight:700;font-size:13px}
@@ -801,8 +801,8 @@ html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매
 .s-cmp i{font-style:normal;font-weight:700;color:#1c8a4c}
 .s-cmp.up{background:#f3f5f8}.s-cmp.up em,.s-cmp em.eq{background:#7b8797}.s-cmp.up i{color:#5b6575}
 .s-side.cmp .s-buy{background:#fff;border-top:1px solid var(--s-line);padding-top:10px}
-.s-side.cmp .s-tot{justify-content:flex-end;margin:0 0 10px}
-.s-side.cmp .s-tot b{font-size:22px}
+.s-side.cmp .s-tot{margin:0 0 10px}
+.s-side.cmp .s-tot b{font-size:22px}.s-side.cmp .s-tot span{font-weight:700;color:var(--s-text)}
 .s-npay{display:flex;justify-content:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--s-line)}.s-npay #NaverChk_Button{float:none!important;margin:0!important;padding:0!important;max-width:100%}
 #sian-rail .s-side.cmp>.s-szs:not(:has(.s-sz+.s-sz)){min-height:0;flex:none}   /* 다른 포장이 하나면 아래 빈칸 없이 */
 .s-side.cmp .s-now,.s-side.cmp .s-now .s-sz,.s-side.cmp .s-now .s-sz.on{background:#fff}   /* 지금 보는 상품 = 흰 배경 + 테두리 2px 청회색 #8296b3(시안 2번, 3px에서 40% 줄임, 1.8px은 일반 모니터에서 1px로 그려져 2px. 사용자 지시 2026-12-13) */
