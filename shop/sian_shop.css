@@ -400,8 +400,8 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .hb .hbh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 
 /* 장바구니 */
-#sian-cart-head,#sian-cart-head *,.s-cguide,.s-cguide *{box-sizing:border-box}
-#sian-cart-head,.s-cguide{font:14px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);max-width:1240px;margin:0 auto;padding:0 20px;text-align:left}
+#sian-cart-head,#sian-cart-head *{box-sizing:border-box}
+#sian-cart-head{font:14px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);max-width:1240px;margin:0 auto;padding:0 20px;text-align:left}
 #sian-cart-head{padding-top:24px}
 .s-ct{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--s-navy);padding-bottom:14px;margin-bottom:16px}
 .s-ct h1{font-size:28px;font-weight:800;color:var(--s-navy);margin:0}
@@ -547,7 +547,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 /* 장바구니 3안: 유해(위) | 일반 묶음 + 오른쪽 결제 상자 (2026-12-14 사용자 결정). 카페24 원래 목록은 숨기고 기능만 씀 */
 .sian-basket #contents>.xans-order-basketpackage{display:none!important}
 #sian-cart,#sian-cart *{box-sizing:border-box}
-#sian-cart{max-width:1240px;margin:0 auto;padding:4px 20px 0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;font:14px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.015em;color:var(--s-text);text-align:left;word-break:keep-all}
+#sian-cart{max-width:1240px;margin:0 auto;padding:8px 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;font:14px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.015em;color:var(--s-text);text-align:left;word-break:keep-all}
 #sian-cart.busy{opacity:.55;pointer-events:none}
 #sian-cart .sc-load{grid-column:1/-1;text-align:center;color:var(--s-sub);padding:70px 0}
 #sian-cart p,#sian-cart h2,#sian-cart ul{margin:0;padding:0;list-style:none}
@@ -586,11 +586,14 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart .sc-o.w{height:46px;margin-top:8px;background:#fff;color:var(--s-navy);font-size:15px}#sian-cart .sc-o:disabled{opacity:.4;cursor:default}
 #sian-cart .sc-est{display:block;text-align:center;margin-top:14px;font-weight:700;color:var(--s-blue)}
 #sian-cart .sc-np{margin-top:14px;padding-top:14px;border-top:1px solid #e3e7ec;display:flex;justify-content:center}#sian-cart [hidden]{display:none!important}#sian-cart .sc-np #NaverChk_Button{float:none!important;margin:0!important;padding:0!important;max-width:100%}
-.s-cguide{margin:34px auto 60px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;color:var(--s-sub);font-size:13.5px;line-height:1.65;position:relative;padding-top:20px}
-.s-cguide:before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:1px solid #e3e7ec}
-.s-cguide b{display:block;color:var(--s-text);font-size:14.5px;margin-bottom:3px}
 @media (max-width:1000px){#sian-cart{grid-template-columns:minmax(0,1fr)}#sian-cart .sc-s{position:static}}
-@media (max-width:760px){.s-ct{flex-wrap:wrap;gap:10px}.s-ct h1{font-size:24px}.s-steps2 li{padding:4px 10px;font-size:12px}#sian-cart .sc-i{grid-template-columns:18px 60px minmax(0,1fr) 20px;padding:14px;gap:8px 12px;align-items:start}#sian-cart .sc-im,#sian-cart .sc-im img{width:60px;height:60px}#sian-cart .sc-a{grid-column:4;grid-row:1}#sian-cart .sc-q{grid-column:2/4;grid-row:2;width:116px}#sian-cart .sc-p{grid-column:3/5;grid-row:2}#sian-cart .sc-nm{font-size:15px}#sian-cart .sc-g h2{padding:12px 14px}#sian-cart .sc-g h2 label{gap:12px}#sian-cart .sc-gn{padding:10px 14px}.s-cguide{grid-template-columns:1fr;gap:16px}}
+@media (max-width:760px){.s-ct{flex-wrap:wrap;gap:10px}.s-ct h1{font-size:24px}.s-steps2 li{padding:4px 10px;font-size:12px}#sian-cart .sc-i{grid-template-columns:18px 60px minmax(0,1fr) 20px;padding:14px;gap:8px 12px;align-items:start}#sian-cart .sc-im,#sian-cart .sc-im img{width:60px;height:60px}#sian-cart .sc-a{grid-column:4;grid-row:1}#sian-cart .sc-q{grid-column:2/4;grid-row:2;width:116px}#sian-cart .sc-p{grid-column:3/5;grid-row:2}#sian-cart .sc-nm{font-size:15px}#sian-cart .sc-g h2{padding:12px 14px}#sian-cart .sc-g h2 label{gap:12px}#sian-cart .sc-gn{padding:10px 14px}}
+/* 장바구니 위쪽 안내: 담긴 상품에 맞는 줄만 (2026-12-14) */
+#sian-cart-head .sc-if{margin:0 0 10px;padding:11px 18px;border:1px solid #cfdcf2;border-radius:12px;background:#f3f7ff;font-size:13.5px;line-height:1.6;color:#3a4656;letter-spacing:-.015em;word-break:keep-all}
+#sian-cart-head .sc-if>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:3px 0}
+#sian-cart-head .sc-if dt{margin:0;font-weight:700;color:var(--s-navy)}#sian-cart-head .sc-if dd{margin:0}
+#sian-cart-head .sc-if.r{border-color:#f3c9c9;background:#fff5f5}#sian-cart-head .sc-if.r dt{color:var(--s-red)}
+@media (max-width:760px){#sian-cart-head .sc-if{padding:10px 14px}#sian-cart-head .sc-if>div{grid-template-columns:1fr;gap:0;padding:5px 0}}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
