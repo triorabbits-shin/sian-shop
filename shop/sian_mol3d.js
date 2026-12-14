@@ -1,7 +1,7 @@
 /* 분자 3D 보기 (2026-12-14 사용자 지시). 상세 화면에서 '3D'를 누를 때만 받음(sian_shell.js molBtn). 외부 프로그램 없이 캔버스에 공·막대로 그림.
-   자료 = mol3d/<CID>.json (pubchem_3d.py가 계산. 측정값이 아니라 계산한 모양이라 화면에 적음). 원자 색(사용자 지시 2026-12-14 '흑백이라 심심하다'): 탄소 청록 · 수소 하늘, 산소 빨강·질소 파랑·황 노랑 등은 관례 색. 큰 창에 색 설명 */
+   자료 = mol3d/<CID>.json (pubchem_3d.py가 계산. 측정값이 아니라 계산한 모양이라 화면에 적음). 원자 색 = 분자 모형 관례(CPK) 색, 값은 Jmol 색표(jmol.sourceforge.net/jscolors) 그대로(사용자 지시 2026-12-14). 큰 창에 색 설명 */
 (function () {
-  var COL = { H: ['#eaf4ff', '#8fbdf0'], C: ['#4fdcd3', '#067a86'], O: ['#ff8a7a', '#e0241b'], N: ['#8ea6ff', '#2a35d0'], S: ['#ffe27a', '#b98c00'], P: ['#ffc07a', '#c26a10'], F: ['#e9f59a', '#93a812'], Cl: ['#b2f07c', '#3f9a12'], Br: ['#e0937a', '#8a3a1a'], I: ['#c79be6', '#6a2f92'], Si: ['#e5d3b3', '#9c8358'] };
+  var COL = { H: ['#ffffff', '#b8b8b8', '#ffffff'], C: ['#9d9d9d', '#373737', '#909090'], O: ['#ff2a2a', '#940808', '#ff0d0d'], N: ['#4965f9', '#1c2e90', '#3050f8'], S: ['#ffff30', '#b2b222', '#ffff30'], P: ['#ff8f1f', '#944a00', '#ff8000'], F: ['#9de465', '#54822e', '#90e050'], Cl: ['#3af23a', '#128b12', '#1ff01f'], Br: ['#b14343', '#601818', '#a62929'], I: ['#a11fa1', '#560056', '#940094'], Si: ['#f2cfab', '#9c8268', '#f0c8a0'] };   // [밝은 쪽, 어두운 쪽, 표준 색]
   var R = { H: .3, C: .46, N: .45, O: .45, F: .42, S: .56, P: .56, Cl: .54, Br: .58, I: .64, Si: .58 };
   var NM = { H: '수소', C: '탄소', O: '산소', N: '질소', S: '황', P: '인', F: '플루오린', Cl: '염소', Br: '브로민', I: '아이오딘', Si: '규소' };
   var DATA = {};
@@ -54,7 +54,7 @@
       var E = []; m.a.forEach(function (a) { if (E.indexOf(a[0]) < 0) E.push(a[0]); });
       var b = document.createElement('div'); b.id = 'sian-m3'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); b.setAttribute('aria-label', '분자 3D 보기');
       b.innerHTML = '<div class="b"><div class="h"><span></span><button type="button" aria-label="닫기">✕</button></div><canvas></canvas><div class="f">' +
-        E.map(function (e) { return '<span><i style="background:' + (COL[e] || COL.Si)[1] + '"></i>' + (NM[e] || '') + ' ' + e + '</span>'; }).join('') +
+        E.map(function (e) { return '<span><i style="background:' + (COL[e] || COL.Si)[2] + '"></i>' + (NM[e] || '') + ' ' + e + '</span>'; }).join('') +
         '<em>' + (window.matchMedia('(pointer: coarse)').matches ? '손가락으로 밀어서 돌리기' : '끌어서 돌리기 · 휠로 확대') + '<br>계산으로 만든 모양입니다(측정값 아님). 실제 분자는 결합이 돌면서 모양이 달라질 수 있습니다.</em></div></div>';
       b.querySelector('.h span').innerHTML = window.SIAN.esc(name) + ' <small>' + f + '</small>';
       var was = document.activeElement, close = function () { b.remove(); document.removeEventListener('keydown', key); if (was && was.focus) was.focus(); }, key = function (e) { if (e.key === 'Escape') close(); };
