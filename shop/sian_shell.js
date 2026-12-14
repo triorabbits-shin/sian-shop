@@ -4,6 +4,18 @@
   var B = 'https://triorabbits-shin.github.io/sian-shop/';
   var P = (location.pathname.match(/^\/skin-skin\d+/) || [''])[0];   // 미리보기 주소면 /skin-skinN 유지
   window.SIAN = { B: B, P: P, CUT: { SJ: 13 * 60 + 30, DJ: 10 * 60, DSP: 14 * 60 } };   // CUT = 공급사별 오늘발송 주문 마감(분): 삼전 13:30 | 대정 10:00 | 덕산 14:00, 검색 목록·상세 배송안내가 같이 씀
+  var HOLI = ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-05', '2026-05-25', '2026-06-03', '2026-08-17', '2026-09-24', '2026-09-25', '2026-09-28', '2026-10-05', '2026-10-09', '2026-12-25',
+    '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-05', '2027-05-13', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27'];   // 법정공휴일·대체공휴일(주말 제외)
+  function shipTxt(pk) {
+    var sup = (pk.match(/^(SJ|DJ|DSP)_/) || [])[1]; if (!sup) return null;
+    var k = new Date(Date.now() + 9 * 3600e3), ymd = function (d) { return d.toISOString().slice(0, 10); };
+    var biz = function (d) { var w = d.getUTCDay(); return w > 0 && w < 6 && HOLI.indexOf(ymd(d)) < 0; };
+    var m = k.getUTCHours() * 60 + k.getUTCMinutes();
+    if (biz(k) && m < window.SIAN.CUT[sup]) return ['오늘발송', 1, 1];
+    var d = new Date(k.getTime()), n = 0; do { d = new Date(d.getTime() + 864e5); n++; } while (!biz(d));
+    return [n === 1 ? '내일오전발송' : '일월화수목금토'.charAt(d.getUTCDay()) + '요일오전발송', 0, !biz(k) || m >= 16 * 60 ? 1 : 0];   // 3번째 = 화면 표시: 영업일은 16시부터, 주말·공휴일은 하루 종일(사용자 지시 2026-12-11)
+  }
+  window.SIAN.shipTxt = shipTxt;
   // 제품명 = 상품명에서 함유량·포장·뒤쪽 국문 이름을 뺀 국문 + 영문(검색 목록·상세 위쪽 표)
   window.SIAN.cleanTitle = function (name, content, packing) {
     var rx = function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };

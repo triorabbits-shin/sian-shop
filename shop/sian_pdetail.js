@@ -172,6 +172,10 @@
             e.preventDefault(); e.stopImmediatePropagation(); S.toast('네이버페이는 지금 보는 상품만 됩니다. 여러 포장은 장바구니에 담아 주문해 주세요');
           }, true);
         }
+        /* 제목 옆 '오늘발송'(사용자 지시 2026-12-14): 상자에 보이는 포장이 모두 지금 주문하면 오늘 나갈 때만. 수입 제품은 공급사(마감 시각)가 섞일 수 있어 하나라도 마감이 지났으면 안 보임. 1분마다 다시 봄 */
+        var td = document.createElement('em'); td.className = 's-today'; td.textContent = '오늘발송'; sideEl.querySelector('.s-sh').appendChild(td);
+        var today = function () { var ok = !!S.shipTxt && !BAN && sizes.every(function (x) { var t = canBuy(x) && x.ship !== '택배불가' && S.shipTxt(x.pk); return t && t[1]; }); td.hidden = !ok; };
+        today(); setInterval(today, 60000);
         rail(box);
       });
     }).catch(function (e) { console.error('sian pdetail', e); });
