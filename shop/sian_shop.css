@@ -580,6 +580,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart .sc-s h2{font-size:16px;font-weight:700;padding:15px 20px;background:#f3f5fa;border-bottom:1px solid #e6eaf0}
 #sian-cart .sc-b{padding:16px 20px 20px}
 #sian-cart .sc-r{display:flex;justify-content:space-between;padding:4px 0;color:#4a5566}#sian-cart .sc-r b{font-size:15px;color:var(--s-text)}
+#sian-cart .sc-r small{display:block;margin-top:2px;font-size:12px;color:#7a8699}
 #sian-cart .sc-tt{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #e3e7ec;margin-top:12px;padding-top:14px;font-weight:700}#sian-cart .sc-tt b{font-size:24px;letter-spacing:-.04em;color:var(--s-red)}
 #sian-cart .sc-sel{margin-top:12px;padding:9px 12px;background:#f3f6fb;border-radius:8px;font-size:13px;color:#4a5566}#sian-cart .sc-sel b{color:var(--s-text)}
 #sian-cart .sc-o{display:block;width:100%;height:50px;margin-top:14px;border:1px solid var(--s-navy);border-radius:10px;background:var(--s-navy);color:#fff;font-size:16px;font-weight:700}

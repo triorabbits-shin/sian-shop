@@ -87,7 +87,7 @@
       main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button></div>' +
         group('hz', '유해화학물질') +
         group('ok', '일반시약') + group('etc', '기타 상품') + '</div>' +
-        '<aside class="sc-s"><h2>결제 예정 금액</h2><div class="sc-b"><div class="sc-r">상품금액 (' + L.length + '종 ' + cnt + '개)<b>' + won(prod) + '</b></div><div class="sc-r">배송비' + (ns ? ' (택배 ' + ns + '개)' : '') + '<b>' + won(ship) + '</b></div>' + (dc > 0 ? '<div class="sc-r">할인<b>-' + won(dc) + '</b></div>' : '') +
+        '<aside class="sc-s"><h2>결제 예정 금액</h2><div class="sc-b"><div class="sc-r">상품금액 (' + L.length + '종 총 ' + cnt + '개)<b>' + won(prod) + '</b></div><div class="sc-r"><span>배송비' + (ns ? '<small>시약용 특수 포장 / 수량에 따른 ' + ns + '개 포장</small>' : '') + '</span><b>' + won(ship) + '</b></div>' + (dc > 0 ? '<div class="sc-r">할인<b>-' + won(dc) + '</b></div>' : '') +
         '<div class="sc-tt">합계<b>' + won(pay) + '</b></div><p class="sc-sel" hidden></p><button type="button" class="sc-o" data-a="all">전체 주문하기</button><button type="button" class="sc-o w" data-a="sel">선택한 상품만 주문</button><a class="sc-est" href="#none" data-a="est">견적서 PDF 받기</a><div class="sc-np" hidden></div></div></aside>';
 
       // 네이버페이(카페24 원래 단추)는 우리 주문서를 거치지 않아 본인인증·사업자 확인을 받을 수 없음 -> 유해·19세·용도제한·문의 상품이 하나라도 있으면 안 보임(상품 상세와 같은 기준)
