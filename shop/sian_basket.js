@@ -81,7 +81,7 @@
       if (nOk) B.push([nHz ? '일반시약 ' + nOk + '개' : '구매', '개인 및 사업자 회원 또는 비회원도 구매 가능합니다.' + (nHz ? ' 일반시약만 선택해 먼저 주문할 수 있습니다.' : '')]);
       B.push(['결제', '신용카드, 연구비카드, 법인카드, 학교/기관 후불 결제(회원 전용)를 이용할 수 있습니다.']);
       B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
-      if (ns) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량 및 발송 거점에 따라 ' + ns + '개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
+      if (ns) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량에 따라 ' + ns + '개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
       var box = function (k, X) { return X.length ? '<dl class="sc-if ' + k + '">' + X.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
       var info = document.createElement('div'); info.innerHTML = box('r', R) + box('b', B); head.appendChild(info);
       main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button></div>' +
