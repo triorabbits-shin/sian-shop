@@ -581,7 +581,9 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart .sc-b{padding:16px 20px 20px}
 #sian-cart .sc-r{display:flex;justify-content:space-between;padding:4px 0;color:#4a5566}#sian-cart .sc-r b{font-size:15px;color:var(--s-text)}
 #sian-cart .sc-r small{display:block;margin-top:2px;font-size:12px;color:#7a8699}
-#sian-cart .sc-tt{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--s-text);margin:4px 0 12px;padding-bottom:12px;font-size:16px;font-weight:700}#sian-cart .sc-tt b{font-size:26px;letter-spacing:-.04em;color:var(--s-red)}
+#sian-cart .sc-tt{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #e3e7ec;margin-top:12px;padding-top:12px;font-size:16px;font-weight:700}
+#sian-cart .sc-hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--s-text);margin:4px 0 12px;padding-bottom:12px;font-size:16px;font-weight:700}#sian-cart .sc-hd b{font-size:18px;letter-spacing:-.03em}
+#sian-cart .sc-tt b{font-size:26px;letter-spacing:-.04em;color:var(--s-red)}
 #sian-cart .sc-i.off .sc-im,#sian-cart .sc-i.off .sc-n,#sian-cart .sc-i.off .sc-p{opacity:.45}
 #sian-cart .sc-eq{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:2px 10px;padding:12px 22px;background:#f7f9fc;border-top:1px solid #e3e8ef;color:var(--s-sub);font-size:13.5px}#sian-cart .sc-eq b{font-size:15px;color:var(--s-text)}#sian-cart .sc-eq .z{font-size:18px;letter-spacing:-.03em}#sian-cart .sc-eq i{font-style:normal;font-size:16px;color:#8d97a5}
 #sian-cart .sc-o{display:block;width:100%;height:50px;margin-top:14px;border:1px solid var(--s-navy);border-radius:10px;background:var(--s-navy);color:#fff;font-size:16px;font-weight:700}
