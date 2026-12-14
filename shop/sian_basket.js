@@ -33,7 +33,7 @@
         var sum = num(b.querySelector('.sumPrice strong') || b.querySelector('.price strong')), im = b.querySelector('.thumbnail img'), B = D[ix] || {};
         var opt = [].slice.call(b.querySelectorAll('.optionGroup li .name')).map(function (e) { var k = e.cloneNode(true); k.querySelectorAll('.displaynone').forEach(function (x) { x.remove(); }); k.querySelectorAll('a[href="#none"]').forEach(function (x) { x.remove(); }); return k.innerHTML.trim(); }).filter(Boolean).join('<br>');
         var has = function (k) { return cls.indexOf(k) >= 0; };
-        return { b: b, ix: ix, ck: ck, q: q, qty: qty, sum: sum, d: d, href: a ? a.getAttribute('href') : '#', name: a ? a.textContent.trim() : '', img: im && /\.(jpe?g|png|gif|webp)/i.test(im.src) ? im.src : '', opt: opt, id: String(B.basket_prd_no || no),
+        return { b: b, ix: ix, ck: ck, q: q, qty: qty, sum: sum, d: d, href: a ? a.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), img: im && /\.(jpe?g|png|gif|webp)/i.test(im.src) ? im.src : '', opt: opt, id: String(B.basket_prd_no || no),
           ban: has('BAN'), hal: has('HAL'), lim: has('LIM'), ask: !!d && d.stock === '재고납기문의', hz: !!d && (d.hz === 'Y' || has('HAL') || has('BAN')), max: d && S.qmax ? S.qmax(d.stock) : 999, unit: B.product_sale_price || Math.round(sum / qty) };
       });
       L.forEach(function (x) { x.on = !off[x.id] && !x.ban && !x.ask; });
@@ -54,13 +54,14 @@
         var d = x.d || {}, out = d.stock === '재고없음', T = [];
         if (x.ban) T.push('<span class="s-tag hz">판매불가</span>'); if (x.hal) T.push('<span class="s-tag hal">19세 이상</span>'); if (x.lim) T.push('<span class="s-tag lim">용도제한</span>');
         var M = [d.maker, d.pk, d.cas && 'CAS ' + d.cas, d.grade !== '-' && d.grade].filter(Boolean).map(esc);
-        if (d.stock) M.push('<span class="' + (out || x.ask ? 'st0' : '') + '">' + (x.ask ? '' : '재고 ') + esc(d.stock) + '</span>'); if (d.murl) M.push('<a href="' + esc(d.murl) + '" target="_blank">MSDS</a>');
+        if (d.stock) M.push('<span class="' + (out || x.ask ? 'st0' : '') + '">' + (x.ask ? '' : '재고 ') + esc(d.stock) + '</span>'); if (d.murl) M.push('<a href="' + esc(d.murl) + '" target="_blank">MSDS</a>'); if (x.opt) M.push(x.opt);
+        M.push('<button type="button" class="sc-w" data-a="wish">관심상품</button>');
         return '<li class="sc-i" data-i="' + i + '"><input type="checkbox" class="sc-ck" aria-label="선택"' + (x.on ? ' checked' : '') + '><a class="sc-im" href="' + esc(x.href) + '">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '') + '</a>' +
-          '<div class="sc-n">' + (T.length ? '<p class="sc-t">' + T.join('') + '</p>' : '') + '<a class="sc-nm" href="' + esc(x.href) + '">' + esc(x.name) + '</a>' + (M.length ? '<p class="sc-m">' + M.join(' | ') + '</p>' : '') + (x.opt ? '<p class="sc-m">' + x.opt + '</p>' : '') +
+          '<div class="sc-n">' + (T.length ? '<p class="sc-t">' + T.join('') + '</p>' : '') + '<a class="sc-nm" href="' + esc(x.href) + '">' + esc(x.name) + '</a>' + '<p class="sc-m">' + M.join(' | ') + '</p>' +
           (x.lim && d.lim ? '<p class="sc-m sc-lim"><b>용도제한</b> ' + esc(d.lim) + '</p>' : '') + '</div>' +
           '<span class="sc-q"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><input type="text" inputmode="numeric" value="' + x.qty + '" aria-label="수량"><button type="button" data-q="1" aria-label="수량 더하기">+</button></span>' +
           '<div class="sc-p"><b>' + (x.sum ? won(x.sum) : '가격문의') + '</b>' + (x.qty > 1 && x.sum ? '<small>개당 ' + won(x.unit) + '</small>' : '') + '</div>' +
-          '<div class="sc-a"><button type="button" data-a="del" title="삭제" aria-label="삭제">×</button></div><button type="button" class="sc-w" data-a="wish">관심상품</button></li>';
+          '<div class="sc-a"><button type="button" data-a="del" title="삭제" aria-label="삭제">×</button></div></li>';
       }
       function group(k, t, note) {
         var G = L.map(function (x, i) { return [x, i]; }).filter(function (y) { return (y[0].d ? (y[0].hz ? 'hz' : 'ok') : 'etc') === k; }); if (!G.length) return '';
