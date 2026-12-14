@@ -183,13 +183,13 @@
     G.forEach(function (g) { g.forEach(function (k) { var h = sp(k); if (h) all[h] = 1; else bad = true; }); });
     var n = Object.keys(all).length, u = ship == null || bad || (n && ship % n) ? null : n ? ship / n : 0;
     return G.map(function (g) { var a = 0, b = 0, o = {}; g.forEach(function (k) { var h = sp(k); if (h && !o[h]) { o[h] = 1; if (seen[h]) b++; else a++; } }); Object.keys(o).forEach(function (h) { seen[h] = 1; });
-      if (!g.length) return { fee: 0, note: '' }; if (u == null) return { fee: null, note: '배송비는 주문서에서 계산' };
-      return { fee: u * a, note: (a ? '시약용 특수 포장 ' + a + '개' : '') + (a && b ? ', ' : '') + (b ? b + '개는 위 상품과 함께 발송' : '') }; });
+      if (!g.length) return { fee: 0, note: '' }; if (u == null) return { fee: null, note: '주문서에서 계산' };
+      return { fee: u * a, note: a && b ? '특수 포장 ' + a + '개, ' + b + '개는 함께 발송' : a ? '시약용 특수 포장 ' + a + '개' : b ? b + '개는 위 상품과 함께 발송' : '' }; });
   };
   // 묶음 계산식: 상품금액 − 할인 + 배송비 = 주문금액(사용자 지시 2026-12-14). w 소비자가 합, d 할인, p 할인한 금액, s = shipSplit 한 묶음
   window.SIAN.eqRow = function (w, d, p, s) {
     var won = function (n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }, f = s && s.fee;
-    return '<span>상품금액 <b>' + won(w) + '</b></span>' + (d ? '<i>−</i><span>할인 <b class="dc">' + won(d) + '</b></span>' : '') + (f != null ? '<i>+</i><span>배송비 <b>' + won(f) + '</b></span>' : '') + '<i>=</i><span>주문금액 <b class="z">' + won(p + (f || 0)) + '</b></span>' + (s && s.note ? '<div class="sc-es"><small>' + s.note + '</small></div>' : '');
+    return '<span>상품금액 <b>' + won(w) + '</b></span>' + (d ? '<i>−</i><span>할인 <b class="dc">' + won(d) + '</b></span>' : '') + (s ? '<i>+</i><span>배송비' + (f != null ? ' <b>' + won(f) + '</b>' : '') + (s.note ? ' <small>(' + s.note + ')</small>' : '') + '</span>' : '') + '<i>=</i><span>주문금액 <b class="z">' + won(p + (f || 0)) + '</b></span>';
   };
   window.SIAN.addCart = function (items) {
     var hasCart = /(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie);
