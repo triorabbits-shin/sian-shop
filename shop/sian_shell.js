@@ -37,6 +37,8 @@
   css.addEventListener('load', function () { cssAgain(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cssAgain); }); window.addEventListener('load', cssAgain); document.head.appendChild(css);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.SIAN.esc = esc;
+  // 브라우저 탭 아이콘(사용자 지시 2026-12-14): 카페24에 등록된 예전 빨간 J 대신 지금 로고(JS). 카페24 관리자에 favicon.ico를 올리면 검색엔진 등에도 바뀜
+  (function () { document.querySelectorAll('link[rel~="icon"]').forEach(function (e) { e.remove(); }); var l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/png'; l.href = B + 'shop/favicon.png?v=1'; document.head.appendChild(l); })();
   // 검색어는 q로 넘김(2026-12-14): keyword로 넘기면 카페24가 화면에 안 쓰는 자체 검색을 돌려 첫 응답이 약 1초(q는 약 0.3초). 예전 주소·바깥 링크의 keyword도 그대로 읽음
   window.SIAN.search = function (q) { return P + '/product/search.html?q=' + encodeURIComponent(q); };
   // 화면이 열리면 주소 글자만 keyword로 바꿔 둠(서버 요청 없음): 브라우저에 저장된 예전 검색 프로그램도 읽고, 카페24 통계·주소 공유도 예전 꼴 그대로. 새로고침하면 예전처럼 동작
