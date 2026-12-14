@@ -271,15 +271,15 @@
     var CB = h.querySelector('.s-cartb'), POP = document.createElement('div'), FR = null, CI = null, BUSY = false, num = function (t) { return +String(t || '').replace(/[^0-9]/g, '') || 0; };
     POP.id = 'sian-cpop'; POP.hidden = true; document.body.appendChild(POP);
     /* 닫힘 상태 미리보기(사용자 결정 2026-12-07, 시안 3-1 수정): 담긴 게 있으면 카트 아래에 상품 카드(이름·수량)가 위로 넘어가며 돌고, 누르면 펼침. 장바구니·주문 화면에서는 안 보임 */
-    var PK = document.createElement('div'), PT = null, NOPK = /\/order\//.test(location.pathname);
+    var PK = document.createElement('div'), PKT = null /* 저장 대기 PT와 다른 이름(같으면 담은 뒤 목록을 다시 읽지 않음, 2026-12-14) */, NOPK = /\/order\//.test(location.pathname);
     PK.id = 'sian-cpk'; PK.hidden = true; document.body.appendChild(PK);
     var peek = function () {
       var L = POP._L || [], on = !NOPK && POP.hidden && L.length > 0;
-      clearInterval(PT); PK.hidden = !on; CB.classList.toggle('pk', on); if (!on) return;
+      clearInterval(PKT); PK.hidden = !on; CB.classList.toggle('pk', on); if (!on) return;
       var r = CB.getBoundingClientRect(); PK.style.top = (r.bottom - 1) + 'px'; PK.style.right = Math.max(0, document.documentElement.clientWidth - r.right) + 'px'; PK.style.setProperty('--cw', (r.width - 1.5) + 'px');
       PK.classList.toggle('m', L.length > 1);
       var T = PK.querySelector('.t'); if (!T || L.length < 2) return;
-      PT = setInterval(function () { if (PK.matches(':hover')) return; T.classList.add('go'); T.style.transform = 'translateY(-44px)'; T.firstElementChild.style.opacity = '0';
+      PKT = setInterval(function () { if (PK.matches(':hover')) return; T.classList.add('go'); T.style.transform = 'translateY(-44px)'; T.firstElementChild.style.opacity = '0';
         setTimeout(function () { T.classList.remove('go'); var f = T.firstElementChild; f.style.opacity = ''; T.appendChild(f); T.style.transform = ''; }, 650); }, 2600);
     };
     PK.addEventListener('click', function () { window.SIAN.cartOpen(true); });
