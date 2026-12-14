@@ -424,7 +424,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-ctag>span{border:1px solid var(--s-line);border-radius:6px;padding:1px 7px;color:#4a5566;background:#fafbfd}
 .s-ctag>span.s-tag{border:0}
 .s-ctag a{border:1px solid #cfd6e0;border-radius:6px;padding:1px 8px;font-weight:700;color:var(--s-blue)!important;text-decoration:none}
-.sian-basket #contents>.path,.sian-basket #contents>.titleArea,.sian-basket #contents>.ec-base-step,.sian-basket #contents>.xans-order-basketguide{display:none!important}
+.sian-basket #contents>.xans-layout-mobileaction,.sian-basket #contents>.path,.sian-basket #contents>.titleArea,.sian-basket #contents>.ec-base-step,.sian-basket #contents>.xans-order-basketguide{display:none!important}
 /* 주문서 */
 .sian-order #titleArea,.sian-order .titleArea{display:none!important}
 .sian-order #frm_order_act{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -562,7 +562,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart .sc-g h2 span{font-size:13px;font-weight:400;color:var(--s-sub)}#sian-cart .sc-g h2 span b{color:var(--s-text)}
 #sian-cart .sc-g.hz{border-color:#ecc9c9}#sian-cart .sc-g.hz h2{background:#fff5f5;border-color:#f3d6d6;color:#b42323}
 #sian-cart .sc-gn{padding:10px 20px;background:#fffafa;border-bottom:1px solid #f3dede;font-size:13px;color:#4a5566}
-#sian-cart .sc-i{display:grid;grid-template-columns:18px 72px minmax(0,1fr) 116px 116px 20px;gap:4px 16px;align-items:center;padding:16px 20px;border-top:1px solid #eceff4;position:relative;margin:0}
+#sian-cart .sc-i{display:grid;grid-template-columns:18px 72px minmax(0,1fr) 104px minmax(92px,auto) 20px;gap:4px 13px;align-items:center;padding:16px 20px;border-top:1px solid #eceff4;position:relative;margin:0}
 #sian-cart .sc-i:first-child{border-top:0}
 #sian-cart .sc-im{display:block;width:72px;height:72px}#sian-cart .sc-im img{width:72px;height:72px;object-fit:contain;display:block}
 #sian-cart .sc-im:empty{border:1px dashed #d5dbe3;border-radius:8px}
