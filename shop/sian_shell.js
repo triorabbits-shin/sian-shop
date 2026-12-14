@@ -37,7 +37,9 @@
   css.addEventListener('load', function () { cssAgain(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cssAgain); }); window.addEventListener('load', cssAgain); document.head.appendChild(css);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.SIAN.esc = esc;
-  window.SIAN.search = function (q) { return P + '/product/search.html?keyword=' + encodeURIComponent(q); };
+  // 검색어는 q로 넘김(2026-12-14): keyword로 넘기면 카페24가 화면에 안 쓰는 자체 검색을 돌려 첫 응답이 약 1초(q는 약 0.3초). 예전 주소·바깥 링크의 keyword도 그대로 읽음
+  window.SIAN.search = function (q) { return P + '/product/search.html?q=' + encodeURIComponent(q); };
+  window.SIAN.kw = function () { var p = new URLSearchParams(location.search); return p.get('q') || p.get('keyword') || ''; };
   // 검색어 길이(사용자 지시 2026-12-11): 한글이 있으면 1글자 이상, 영문만·숫자만(또는 섞임)은 2글자 이상일 때만 검색(띄어쓰기는 세지 않음, 예: 7·a는 검색 안 함, 물·a1은 검색).
   // 모자라면 보내지 않고 안내. 쇼핑몰 모든 검색창(keyword 입력칸)에 적용
   window.SIAN.N = (function () {
@@ -124,7 +126,9 @@
   }
   // 누를 때: 치다 만 글자가 있으면 그 글자의 추천(사용자 지시 2026-12-13), 비었거나 방금 조회한 검색어 그대로면(defaultValue = 결과 화면이 넣은 값) 이전 검색어
   function kwOpen(k) { var v = k.value.trim(); if (v && v !== k.defaultValue.trim()) sugShow(k); else recShow(k); }
-  document.addEventListener('focusin', function (e) { if (isKw(e)) { sugLoad(); kwOpen(e.target); } });
+  document.addEventListener('focusin', function (e) { if (isKw(e)) { sugLoad(); preSearch(); kwOpen(e.target); } });
+  // 검색창을 누르면 검색 자료(약 2MB, 바뀔 때만 새로 받음)를 미리 받아 첫 검색도 바로 나오게
+  var PRS = 0; function preSearch() { if (PRS || /\/product\/(search|list)\.html$/.test(location.pathname)) return; PRS = 1; setTimeout(function () { fetch(B + 'shop/search.json?v=52f42e01db').catch(function () { PRS = 0; }); }, 200); }
   document.addEventListener('click', function (e) { if (isKw(e)) kwOpen(e.target); });
   document.addEventListener('input', function (e) { if (!isKw(e)) return; var k = e.target; if (k.value.trim()) sugShow(k); else recShow(k); });
   document.addEventListener('focusout', function (e) { if (isKw(e)) { var d = e.target.form.querySelector('.s-sug'); if (d) setTimeout(function () { d.hidden = true; }, 150); } });
@@ -147,12 +151,17 @@
   window.SIAN.qok = function (q) { var t = String(q || '').replace(/\s+/g, ''); return /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(t) ? t.length >= 1 : t.length >= 2; };
   // 검색 결과 화면을 열면 이전 검색어에 기록
   if (/\/product\/search\.html$/.test(location.pathname)) {
-    var rq = (new URLSearchParams(location.search).get('keyword') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    var rq = window.SIAN.kw().replace(/\s+/g, ' ').trim().slice(0, 60);
     if (rq && window.SIAN.qok(rq)) recSet([rq].concat(recGet().filter(function (x) { return window.SIAN.N(x) !== window.SIAN.N(rq); })));
   }
+  function goBar() { var b = document.getElementById('sian-go'); if (!b) { b = document.createElement('div'); b.id = 'sian-go'; document.body.appendChild(b); } document.documentElement.classList.add('s-going'); }
+  window.addEventListener('pageshow', function () { var b = document.getElementById('sian-go'); if (b) b.remove(); document.documentElement.classList.remove('s-going'); });   // 뒤로 가기로 돌아왔을 때
   document.addEventListener('submit', function (e) {
     var f = e.target, k = f && f.querySelector && f.querySelector('input[name="keyword"]'); if (!k) return;
-    if (window.SIAN.qok(k.value)) return;
+    if (window.SIAN.qok(k.value)) {   // 바로 반응을 보이고(위쪽 진행 막대) 빠른 주소로 이동
+      if (!/\/product\/search\.html/.test(f.getAttribute('action') || '')) return;
+      e.preventDefault(); goBar(); location.href = window.SIAN.search(k.value.trim()); return;
+    }
     e.preventDefault(); e.stopPropagation();
     var t = f.querySelector('.s-qmin'); if (!t) { t = document.createElement('span'); t.className = 's-qmin'; f.style.position = f.style.position || 'relative'; f.appendChild(t); }
     t.textContent = '2글자 이상 입력해 주세요.'; clearTimeout(t._h); t._h = setTimeout(function () { t.remove(); }, 2500); k.focus();
@@ -242,7 +251,7 @@
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4000);
   };
   function head() {
-    var q = new URLSearchParams(location.search).get('keyword') || '';
+    var q = window.SIAN.kw();
     var h = document.createElement('div'); h.id = 'sian-head';
     // 머리글 한 줄(사용자 지시 2026-12-07, 월드시약 머리글 모양): 로고 | 검색 | 회원 상태 | 문의함 | 장바구니(개수) | 주문조회 | 로그인·회원가입(로그인 뒤 마이페이지·로그아웃)
     // 로그인 여부 = 카페24 원래 머리글의 xans-layout-statelogon 유무, 장바구니 개수 = 쿠키 basketcount_1 (없으면 카페24 EC-Layout-Basket-count)

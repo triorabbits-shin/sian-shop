@@ -31,6 +31,7 @@
 #sian-head{position:sticky;top:0;z-index:1000}
 html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 머리글 고정(sticky)을 막음 -> clip(잘림은 같고 고정은 됨) */
 #sian-cpop{position:fixed;z-index:1001;box-sizing:border-box;width:360px;background:#fff;border:1.5px solid var(--s-red);border-radius:12px 0 12px 12px;box-shadow:0 16px 40px rgba(15,39,71,.22);font:13px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);text-align:left}
+#sian-go{position:fixed;left:0;top:0;height:3px;width:100%;z-index:2147483600;background:linear-gradient(90deg,#1d5fd1,#5fa0ff,#1d5fd1);background-size:200% 100%;transform-origin:0 0;animation:siango 1.6s cubic-bezier(.1,.7,.3,1) forwards}@keyframes siango{from{transform:scaleX(.05)}to{transform:scaleX(.9)}}html.s-going .s-search button,html.s-going form.srch button{opacity:.6}html.s-going{cursor:progress}
 #sian-dim{position:fixed;inset:0;z-index:999;background:rgba(15,28,48,.45);animation:siandim .2s}@keyframes siandim{from{opacity:0}}
 #sian-cpop.unf{animation:sianunf .35s cubic-bezier(.2,.7,.2,1)}@keyframes sianunf{from{clip-path:inset(-4px -50px 100% -50px)}to{clip-path:inset(-4px -50px -60px -50px)}}
 #sian-cpop.nocb{width:min(360px,calc(100vw - 16px));border-radius:12px}#sian-cpop.nocb::after{display:none}
