@@ -12,12 +12,6 @@
 #sian-head .s-main .s-in{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:20px;align-items:center;padding-top:14px;padding-bottom:14px}
 /* 오른쪽 묶음(로그인·장바구니)을 화면 맨 오른쪽에 = 상세의 구매 상자 오른쪽 끝과 같은 선, 장바구니 미리보기 폭 360 = 구매 상자 폭(사용자 지시 2026-12-12). 로고 자리는 그대로 */
 @media (min-width:901px){#sian-head .s-main .s-in{max-width:none;padding-right:0;padding-left:max(20px,calc(50% - 600px))}}
-/* 머리글 밑 숫자 줄 */
-#sian-nums{background:#f3f6fb;border-bottom:1px solid var(--s-line);font:12.5px/1 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-sub);text-align:left}
-#sian-nums>div{box-sizing:border-box;height:30px;display:flex;align-items:center;padding:0 20px 0 max(20px,calc(50% - 600px));white-space:nowrap;overflow:hidden}html.sian-rail-on #sian-nums>div{padding-left:max(20px,calc(50% - 640px))}
-#sian-nums span{display:inline-flex;align-items:center;gap:7px}#sian-nums span+span{margin-left:16px;padding-left:16px;border-left:1px solid #ccd5e2}
-#sian-nums i{font-style:normal}#sian-nums .m{display:none}#sian-nums b{font-size:14px;font-weight:800;color:var(--s-navy)}
-@media(max-width:900px){#sian-nums>div{padding:0 12px;justify-content:space-between}#sian-nums{font-size:11px}#sian-nums .l{display:none}#sian-nums .m{display:inline}#sian-nums b{font-size:12px}#sian-nums span{gap:4px}#sian-nums span+span{margin-left:0;padding-left:8px}}
 #sian-head .s-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--s-navy)}
 #sian-head .s-logo i{width:38px;height:38px;border-radius:10px;background:var(--s-navy);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
 #sian-head .s-logo small{display:block;font-size:11px;font-weight:600;color:var(--s-sub);letter-spacing:.04em}

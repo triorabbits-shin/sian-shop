@@ -387,12 +387,6 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', adm); else adm();
     var hd = document.getElementById('header');
     (hd ? hd.parentNode : document.body).insertBefore(h, hd ? hd : document.body.firstChild);
-    // 머리글 밑 한 줄 숫자(사용자 지시 2026-12-14): 홈 남색 상자와 같은 값(build가 넣음). 따라다니지 않음. 홈은 같은 숫자가 바로 아래 있어 뺌
-    if (location.pathname.slice(P.length).replace(/index\.html$/, '') !== '/') {
-      var nb = document.createElement('div'); nb.id = 'sian-nums'; var SH = { '메이커': ['취급 메이커', '메이커'], '등록 시약': ['등록 시약', '시약'], 'MSDS 원문': ['MSDS 원문', 'MSDS'], '유해화학물질 판정': ['유해화학물질 판정', '유해판정'] };
-      nb.innerHTML = '<div>' + [["등록 시약", "21,520"], ["메이커", "95"], ["MSDS 원문", "5,095"], ["유해화학물질 판정", "3,781"]].map(function (x) { var t = SH[x[0]] || [x[0], x[0]]; return '<span><i class="l">' + t[0] + '</i><i class="m">' + t[1] + '</i><b>' + x[1] + '</b></span>'; }).join('') + '</div>';
-      h.parentNode.insertBefore(nb, h.nextSibling);
-    }
     document.documentElement.classList.add('sian-on');
   }
   /* 본인인증(성인) 도우미 (2026-11-25, 2026-12-12 바꿈): 주문서가 카페24 성인인증 화면(intro/adult_i.html, 비회원도 씀)을 #sian-auth 로 작은 창에 열면
