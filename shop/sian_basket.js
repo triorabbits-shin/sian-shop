@@ -33,7 +33,7 @@
         var sum = num(b.querySelector('.sumPrice strong') || b.querySelector('.price strong')), im = b.querySelector('.thumbnail img'), B = D[ix] || {};
         var opt = [].slice.call(b.querySelectorAll('.optionGroup li .name')).map(function (e) { var k = e.cloneNode(true); k.querySelectorAll('.displaynone').forEach(function (x) { x.remove(); }); k.querySelectorAll('a[href="#none"]').forEach(function (x) { x.remove(); }); return k.innerHTML.trim(); }).filter(Boolean).join('<br>');
         var has = function (k) { return cls.indexOf(k) >= 0; };
-        return { b: b, ix: ix, ck: ck, q: q, qty: qty, sum: sum, d: d, href: a ? a.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), img: im && /\.(jpe?g|png|gif|webp)/i.test(im.src) ? im.src : '', opt: opt, id: String(B.basket_prd_no || no),
+        return { b: b, ix: ix, ck: ck, q: q, qty: qty, sum: sum, d: d, href: a ? a.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), img: im && /\.(jpe?g|png|gif|webp)/i.test(im.src) ? im.src : '', opt: opt, id: String(B.basket_prd_no || no), cat: +B.main_cate_no || 0,
           ban: has('BAN'), hal: has('HAL'), lim: has('LIM'), ask: !!d && d.stock === '재고납기문의', hz: !!d && (d.hz === 'Y' || has('HAL') || has('BAN')), max: d && S.qmax ? S.qmax(d.stock) : 999, unit: B.product_sale_price || Math.round(sum / qty) };
       });
       // 할인 = 소비자가 − 판매가(검색 목록의 취소선 가격과 같은 값) + 회원 할인(사용자 지시 2026-12-14). 소비자가를 모르거나 판매가보다 싸면 할인 없음
@@ -109,13 +109,33 @@
         group('ok', '일반시약') + group('etc', '기타 상품') + '</div>' +
         '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o" data-a="order"></button><a class="sc-est" href="#none" data-a="est">견적서 PDF 받기</a><div class="sc-np" hidden></div></div></aside>';
 
-      // 네이버페이(카페24 원래 단추)는 우리 주문서를 거치지 않아 본인인증·사업자 확인을 받을 수 없음 -> 유해·19세·용도제한·문의 상품이 하나라도 있으면 안 보임(상품 상세와 같은 기준)
-      var NP = document.getElementById('NaverChk_Button'), npb = main.querySelector('.sc-np');
-      if (NP && !L.some(function (x) { return x.hz || x.lim || x.ask || (x.d && x.d.lim); })) {
-        npb.appendChild(NP); var npShow = function () { npb.hidden = !NP.children.length; }; npShow(); if (window.MutationObserver) new MutationObserver(npShow).observe(NP, { childList: true });
-      }
+      // 네이버페이(사용자 지시 2026-12-14, 실제 네이버 주문 화면으로 확인): 우리 주문서를 거치지 않아 본인인증·사업자 확인을 못 받음 -> 유해·19세·용도제한·판매금지·문의 상품을 골랐으면 안 보임.
+      // 카페24는 선택칸을 보지 않고 장바구니 전체를 넘기되 분류 159(유해화학물질, 네이버페이 안 함) 상품만 빼 줌 -> 선택을 푼 상품이 모두 분류 159일 때만 보임(그래야 고른 것 = 넘어가는 것).
+      // 159 상품이 담기면 카페24가 단추를 안 만들므로 네이버 단추를 작은 틀(iframe)에 직접 만듦. 159가 담겼는데도 카페24가 단추를 만들었으면 거르는 설정이 꺼진 것 -> 안 걸러지는 것으로 봄
+      var NP = document.getElementById('NaverChk_Button'), npb = main.querySelector('.sc-np'), npf = null, member = !!document.querySelector('.xans-layout-statelogon');   // 로그인 회원에게는 카페24가 원래 안 보임(그대로 둠)
+      var native = !!NP && [].some.call(document.scripts, function (e) { return !e.src && /CheckoutButton\.apply/.test(e.textContent); });
+      var npSafe = function (x) { return !(x.hz || x.hal || x.ban || x.lim || x.ask || (x.d && x.d.lim)) && x.sum > 0; }, npCut = function (x) { return x.cat === 159 && !native; };
+      var npOk = function () { var X = L.filter(function (x) { return x.on; }); return !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x); }); };
+      var npGo = function () {
+        if (dirty || busy) { S.toast('수량을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요'); save(); return; }
+        if (!npOk()) return; window.bIsMobile = window.innerWidth < 760; window.is_order_page = 'N'; Basket.orderNaverCheckout();
+      };
+      window.SIAN_NPAY = npGo;
+      npb.innerHTML = '<div class="sc-npb"></div><p class="sc-nph" hidden>네이버페이는 일반시약을 모두 선택하면 쓸 수 있습니다.</p>';
+      var npBox = npb.firstChild, npHint = npb.lastChild;
+      if (native) { npBox.appendChild(NP); npBox.addEventListener('click', function (e) { if ((dirty || busy) && e.target.closest('a,button,input')) { e.preventDefault(); e.stopImmediatePropagation(); npGo(); } }, true); }
+      var npShow = function () {
+        var ok = npOk(), X = L.filter(function (x) { return x.on; });
+        if (ok && !native && !npf) {
+          npf = document.createElement('iframe'); npf.title = '네이버페이 구매'; npf.setAttribute('scrolling', 'no');
+          npf.srcdoc = '<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;display:flex;justify-content:center;overflow:hidden}</style><div id="NaverChk_Button"></div><script src="https://checkout.naver.com/customer/js/checkoutButton.js"><\/script><script>nhn.CheckoutButton.apply({EMBED_ID:"NaverChk_Button",BUTTON_KEY:"5C4CBD72-B483-406D-B8AF-4BD378D89F35",TYPE:"A",COLOR:"1",COUNT:"1",ENABLE:"Y",BUY_BUTTON_HANDLER:function(){parent.SIAN_NPAY();return false},"":""})<\/script>';
+          npBox.appendChild(npf);
+        }
+        npBox.hidden = !ok; npHint.hidden = ok || member || !X.length || !X.every(npSafe) || !L.every(function (x) { return x.on || npCut(x) || npSafe(x); });
+        npb.hidden = npBox.hidden && npHint.hidden;
+      };
 
-      function sync() {   // 우리 선택칸 -> 카페24 선택칸(선택주문·선택삭제·네이버페이가 이 칸을 읽음)
+      function sync() {   // 우리 선택칸 -> 카페24 선택칸(선택주문·선택삭제가 이 칸을 읽음. 네이버페이는 안 읽고 장바구니 전체를 넘김)
         var n = 0, o = {}; L.forEach(function (x, i) { if (x.ck) x.ck.checked = x.on; if (x.on) n++; else o[x.id] = 1; main.querySelector('.sc-i[data-i="' + i + '"] .sc-ck').checked = x.on; });
         try { sessionStorage.setItem('sian-off', JSON.stringify(o)); } catch (e) { }
         var A = main.querySelector('#sc-all'); A.checked = n === L.length; A.indeterminate = n > 0 && n < L.length; main.querySelector('#sc-cnt').textContent = n + ' / ' + L.length;
@@ -124,6 +144,7 @@
         bands(c); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
         main.querySelector('.sc-sum').innerHTML = '<div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div><div class="sc-r">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut + c.dc > 0 ? '<div class="sc-r"><span>할인금액' + (c.cut && c.dc > 0 ? '<small>상품 할인 ' + won(c.cut) + ' + 회원 할인 ' + won(c.dc) + '</small>' : '') + '</span><b class="dc">' + Math.floor((c.cut + c.dc) / (c.prod + c.cut) * 100) + '% 할인 -' + won(c.cut + c.dc) + '</b></div>' : '') +
           '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 특수 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div>';
+        npShow();
         bt.disabled = !c.n; bt.textContent = '구매하기';   // 단추 하나, 선택한 상품만 주문(사용자 지시 2026-12-14)
       }
       function order(all) {

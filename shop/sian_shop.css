@@ -600,6 +600,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 /* 할인 표시(2026-12-14) */
 #sian-cart .sc-was{display:block;font-size:12.5px;color:#8d97a5;white-space:nowrap}#sian-cart .sc-was em{margin-left:5px;font-style:normal;font-weight:700;color:var(--s-red)}
 #sian-cart .sc-eq b.dc,#sian-cart .sc-r b.dc{color:var(--s-red)}#sian-cart .sc-r b{white-space:nowrap}
+#sian-cart .sc-npb{width:100%;display:flex;justify-content:center}#sian-cart .sc-npb iframe{border:0;width:100%;height:92px;display:block}#sian-cart .sc-nph{font-size:12.5px;color:var(--s-sub);text-align:center}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
