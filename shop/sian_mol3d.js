@@ -5,7 +5,7 @@
   var R = { H: .3, C: .46, N: .45, O: .45, F: .42, S: .56, P: .56, Cl: .54, Br: .58, I: .64, Si: .58 };
   var NM = { H: '수소', C: '탄소', O: '산소', N: '질소', S: '황', P: '인', F: '플루오린', Cl: '염소', Br: '브로민', I: '아이오딘', Si: '규소' };
   var DATA = {};
-  var get = function (cid) { return DATA[cid] || (DATA[cid] = fetch(window.SIAN.B + 'mol3d/' + cid + '.json').then(function (r) { if (!r.ok) throw new Error('mol3d ' + r.status); return r.json(); }).catch(function (e) { delete DATA[cid]; throw e; })); };
+  var get = function (cid) { return DATA[cid] || (DATA[cid] = window.SIAN.J('mol3d/' + cid + '.json').catch(function (e) { delete DATA[cid]; throw e; })); };
 
   function view(cv, m, zoom) {
     var ax = .38, ay = -.5, z = 1, drag = null, spin = true, vis = true, raf = 0, last = 0, rest = 0;   // 늘 천천히 돎(사용자 지시 2026-12-14): PC의 '움직임 줄이기' 설정이 켜져 있어도. 끌면 멈추고 놓은 뒤 1.5초에 다시 돎

@@ -21,7 +21,7 @@
     head.innerHTML = '<div class="s-ct"><h1>주문서 작성</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li class="on"><b>02</b>주문서 작성</li><li><b>03</b>주문 완료</li></ol></div>';
     f.parentNode.insertBefore(head, f);
     applyLock();   // 정보를 읽기 전에도 결제부터 막음
-    fetch(S.B + 'shop/cartinfo.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (I) {
+    S.J('shop/cartinfo.json').catch(function () { return {}; }).then(function (I) {
       var seen = {}, lims = [];
       [].slice.call(f.querySelectorAll('a[href*="product_no="]')).forEach(function (a) {
         var m = (a.getAttribute('href') || '').match(/product_no=(\d+)/), no = m && m[1], d = no && I[no];

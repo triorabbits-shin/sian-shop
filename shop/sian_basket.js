@@ -23,7 +23,7 @@
       e.innerHTML = '<b>장바구니가 비어 있습니다</b><span>필요한 시약을 검색해서 담아 주세요.</span><a href="' + S.search('') + '">시약 검색하기</a>';
       head.appendChild(e); document.documentElement.classList.add('sian-cart-empty'); return;
     }
-    fetch(S.B + 'shop/cartinfo.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (I) {
+    S.J('shop/cartinfo.json').then(function (I) {
       var hz = 0, hal = 0, ban = 0, lim = 0, ask = 0;
       items.forEach(function (b) {
         var a = b.querySelector('a[href*="product_no="], .prdName a'), m = a && (a.getAttribute('href') || '').match(/product_no=(\d+)|\/(\d+)\/category\//);
@@ -82,7 +82,7 @@
       '<div class="s-cib"><button type="button" data-doc="est">견적서 PDF</button></div>';
     head.appendChild(inst);
     inst.querySelector('[data-doc="est"]').onclick = function () {   // 견적서 PDF(sian_docs.js, 2026-12-12). 거래명세서는 주문내역에서만
-      Promise.all([S.docsLoad(), fetch(S.B + 'shop/cartinfo.json').then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (a) {
+      Promise.all([S.docsLoad(), S.J('shop/cartinfo.json').catch(function () { return {}; })]).then(function (a) {
         var X = a[0], rows = items.map(function (b) {
           // 카페24 장바구니의 금액(.sumPrice)은 이미 수량을 곱한 줄 합계. 수량은 '변경'을 누르기 전 값(서버 값)을 씀
           var i = b.querySelector('input[id^="quantity"]'), q = +((i && i.defaultValue) || 1), t = X.num((b.querySelector('.sumPrice strong') || b.querySelector('.price strong') || {}).textContent);

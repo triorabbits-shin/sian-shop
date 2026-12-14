@@ -115,7 +115,7 @@
     add('trailer<</Size ' + N + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF');
     return new Blob(parts, { type: 'application/pdf' });
   }
-  function loadSeal() { return new Promise(function (ok) { var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = (S.B || '') + 'shop/seal.png'; }); }
+  function loadSeal() { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = S.U('shop/seal.png'); }); }
 
   function make(kind, D) {   // -> Promise<Blob>
     var C = calc(shipRow(D.rows)), P = pagesOf(C.rows), n = 0; D.first = P.map(function (p) { var a = n; n += p.length; return a; });

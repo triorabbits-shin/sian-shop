@@ -11,7 +11,7 @@
       b.style.cssText = 'height:32px;padding:0 12px;border:1px solid #0f2747;border-radius:8px;background:#fff;color:#0f2747;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer';
       b.onclick = function (e) {
         e.preventDefault(); e.stopPropagation();
-        Promise.all([S.docsLoad(), fetch(S.B + 'shop/cartinfo.json').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+        Promise.all([S.docsLoad(), S.J('shop/cartinfo.json').catch(function () { return {}; }),
           doc || fetch(S.P + '/myshop/order/detail.html?order_id=' + no, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) { return new DOMParser().parseFromString(h, 'text/html'); })]).then(function (a) {
           var D = a[0].fromOrder(a[2], a[1]); if (!D || (no && D.order !== no)) throw new Error('주문 내용을 읽지 못함 ' + no);
           if (k[0] === 'stmt' && /취소/.test(D.state)) { S.toast('취소된 주문은 거래명세서를 받을 수 없습니다'); return; }

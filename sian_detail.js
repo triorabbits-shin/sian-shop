@@ -1,6 +1,6 @@
 /* 시약 상세 (카페24 상세설명용). 상세설명: <div id="sian-detail" data-pk="상품코드"></div><script src="https://triorabbits-shin.github.io/sian-shop/sian_detail.js"></script> */
 (function () {
-const BASE = 'https://triorabbits-shin.github.io/sian-shop/';
+const BASE = '/web/sian/';
 const DATA = BASE + 'data/';
 const ROOT = document.getElementById('sian-detail');
 if (!ROOT || ROOT.dataset.done) return;
@@ -23,7 +23,7 @@ function shard(key, n) { return crc32(key) % n; }
 
 function ws() { return ''; }
 function src() { return ''; }
-async function getJSON(rel, fresh) { const v = fresh ? Date.now() : ((MANIFEST && MANIFEST.files[rel]) || Date.now()); const r = await fetch(DATA + rel + '?v=' + v); if (!r.ok) throw new Error(rel + ' ' + r.status); return r.json(); }
+async function getJSON(rel, fresh) { const v = fresh ? Date.now() : ((MANIFEST && MANIFEST.files[rel]) || Date.now()); const r = await fetch(DATA + rel.replace(/\.json$/, '.txt') + '?v=' + v, { cache: fresh ? 'no-store' : 'force-cache' }); if (!r.ok) throw new Error(rel + ' ' + r.status); return r.json(); }
 function nameOf(pk) { return (NAMES[prefixOf(pk)] || {})[pk] || ['', '', 0]; }
 const ymd = s => /^\d{8}$/.test(s || '') ? `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6)}` : (s || '');
 const lines = s => (s || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -218,7 +218,7 @@ function draw() {
 (async () => {
   try {
     MANIFEST = await getJSON('manifest.json', true);
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'sian_detail.css?v=' + (MANIFEST.version || Date.now()); document.head.appendChild(css);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'sian_detail.css?v=8d43f0221e'; document.head.appendChild(css);
     const pre = prefixOf(CODE), n = MANIFEST.shards.product[pre];
     if (!n) { ROOT.textContent = ''; return; }
     const prod = await getJSON(`product/${pre}_${String(shard(CODE, n)).padStart(2, '0')}.json`);

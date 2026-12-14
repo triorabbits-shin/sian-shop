@@ -38,9 +38,9 @@
     var esc = S.esc, P = S.P, pk = holder.dataset.pk;
     var area = document.querySelector('.detailArea');
     if (!area) return;
-    fetch(S.B + 'shop/family/index.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (IX) {
+    S.J('shop/family/index.json').then(function (IX) {
       var key = IX.key[pk]; if (!key) return;
-      return fetch(S.B + 'shop/family/' + String(crc32(key) % IX.n).padStart(2, '0') + '.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (F) {
+      return S.J('shop/family/' + String(crc32(key) % IX.n).padStart(2, '0') + '.json').then(function (F) {
         var fam = F[key] || [], me = fam.filter(function (x) { return x.pk === pk; })[0]; if (!me) return;
         var has = function (x, f) { return (x.cls || '').indexOf(f) >= 0; };
         var BAN = has(me, 'BAN'), HAL = has(me, 'HAL'), STRICT = BAN;   // 2026-12-10 사용자 지시: 유해·환각물질도 여러 포장 담기, 확인은 결제할 때
@@ -76,7 +76,7 @@
         // 현 상품보다 싼 것만(사용자 지시 2026-12-13): 현 상품 용량으로 환산해 1% 이상 싼 포장. 판매가격 자체가 현 상품보다 낮은 포장은 뺌(사용자 지시 2026-12-14). 같은 값·비싼 것·환산할 수 없는 것(무게와 부피, 못 읽는 용량, 현 상품 가격 없음)은 뺌. 하나도 없으면 비교 없는 구매 상자
         var cheaper = function (x) { var a = vol(me.packing), v = vol(x.packing); return !!(me.price && x.price && x.price >= me.price && a && v && a[0] === v[0] && Math.round((me.price - x.price * a[1] / v[1]) / me.price * 100) >= 1); };
         var sizes = group.filter(function (x) { return x.pk === pk || (canBuy(x) && cheaper(x)); });   // 재고납기문의·재고없음·가격문의 등 당장 살 수 없는 상품은 빼고, 지금 보는 상품은 남김(사용자 지시 2026-12-13)
-        var img = S.B + 'shop/img/' + (me.state === '액체' ? 'liquid' : 'solid') + '.svg';
+        var img = S.U('shop/img/' + (me.state === '액체' ? 'liquid' : 'solid') + '.svg');
         var stockTxt = function (x) { return !x.price ? '재고납기문의' : (!x.ok || x.stock === '재고없음' ? '재고없음' : (/^\d/.test(x.stock) ? '재고 ' : '') + x.stock); };
         var ASK = me.price && me.stock === '재고납기문의';   // 덕산 Call 재고: 주문 대신 문의(사용자 결정 2026-11-26)
         // 배송안내: 공급사별 '○시 전 주문 시 오늘발송'(사용자 지시 2026-12-12). 재고가 없거나 납기문의면 오늘 발송이 안 되므로 따로, 택배 제한은 앞에 표시

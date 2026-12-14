@@ -6,7 +6,7 @@
     var esc = S.esc, P = S.P;
     document.documentElement.classList.add('sian-home');
     // 배너 = 3화면 롤링(sian_banner.js, 사용자 결정 2026-12-14). 홈 자료는 이 파일 안에 있음
-    var BN = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = S.B + 'shop/sian_banner.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    var BN = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = S.U('shop/sian_banner.js'); s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     // 받는 동안 바닥글이 위로 올라와 보이지 않게 자리를 잡아 둠
     var hold = document.getElementById('contents'); if (hold) hold.style.minHeight = '100vh';
     // 홈 자료(home.json과 같은 값)는 이 파일 안에 들어 있음: 따로 받으면 GitHub 새 연결에 약 3초(2026-12-14 측정)

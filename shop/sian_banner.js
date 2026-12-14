@@ -3,7 +3,7 @@
 window.SIAN=window.SIAN||{};window.SIAN.banner=function(box,H){
 var N0=function(k){var v=(H.stats.filter(function(x){return x[0]===k})[0]||['','0'])[1];return String(v).replace(/,/g,'')};
 /* 실사 느낌 시약병(banner_bottle/ 프로그램이 만든 그림, 사용자 결정 2026-12-14 '3안 가까이 찍은 시약병') */
-var BU=window.SIAN.B+'shop/banner/',bimg=function(n){return '<img src="'+BU+n+'.webp" alt="" draggable="false">'};
+var bimg=function(n){return '<img src="'+window.SIAN.U('shop/banner/'+n+'.webp')+'" alt="" draggable="false">'};
 var B=box,$=function(s,e){return (e||B).querySelector(s)},$$=function(s,e){return [].slice.call((e||B).querySelectorAll(s))},TM=[],at=function(ms,f){TM.push(setTimeout(f,ms))};
 /* 화면 구성: t = 아래 이름, ms = 머무는 시간 */
 var S=[{t:[['등록 시약',2000],['취급 메이커',3700],['MSDS 원문',1900],['유해 판정',2200]]},{t:[['국문 이름',1350],['영문 이름',1350],['CAS No.',1350],['동의어',1400],['다른 이름',1450]]},{t:[['학교·기관 후불',2300],['연구비카드',1600],['법인카드',1600],['무통장입금',1500]]}];
