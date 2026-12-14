@@ -152,11 +152,11 @@
     var a = b.querySelector('a[href*="product_no="], .prdName a'), m = a && (a.getAttribute('href') || '').match(/product_no=(\d+)|\/(\d+)\/category\//), o = (I || {})[m && (m[1] || m[2])] || {};
     var nm = o.nm || ((b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), pk = o.pack || '';
     if (pk && nm.slice(-pk.length) === pk) nm = nm.slice(0, -pk.length).trim();
-    return { name: nm, spec: pk };
+    return { name: nm, spec: pk, sup: (String(o.pk || '').match(/^(SJ|DJ|DSP)_/) || [''])[0] };   // sup = 공급사(배송비 건수)
   }
 
-  // 배송비는 모두 합쳐 한 줄: 배송비 | 건 | 1 | 단가 = 금액. 견적서·거래명세서의 항목과 금액은 같음 (사용자 지시 2026-12-13)
-  function shipRow(rows) { return rows.map(function (r) { return r.name === '배송비' && !r.qty ? Object.assign({}, r, { spec: '건', qty: 1, unit: r.sum }) : r; }); }
+  // 배송비는 모두 합쳐 한 줄: 배송비 | 건 | 공급사 수(사용자 지시 2026-12-14, 예: 두 곳이면 2) | 1건 단가 | 금액. 견적서·거래명세서의 항목과 금액은 같음 (사용자 지시 2026-12-13)
+  function shipRow(rows) { var n = Object.keys(rows.reduce(function (m, r) { if (r.sup) m[r.sup] = 1; return m; }, {})).length || 1; return rows.map(function (r) { return r.name === '배송비' && !r.qty ? Object.assign({}, r, { spec: '건', qty: n, unit: r.sum / n }) : r; }); }
 
   /* 받는 곳을 묻고 PDF로 저장 */
   function open(kind, D) {
