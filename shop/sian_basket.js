@@ -36,6 +36,8 @@
         return { b: b, ix: ix, ck: ck, q: q, qty: qty, sum: sum, d: d, href: a ? a.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), img: im && /\.(jpe?g|png|gif|webp)/i.test(im.src) ? im.src : '', opt: opt, id: String(B.basket_prd_no || no),
           ban: has('BAN'), hal: has('HAL'), lim: has('LIM'), ask: !!d && d.stock === '재고납기문의', hz: !!d && (d.hz === 'Y' || has('HAL') || has('BAN')), max: d && S.qmax ? S.qmax(d.stock) : 999, unit: B.product_sale_price || Math.round(sum / qty) };
       });
+      // 할인 = 소비자가 − 판매가(검색 목록의 취소선 가격과 같은 값) + 회원 할인(사용자 지시 2026-12-14). 소비자가를 모르거나 판매가보다 싸면 할인 없음
+      L.forEach(function (x) { x.was = x.sum ? Math.max(x.sum, (x.d && +x.d.was || 0) * x.qty) : 0; });
       L.forEach(function (x) { x.on = !off[x.id] && !x.ban && !x.ask; });
 
       // 수량: 재고 한도(사용자 지시 2026-12-11, SIAN.qmax: 50+ 무제한, 10- = 9, 숫자 = 그 수) 안에서 바꾸고 잠시 뒤 카페24에 저장(화면이 새로 열림)
@@ -60,7 +62,7 @@
           '<div class="sc-n">' + (T.length ? '<p class="sc-t">' + T.join('') + '</p>' : '') + '<a class="sc-nm" href="' + esc(x.href) + '">' + esc(x.name) + '</a>' + '<p class="sc-m">' + M.join(' | ') + '</p>' +
           (x.lim && d.lim ? '<p class="sc-m sc-lim"><b>용도제한</b> ' + esc(d.lim) + '</p>' : '') + '</div>' +
           '<span class="sc-q"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><input type="text" inputmode="numeric" value="' + x.qty + '" aria-label="수량"><button type="button" data-q="1" aria-label="수량 더하기">+</button></span>' +
-          '<div class="sc-p"><b>' + (x.sum ? won(x.sum) : '가격문의') + '</b>' + (x.qty > 1 && x.sum ? '<small>개당 ' + won(x.unit) + '</small>' : '') + '</div>' +
+          '<div class="sc-p">' + (x.was > x.sum ? '<span class="sc-was"><del>' + won(x.was) + '</del><em>' + Math.floor((x.was - x.sum) / x.was * 100) + '%</em></span>' : '') + '<b>' + (x.sum ? won(x.sum) : '가격문의') + '</b>' + (x.qty > 1 && x.sum ? '<small>개당 ' + won(x.unit) + '</small>' : '') + '</div>' +
           '<div class="sc-a"><button type="button" data-a="del" title="삭제" aria-label="삭제">×</button></div></li>';
       }
       function gk(x) { return x.d ? (x.hz ? 'hz' : 'ok') : 'etc'; }
@@ -73,7 +75,7 @@
       // 결제 상자·견적서는 선택한 상품 기준(사용자 지적 2026-12-14). 전부 선택 = 카페24 금액 그대로, 일부 선택 = 상품 금액 합 + 배송비(공급사마다 같은 금액이라 건당 x 공급사 수), 할인은 금액 비율
       // ship null = 우리 자료에 없는 상품이 섞여 계산할 수 없음(주문서에서 계산)
       var calc = function () {
-        var X = L.filter(function (x) { return x.on; }), all = X.length === L.length, p = X.reduce(function (t, x) { return t + x.sum; }, 0), k = nsup(X), r = { X: X, all: all, n: X.length, cnt: X.reduce(function (t, x) { return t + x.qty; }, 0), ns: k };
+        var X = L.filter(function (x) { return x.on; }), all = X.length === L.length, p = X.reduce(function (t, x) { return t + x.sum; }, 0), k = nsup(X), r = { X: X, all: all, n: X.length, cnt: X.reduce(function (t, x) { return t + x.qty; }, 0), ns: k, cut: X.reduce(function (t, x) { return t + x.was - x.sum; }, 0) };
         if (all) { r.prod = prod; r.ship = ship; r.dc = dc; r.pay = pay; return r; }
         r.prod = p; r.ship = !X.length || !ship ? 0 : ns && k && ship % ns === 0 ? ship / ns * k : null; r.dc = dc > 0 && prod ? Math.round(dc * p / prod) : 0; r.pay = p + (r.ship || 0) - r.dc; return r;
       };
@@ -82,10 +84,10 @@
       var bands = function (c) {
         var u = !ship ? 0 : ns && c.ns && ship % ns === 0 ? ship / ns : null, seen = {}, left = c.dc, K = ['hz', 'ok', 'etc'].filter(function (k) { return main.querySelector('.sc-g.' + k); }), last = K.filter(function (k) { return c.X.some(function (x) { return gk(x) === k; }); }).pop();
         K.forEach(function (k) {
-          var X = c.X.filter(function (x) { return gk(x) === k; }), p = X.reduce(function (t, x) { return t + x.sum; }, 0), a = 0, b = 0, o = {};
+          var X = c.X.filter(function (x) { return gk(x) === k; }), p = X.reduce(function (t, x) { return t + x.sum; }, 0), wp = X.reduce(function (t, x) { return t + x.was; }, 0), a = 0, b = 0, o = {};
           X.forEach(function (x) { var m = x.d && (/^(SJ|DJ|DSP)_/.exec(x.d.pk) || [])[1]; if (m && !o[m]) { o[m] = 1; if (seen[m]) b++; else a++; } }); Object.keys(o).forEach(function (m) { seen[m] = 1; });
           var d = k === last ? left : c.prod ? Math.round(c.dc * p / c.prod) : 0; left -= d; if (!X.length) d = 0;
-          var sh = (u || 0) * a, h = '<span>상품금액 <b>' + won(p) + '</b></span>' + (d > 0 ? '<i>−</i><span>할인 <b>' + won(d) + '</b></span>' : '');
+          var sh = (u || 0) * a, h = '<span>상품금액 <b>' + won(wp) + '</b></span>' + (wp - p + d > 0 ? '<i>−</i><span>할인 <b class="dc">' + won(wp - p + d) + '</b></span>' : '');
           if (X.length) h += '<i>+</i><span>배송비 <b>' + (u == null ? '주문서에서 계산' : won(sh)) + '</b>' + (u == null ? '' : '<small>' + (a ? '특수 포장 ' + a + '개' : '') + (a && b ? ', ' : '') + (b ? b + '개는 위 상품과 함께 발송' : '') + '</small>') + '</span>';
           main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = h + '<i>=</i><span>주문금액 <b class="z">' + won(p - d + sh) + '</b></span>';
         });
@@ -123,7 +125,7 @@
         main.querySelectorAll('.sc-g').forEach(function (g) { var k = [].slice.call(g.querySelectorAll('.sc-ck')), m = k.filter(function (e) { return e.checked; }).length, h = g.querySelector('.sc-gk'); h.checked = m === k.length; h.indeterminate = m > 0 && m < k.length; });
         var c = calc(), nb = head.querySelector('.sc-nbox'), bt = main.querySelector('.sc-o'); if (nb) nb.textContent = c.ns || ns;
         bands(c); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
-        main.querySelector('.sc-sum').innerHTML = '<div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div><div class="sc-r">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod) + '</b></div>' + (c.dc > 0 ? '<div class="sc-r">할인<b>-' + won(c.dc) + '</b></div>' : '') +
+        main.querySelector('.sc-sum').innerHTML = '<div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div><div class="sc-r">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut + c.dc > 0 ? '<div class="sc-r"><span>할인금액' + (c.cut && c.dc > 0 ? '<small>상품 할인 ' + won(c.cut) + ' + 회원 할인 ' + won(c.dc) + '</small>' : '') + '</span><b class="dc">' + Math.floor((c.cut + c.dc) / (c.prod + c.cut) * 100) + '% 할인 -' + won(c.cut + c.dc) + '</b></div>' : '') +
           '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 특수 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div>';
         bt.disabled = !c.n; bt.textContent = '구매하기';   // 단추 하나, 선택한 상품만 주문(사용자 지시 2026-12-14)
       }
