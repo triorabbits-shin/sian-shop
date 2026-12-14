@@ -7,7 +7,7 @@
     document.documentElement.classList.add('sian-home');
     // 배너 = 3화면 롤링(sian_banner.js, 사용자 결정 2026-12-14). home.json과 같이 받음
     var BN = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = S.B + 'shop/sian_banner.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-    fetch(S.B + 'shop/home.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (H) {
+    fetch(S.B + 'shop/home.json?v=' + Math.floor(Date.now() / 6e5)).then(function (r) { return r.json(); }).then(function (H) {
       /* 홈 (사용자 결정 2026-12-07, 시안 2 '인기 먼저'): 메이커 영역 없앰. 3화면 롤링 배너(2026-12-14, 예전 남색 머리·TOP 5 대신) -> 인기 시약 카드 -> 주문 과정(일반/유해 나란히) -> 장점 | 결제. 이모티콘 대신 선 아이콘 */
       var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
       var sv = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
