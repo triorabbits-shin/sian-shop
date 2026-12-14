@@ -833,7 +833,7 @@ html:has(#sian-cpk:not([hidden])) #sian-rail .s-side{max-height:calc(100vh - 175
 .s-m3t button[aria-pressed=true]{background:var(--s-blue);color:#fff}
 #sian-detail .s-pp .ptiles .pf.im.m3 .v{padding-right:92px;overflow-wrap:anywhere}
 #sian-detail .s-pp .ptiles .pf.im.m3on img{display:none}
-.s-m3w{position:relative;flex:1;min-height:150px;margin:4px -8px -6px}
+.s-m3w{position:relative;flex:1;min-height:150px;margin:4px -8px -6px;border-radius:10px;background:radial-gradient(circle at 50% 42%,#fff 0,#eef6ff 55%,#dcebff 100%)}
 .s-m3w canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .s-m3w canvas:active,#sian-m3 canvas:active{cursor:grabbing}
 .s-m3w small{position:absolute;left:8px;bottom:4px;font-size:11px;color:#7b8797;pointer-events:none}
@@ -842,7 +842,7 @@ html:has(#sian-cpk:not([hidden])) #sian-rail .s-side{max-height:calc(100vh - 175
 #sian-m3 .b{width:min(720px,100%);max-height:100%;background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 #sian-m3 .h{background:var(--s-navy,#0f2747);color:#fff;padding:10px 10px 10px 18px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
 #sian-m3 .h small{font-weight:400;opacity:.85;margin-left:6px}#sian-m3 .h button{border:0;background:none;color:#fff;font-size:20px;width:36px;height:36px;cursor:pointer}
-#sian-m3 canvas{display:block;width:100%;height:min(440px,60vh);background:#f6f9fd;cursor:grab;touch-action:none}
+#sian-m3 canvas{display:block;width:100%;height:min(440px,60vh);background:radial-gradient(circle at 50% 42%,#fff 0,#eef6ff 55%,#d6e7ff 100%);cursor:grab;touch-action:none}
 #sian-m3 .f{padding:10px 18px 14px;border-top:1px solid #e3e7ee;font-size:13px;color:#4a5566;display:flex;flex-wrap:wrap;gap:4px 14px}
 #sian-m3 .f i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}#sian-m3 .f em{font-style:normal;width:100%;color:#6b7685;font-size:12.5px}
 @media(max-width:900px){.s-m3t{position:static;align-self:flex-start;margin-top:6px}#sian-detail .s-pp .ptiles .pf.im.m3 .v{padding-right:0}.s-m3w{margin:4px -10px -6px}.s-m3w small{bottom:34px}}
