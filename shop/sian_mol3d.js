@@ -8,7 +8,7 @@
   var get = function (cid) { return DATA[cid] || (DATA[cid] = fetch(window.SIAN.B + 'mol3d/' + cid + '.json').then(function (r) { if (!r.ok) throw new Error('mol3d ' + r.status); return r.json(); }).catch(function (e) { delete DATA[cid]; throw e; })); };
 
   function view(cv, m, zoom) {
-    var ax = .38, ay = -.5, z = 1, drag = null, spin = !window.matchMedia('(prefers-reduced-motion: reduce)').matches, vis = true;
+    var ax = .38, ay = -.5, z = 1, turn = 0, drag = null, spin = !window.matchMedia('(prefers-reduced-motion: reduce)').matches, vis = true;
     var A = m.a.map(function (a) { return { e: a[0], x: a[1], y: a[2], z: a[3], h: Math.hypot(a[1], a[3]), r: R[a[0]] || .5 }; });
     var RH = Math.max.apply(0, A.map(function (a) { return Math.hypot(a.h, a.y) + a.r; }));
     var draw = function () {
@@ -44,7 +44,7 @@
     if (zoom) cv.addEventListener('wheel', function (e) { e.preventDefault(); z = Math.min(4, Math.max(.6, z * (e.deltaY < 0 ? 1.1 : .9))); draw(); }, { passive: false });
     if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);
     if (window.IntersectionObserver) new IntersectionObserver(function (E) { var was = vis; vis = E[E.length - 1].isIntersecting; if (vis && !was) loop(); }).observe(cv);
-    var loop = function () { if (!cv.isConnected || !spin || !vis) return; ay += .008; draw(); requestAnimationFrame(loop); };
+    var loop = function () { if (!cv.isConnected || !spin || !vis) return; if ((turn += .008) > 6.28) return;   /* 한 바퀴 돌고 멈춤(배터리) */ ay += .008; draw(); requestAnimationFrame(loop); };
     draw(); loop();
   }
 
@@ -64,12 +64,12 @@
   var fail = function () { window.SIAN.toast('3D 자료를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); };
   window.SIAN.mol3d = {
     // 구조식 칸(.pf.im) 안에서 구조식 그림 자리에 3D를 보임
-    show: function (box, cid, name, f) {
+    show: function (box, cid, name, f, quiet) {
       return get(cid).then(function (m) {
         if (box.querySelector('.s-m3w')) return;
         var w = document.createElement('div'); w.className = 's-m3w'; w.innerHTML = '<canvas aria-label="분자 3D 모양"></canvas><small>계산한 모양</small><button type="button">⤢ 크게</button>';
         box.appendChild(w); box.classList.add('m3on'); view(w.querySelector('canvas'), m, false); w.querySelector('button').onclick = function () { big(cid, name, f); };
-      }).catch(function (e) { fail(); throw e; });
+      }).catch(function (e) { if (!quiet) fail(); throw e; });
     },
     hide: function (box) { var w = box.querySelector('.s-m3w'); if (w) w.remove(); box.classList.remove('m3on'); }
   };

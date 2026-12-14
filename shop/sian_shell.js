@@ -39,6 +39,8 @@
   window.SIAN.esc = esc;
   // 검색어는 q로 넘김(2026-12-14): keyword로 넘기면 카페24가 화면에 안 쓰는 자체 검색을 돌려 첫 응답이 약 1초(q는 약 0.3초). 예전 주소·바깥 링크의 keyword도 그대로 읽음
   window.SIAN.search = function (q) { return P + '/product/search.html?q=' + encodeURIComponent(q); };
+  // 화면이 열리면 주소 글자만 keyword로 바꿔 둠(서버 요청 없음): 브라우저에 저장된 예전 검색 프로그램도 읽고, 카페24 통계·주소 공유도 예전 꼴 그대로. 새로고침하면 예전처럼 동작
+  (function () { var p = new URLSearchParams(location.search), q = p.get('q'); if (q && !p.get('keyword') && /\/product\/search\.html$/.test(location.pathname)) { p.delete('q'); p.set('keyword', q); try { history.replaceState(history.state, '', location.pathname + '?' + p.toString() + location.hash); } catch (e) { } } })();
   window.SIAN.kw = function () { var p = new URLSearchParams(location.search); return p.get('q') || p.get('keyword') || ''; };
   // 검색어 길이(사용자 지시 2026-12-11): 한글이 있으면 1글자 이상, 영문만·숫자만(또는 섞임)은 2글자 이상일 때만 검색(띄어쓰기는 세지 않음, 예: 7·a는 검색 안 함, 물·a1은 검색).
   // 모자라면 보내지 않고 안내. 쇼핑몰 모든 검색창(keyword 입력칸)에 적용
@@ -491,11 +493,14 @@
         return M3P = M3P || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = B + 'shop/sian_mol3d.js'; s.onload = ok; s.onerror = function () { M3P = null; s.remove(); no(new Error('mol3d')); }; document.head.appendChild(s); }); };
       t.addEventListener('pointerenter', function () { pre().catch(function () { }); }, { once: true });
       b[0].onclick = function () { set(0); if (window.SIAN.mol3d) window.SIAN.mol3d.hide(box); };
-      b[1].onclick = function () {
+      var go3 = function (quiet) {
         var ti = document.querySelector('#sian-pd .s-info div:nth-child(3) b'), nm = ti ? ti.textContent.trim() : ''; set(1);
         box.classList.add('m3wait'); pre()
-          .then(function () { if (b[1].getAttribute('aria-pressed') === 'true') return window.SIAN.mol3d.show(box, m[1], nm, v.innerHTML); }).catch(function () { set(0); if (!window.SIAN.mol3d) window.SIAN.toast('3D 보기를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }).then(function () { box.classList.remove('m3wait'); });
+          .then(function () { if (b[1].getAttribute('aria-pressed') === 'true') return window.SIAN.mol3d.show(box, m[1], nm, v.innerHTML, quiet); }).catch(function () { set(0); if (!window.SIAN.mol3d && !quiet) window.SIAN.toast('3D 보기를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }).then(function () { box.classList.remove('m3wait'); });
       };
+      b[1].onclick = function () { go3(false); };
+      // 처음부터 3D로 보임(사용자 지시 2026-12-14). 이 칸이 화면 가까이 올 때 받으므로 페이지 여는 속도와 무관. 못 받으면 안내 없이 구조식
+      if (window.IntersectionObserver) { var io = new IntersectionObserver(function (E) { if (!E.some(function (x) { return x.isIntersecting; })) return; io.disconnect(); go3(true); }, { rootMargin: '300px' }); io.observe(box); } else go3(true);
     });
   };
   window.SIAN.propsMove = function () { propsMove(); msdsTop(); emptyFix(); banFix(); molBtn(); };
