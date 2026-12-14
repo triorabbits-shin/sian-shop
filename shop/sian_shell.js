@@ -318,7 +318,8 @@
               '<span class="s-cpu">' + won(x.unit) + ' / 개</span>' +
               '<span><span class="s-cpq"><button type="button" data-cq="-1" data-i="' + i + '"' + (x.qty <= 1 ? ' disabled' : '') + '>−</button><b>' + x.qty + '</b><button type="button" data-cq="1" data-i="' + i + '">+</button></span><button type="button" class="s-cpd" data-cd="' + i + '">삭제</button></span>' +
               '<b class="s-cpm">' + won(x.sum) + '</b></div>'; }).join('') + '</div>' +
-          '') +   // 상품금액·배송비·결제예정 칸은 뺌(사용자 지시 2026-12-07)
+          // 총합계 = 카페24 결제예정금액(배송비 포함) 한 줄(사용자 지시 2026-12-14). 상품금액·배송비를 나눈 칸은 뺌(2026-12-07)
+          '<div class="s-cptot"><span>총 합계금액' + (ship ? '<small>배송비 ' + won(ship) + ' 포함</small>' : '') + '</span><b>' + won(tot || goods + ship) + '</b></div>') +
           '<div class="s-cpb"><a href="' + P + '/order/basket.html">장바구니 상세보기</a>' + (L.length ? '<a class="o" href="' + P + '/order/basket.html#sian-order">주문하기</a>' : '') + '</div>' +
           '<div class="s-cpf"><button type="button" class="s-cpfold"><i>▴</i>장바구니 상품보기 접기</button></div>';   // 2026-12-10 사용자 지시
         POP._L = L; if (!POP.hidden) place();
