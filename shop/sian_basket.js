@@ -128,7 +128,7 @@
         // 같은 차례에 새 창을 열어야 팝업이 막히지 않으므로 기다렸다가(동기) 넘김
         EC$.ajax({ type: 'POST', url: S.P + '/exec/front/order/basket/', async: false, data: { command: 'select_delete', checked_product: val, delvtype: window.sBasketDelvType || 'A' }, dataType: 'json', success: function (d) { ok = !(d && d.result < 0); } });
         var win = null, op = window.open, end = function () { S.npRestore().then(function () { location.reload(); }); };
-        if (!ok) { end(); return; }
+        if (!ok) { localStorage.removeItem('sian-np-keep'); S.toast('네이버페이로 넘기지 못했습니다. 잠시 뒤 다시 눌러 주세요'); setTimeout(function () { location.reload(); }, 1500); return; }   // 빼지 못했으므로 다시 담지 않음(수량이 두 배가 되지 않게)
         window.open = function () { win = op.apply(window, arguments); return win; };
         try { Basket.orderNaverCheckout(); } finally { window.open = op; }
         if (window.bIsMobile) return;   // 같은 창이 네이버로 감 -> 돌아왔을 때 되돌림(npBack)
@@ -148,7 +148,7 @@
           npf.srcdoc = '<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;display:flex;justify-content:center;overflow:hidden}#NaverChk_Button{zoom:1.16}@media(min-width:297px){#NaverChk_Button{zoom:1.26}}</style><div id="NaverChk_Button"></div><script src="https://checkout.naver.com/customer/js/checkoutButton.js"><\/script><script>nhn.CheckoutButton.apply({EMBED_ID:"NaverChk_Button",BUTTON_KEY:"5C4CBD72-B483-406D-B8AF-4BD378D89F35",TYPE:"A",COLOR:"1",COUNT:"1",ENABLE:"Y",BUY_BUTTON_HANDLER:function(){parent.SIAN_NPAY();return false},"":""})<\/script>';
           npBox.appendChild(npf);
         }
-        npBox.hidden = !ok; npHint.hidden = ok || member || !X.length || X.every(npSafe) || !L.some(npSafe); });
+        npBox.hidden = !ok; npHint.hidden = ok || member || !X.length || X.every(npSafe) || !L.some(npSafe);
         npb.hidden = npBox.hidden && npHint.hidden;
       };
 
