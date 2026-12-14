@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"a3aa97b4c6","shop/sian_basket.js":"b942e3a2ce","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"44b2f07573","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"e1e93acc21","shop/sian_pdetail.js":"9223322b2b","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"7cdcce35e5","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"a3aa97b4c6","shop/sian_basket.js":"fc5a2d2814","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"44b2f07573","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"859a8bb9e9","shop/sian_pdetail.js":"9223322b2b","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"7879bdce5a","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -186,10 +186,14 @@
       if (!g.length) return { fee: 0, note: '' }; if (u == null) return { fee: null, note: '주문서에서 계산' };
       return { fee: u * a, note: a && b ? '시약용 포장 ' + a + '개, ' + b + '개는 함께 발송' : a ? '시약용 포장 ' + a + '개' : b ? b + '개는 위 상품과 함께 발송' : '' }; });
   };
-  // 묶음 계산식: 상품금액 − 할인 + 배송비 = 주문금액(사용자 지시 2026-12-14). w 소비자가 합, d 할인, p 할인한 금액, s = shipSplit 한 묶음
-  window.SIAN.eqRow = function (w, d, p, s) {
+  // 회원 추가 할인율(사용자 결정 2026-12-14: 5%). 화면 표시용이고 실제 할인은 카페24 회원등급 설정(관리자 > 고객 > 회원등급)이 함 -> 오픈 때 카페24도 같은 값으로(지금 3%, 최대 5,000원). 10원 미만 버림
+  window.SIAN.MEMBER_RATE = 5;
+  window.SIAN.memberCut = function (p) { return Math.floor(p * window.SIAN.MEMBER_RATE / 1000) * 10; };
+  window.SIAN.rateOf = function (d, p) { var v = p ? Math.round(d / p * 1000) / 10 : 0; return v && Math.abs(v - window.SIAN.MEMBER_RATE) < .1 ? window.SIAN.MEMBER_RATE : v; };
+  // 묶음 계산식: 상품금액 − 할인 + 배송비 = 주문금액(사용자 지시 2026-12-14). w 소비자가 합, d 할인, p 할인한 금액, s = shipSplit 한 묶음, m 회원 추가 할인(p에서 이미 뺀 값)
+  window.SIAN.eqRow = function (w, d, p, s, m) {
     var won = function (n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }, f = s && s.fee;
-    return '<span>상품금액 <b>' + won(w) + '</b></span>' + (d ? '<i>−</i><span>할인 <b class="dc">' + won(d) + '</b></span>' : '') + (s ? '<i>+</i><span>배송비' + (f != null ? ' <b>' + won(f) + '</b>' : '') + (s.note ? ' <small>(' + s.note + ')</small>' : '') + '</span>' : '') + '<i>=</i><span>주문금액 <b class="z">' + won(p + (f || 0)) + '</b></span>';
+    return '<span>상품금액 <b>' + won(w) + '</b></span>' + (d ? '<i>−</i><span>할인 <b class="dc">' + won(d) + '</b></span>' : '') + (m ? '<i>−</i><span>회원 할인 <b class="mb">' + won(m) + '</b></span>' : '') + (s ? '<i>+</i><span>배송비' + (f != null ? ' <b>' + won(f) + '</b>' : '') + (s.note ? ' <small>(' + s.note + ')</small>' : '') + '</span>' : '') + '<i>=</i><span>주문금액 <b class="z">' + won(p + (f || 0)) + '</b></span>';
   };
   window.SIAN.addCart = function (items) {
     var hasCart = /(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie);

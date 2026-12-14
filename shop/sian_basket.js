@@ -86,8 +86,8 @@
         var SP = S.shipSplit(K.map(function (k) { return c.X.filter(function (x) { return gk(x) === k; }).map(function (x) { return x.d ? x.d.pk : ''; }); }), c.ship);
         K.forEach(function (k, n) {
           var X = c.X.filter(function (x) { return gk(x) === k; }), p = X.reduce(function (t, x) { return t + x.sum; }, 0), wp = X.reduce(function (t, x) { return t + x.was; }, 0);
-          var d = !X.length ? 0 : k === last ? left : c.prod ? Math.round(c.dc * p / c.prod) : 0; left -= d; d += wp - p;
-          main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = S.eqRow(wp, d, wp - d, SP[n]);
+          var d = !X.length ? 0 : k === last ? left : c.prod ? Math.round(c.dc * p / c.prod) : 0; left -= d;
+          main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = S.eqRow(wp, wp - p, p - d, SP[n], d);
         });
       };
       // 위쪽 안내(사용자 지시 2026-12-14): 담긴 상품에 맞는 줄만. 빨강 = 주문 전에 꼭 볼 것, 파랑 = 결제·서류·배송
@@ -108,7 +108,7 @@
       main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button></div>' +
         group('hz', '유해화학물질') +
         group('ok', '일반시약') + group('etc', '기타 상품') + '</div>' +
-        '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o" data-a="order"></button><a class="sc-est" href="#none" data-a="est">견적서 PDF 받기</a><div class="sc-np" hidden></div></div></aside>';
+        '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><div class="sc-mx" hidden></div><p class="sc-mt" hidden>회원은 ' + S.MEMBER_RATE + '% 추가 할인이 적용됩니다.</p><a class="sc-est" href="#none" data-a="est">견적서 PDF 받기</a><div class="sc-np" hidden></div></div></aside>';
 
       // 네이버페이(사용자 지시 2026-12-14, 실제 네이버 주문 화면으로 확인): 우리 주문서를 거치지 않아 본인인증·사업자 확인을 못 받음 -> 유해·19세·용도제한·판매금지·문의 상품을 골랐으면 안 보임.
       // 카페24는 선택칸을 보지 않고 장바구니 전체를 넘기되 분류 159(유해화학물질, 네이버페이 안 함) 상품만 빼 줌 -> 선택을 푼 상품이 모두 분류 159일 때만 보임(그래야 고른 것 = 넘어가는 것).
@@ -143,17 +143,26 @@
         main.querySelectorAll('.sc-g').forEach(function (g) { var k = [].slice.call(g.querySelectorAll('.sc-ck')), m = k.filter(function (e) { return e.checked; }).length, h = g.querySelector('.sc-gk'); h.checked = m === k.length; h.indeterminate = m > 0 && m < k.length; });
         var c = calc(), nb = head.querySelector('.sc-nbox'), bt = main.querySelector('.sc-o'); if (nb) nb.textContent = c.ns || ns;
         bands(c); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
-        main.querySelector('.sc-sum').innerHTML = '<div class="sc-hd">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut + c.dc > 0 ? '<div class="sc-r"><span>할인금액' + (c.cut && c.dc > 0 ? '<small>상품 할인 ' + won(c.cut) + ' + 회원 할인 ' + won(c.dc) + '</small>' : '') + '</span><b class="dc">' + Math.floor((c.cut + c.dc) / (c.prod + c.cut) * 100) + '% 할인 -' + won(c.cut + c.dc) + '</b></div>' : '') +
-          '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>';
+        main.querySelector('.sc-sum').innerHTML = '<div class="sc-hd">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut > 0 ? '<div class="sc-r">할인금액<b class="dc">' + Math.floor(c.cut / (c.prod + c.cut) * 100) + '% 할인 -' + won(c.cut) + '</b></div>' : '') +
+          (c.dc > 0 ? '<div class="sc-r">회원 추가 할인<b class="mb">' + S.rateOf(c.dc, c.prod) + '% 할인 -' + won(c.dc) + '</b></div>' : '') +
+          '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>' + (c.dc > 0 ? '<p class="sc-sv">총 ' + won(c.cut + c.dc) + ' 할인받았습니다</p>' : '');
         npShow();
-        bt.disabled = !c.n; bt.textContent = '구매하기';   // 단추 하나, 선택한 상품만 주문(사용자 지시 2026-12-14)
+// 구매 단추(사용자 결정 2026-12-14): 로그인 전에 일반시약만 고르면 [비회원으로 구매하기](로그인 화면 없이 주문서로) 위, 회원 금액 상자 아래. 그 밖(로그인 회원, 유해화학물질을 고름)은 [구매하기] 하나
+        var two = !member && c.n && c.X.every(function (x) { return gk(x) === 'ok'; }) && c.prod > 0, mx = main.querySelector('.sc-mx'), mc = S.memberCut(c.prod);
+        bt.disabled = !c.n; bt.dataset.a = two ? 'guest' : 'order'; bt.innerHTML = two ? '비회원으로 구매하기<span>' + won(c.pay) + '</span>' : '구매하기';
+        mx.hidden = !two; main.querySelector('.sc-mt').hidden = two || member || !c.n;
+        mx.innerHTML = two ? '<div class="a">회원 ' + S.MEMBER_RATE + '% 추가 할인<em>-' + won(mc) + '</em></div><div>회원 결제금액<strong>' + won(c.pay - mc) + '</strong></div><button type="button" class="sc-o" data-a="order">회원으로 구매하기</button><p>로그인하면 바로 적용됩니다. <a href="' + S.P + '/member/agreement.html">회원가입</a></p>' : '';
       }
-      function order(all) {
+      function order(all, guest) {
         var X = all ? L : L.filter(function (x) { return x.on; }); if (!X.length) { S.toast('주문할 상품을 선택해 주세요'); return; }
         if (X.some(function (x) { return x.ban; })) { S.toast('판매하지 않는 물질이 있습니다. 삭제하거나 선택을 풀고 주문해 주세요'); return; }
         if (X.some(function (x) { return x.ask; })) { S.toast('재고납기문의 상품이 있습니다. 선택을 풀고 주문해 주세요'); return; }
         if (dirty || busy) { S.toast('수량을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요'); save(); return; }
-        if (all) { var b = document.querySelector('a[onclick*="Basket.orderAll"]'); Basket.orderAll(b); } else Basket.orderSelectBasket(document.querySelector('a[onclick*="Basket.orderSelectBasket"]'));
+var b = document.querySelector('a[onclick*="Basket.' + (all ? 'orderAll' : 'orderSelectBasket') + '"]');
+        if (guest) {   // 카페24가 로그인 화면 대신 갈 주소를 단추의 link-login에서 읽음 -> 주문서 주소(뒤에 붙는 값은 # 뒤로 보냄)
+          b = b.cloneNode(false); b.setAttribute('link-login', S.P + '/order/orderform.html?basket_type=all_buy' + (window.sBasketDelvType ? '&delvtype=' + window.sBasketDelvType : '') + '#');
+        }
+        if (all) Basket.orderAll(b); else Basket.orderSelectBasket(b);
       }
       window.SIAN_CART_ORDER = order;
       main.addEventListener('change', function (e) {
@@ -170,7 +179,7 @@
         if (a === 'del') Basket.deleteBasketItem(x.ix);
         else if (a === 'wish') BasketNew.moveWish(x.ix);
         else if (a === 'dels') { if (L.some(function (y) { return y.on; })) Basket.deleteBasket(); else S.toast('삭제할 상품을 선택해 주세요'); }
-        else if (a === 'order') order(calc().all); else if (a === 'est') est();
+        else if (a === 'order' || a === 'guest') order(calc().all, a === 'guest'); else if (a === 'est') est();
       });
       sync(); window.SIAN_CART_READY = 1;
     });
