@@ -34,6 +34,8 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-go{position:fixed;left:0;top:0;height:3px;width:100%;z-index:2147483600;background:linear-gradient(90deg,#1d5fd1,#5fa0ff,#1d5fd1);background-size:200% 100%;transform-origin:0 0;animation:siango 1.6s cubic-bezier(.1,.7,.3,1) forwards}@keyframes siango{from{transform:scaleX(.05)}to{transform:scaleX(.9)}}html.s-going .s-search button,html.s-going form.srch button{opacity:.6}html.s-going{cursor:progress}
 #sian-dim{position:fixed;inset:0;z-index:999;background:rgba(15,28,48,.45);animation:siandim .2s}@keyframes siandim{from{opacity:0}}
 #sian-cpop.unf{animation:sianunf .35s cubic-bezier(.2,.7,.2,1)}@keyframes sianunf{from{clip-path:inset(-4px -50px 100% -50px)}to{clip-path:inset(-4px -50px -60px -50px)}}
+/* 담은 뒤 펼침(사용자 지시 2026-12-14): 화면 아래까지 길게. --t = 창 위쪽 자리(cartDim) */
+#sian-cpop.unf:not([hidden]){display:flex;flex-direction:column;max-height:calc(100vh - var(--t,80px) - 30px);max-height:calc(100dvh - var(--t,80px) - 30px)}#sian-cpop.unf .s-cpl{max-height:none;flex:0 1 auto;min-height:120px;align-content:start}#sian-cpop.unf>:not(.s-cpl){flex-shrink:0}
 #sian-cpop.nocb{width:min(360px,calc(100vw - 16px));border-radius:12px}#sian-cpop.nocb::after{display:none}
 #sian-cpop .s-cph{border-radius:10px 0 0 0}#sian-cpop[hidden]{display:none}
 #sian-cpop::after{content:"";position:absolute;top:-2px;right:0;width:var(--cw,60px);height:4px;background:#f7f9fc}
