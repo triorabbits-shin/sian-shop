@@ -552,17 +552,18 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart .sc-load{grid-column:1/-1;text-align:center;color:var(--s-sub);padding:70px 0}
 #sian-cart p,#sian-cart h2,#sian-cart ul{margin:0;padding:0;list-style:none}
 #sian-cart button{font-family:inherit;cursor:pointer}
-#sian-cart input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:18px;height:18px;min-width:0;margin:0;padding:0;accent-color:var(--s-navy);background:none;border:0;flex:none}
+#sian-cart input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;min-width:0;margin:0;padding:0;border:1.5px solid #b9c2ce;border-radius:50%;background:#fff center/12px no-repeat;cursor:pointer;flex:none}
+#sian-cart input[type=checkbox]:checked{background-color:var(--s-blue);border-color:var(--s-blue);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l2.6 2.6L10 3.3'/%3E%3C/svg%3E")}
+#sian-cart input[type=checkbox]:indeterminate{border-color:var(--s-blue);background-image:linear-gradient(var(--s-blue),var(--s-blue));background-size:9px 2px}
 #sian-cart .sc-bar{display:flex;align-items:center;gap:14px;padding:4px 2px 12px}
 #sian-cart .sc-bar label{display:flex;align-items:center;gap:8px;font-weight:700}
 #sian-cart .sc-bar button{border:0;background:none;padding:0;color:var(--s-sub);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #sian-cart .sc-g{border:1px solid #dfe4ea;border-radius:14px;background:#fff;margin:0 0 16px;overflow:hidden}
 #sian-cart .sc-g h2{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;background:#f6f8fc;border-bottom:1px solid #e6eaf0;font-size:15px;font-weight:700;color:var(--s-text)}
 #sian-cart .sc-g h2 label{display:flex;align-items:center;gap:16px}
-#sian-cart .sc-g h2 span{font-size:13px;font-weight:400;color:var(--s-sub)}#sian-cart .sc-g h2 span b{color:var(--s-text)}
 #sian-cart .sc-g.hz{border-color:#ecc9c9}#sian-cart .sc-g.hz h2{background:#fff5f5;border-color:#f3d6d6;color:#b42323}
 #sian-cart .sc-gn{padding:10px 20px;background:#fffafa;border-bottom:1px solid #f3dede;font-size:13px;color:#4a5566}
-#sian-cart .sc-i{display:grid;grid-template-columns:18px 72px minmax(0,1fr) 104px minmax(92px,auto) 20px;gap:4px 13px;align-items:center;padding:16px 20px;border-top:1px solid #eceff4;position:relative;margin:0}
+#sian-cart .sc-i{display:grid;grid-template-columns:20px 72px minmax(0,1fr) 112px minmax(92px,auto) 20px;gap:4px 13px;align-items:center;padding:16px 20px;border-top:1px solid #eceff4;position:relative;margin:0}
 #sian-cart .sc-i:first-child{border-top:0}
 #sian-cart .sc-im{display:block;width:72px;height:72px}#sian-cart .sc-im img{width:72px;height:72px;object-fit:contain;display:block}
 #sian-cart .sc-im:empty{border:1px dashed #d5dbe3;border-radius:8px}
@@ -570,24 +571,25 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart .sc-m{color:var(--s-sub);font-size:13px;margin-top:3px}#sian-cart .sc-m a{color:var(--s-blue);font-weight:700}#sian-cart .sc-m .st0{color:var(--s-red);font-weight:700}
 #sian-cart .sc-lim{font-size:12.5px}#sian-cart .sc-lim b{color:#5b3fd1}
 #sian-cart .sc-t{display:flex;gap:5px;margin-bottom:4px}
-#sian-cart .sc-q{display:flex;height:36px;border:1px solid #cfd6e0;border-radius:8px;overflow:hidden;background:#fff}
-#sian-cart .sc-q button{width:34px;border:0;background:#fff;font-size:17px;line-height:1;color:var(--s-navy);padding:0}#sian-cart .sc-q button:hover{background:#f3f6fb}
-#sian-cart .sc-q input{flex:1;width:0;min-width:0;height:34px;border:0;border-left:1px solid #e3e7ec;border-right:1px solid #e3e7ec;border-radius:0;text-align:center;font:700 14px/34px inherit;font-family:inherit;padding:0;background:#fff;color:var(--s-text)}
+#sian-cart .sc-q{display:flex;align-items:center;gap:6px}
+#sian-cart .sc-q button{width:26px;height:26px;flex:none;border:1px solid #b9c2ce;border-radius:50%;background:#fff;font-size:16px;line-height:1;color:var(--s-navy);padding:0}#sian-cart .sc-q button:hover{background:#f3f6fb}
+#sian-cart .sc-q input{flex:1;width:0;min-width:0;height:30px;border:1px solid #dfe4ea;border-radius:4px;text-align:center;font-weight:700;font-size:14px;line-height:28px;font-family:inherit;padding:0;background:#fff;color:var(--s-text)}
 #sian-cart .sc-p{text-align:right}#sian-cart .sc-p b{display:block;font-size:17px;letter-spacing:-.03em}#sian-cart .sc-p small{font-size:12.5px;color:var(--s-sub)}
 #sian-cart .sc-a button{border:0;background:none;padding:0;width:20px;font-size:21px;line-height:1;color:#9aa3b0}#sian-cart .sc-a button:hover{color:var(--s-red)}
 #sian-cart .sc-w{border:0;background:none;padding:0;font-size:13px;color:var(--s-sub)}#sian-cart .sc-w:hover{color:var(--s-navy);text-decoration:underline}
 #sian-cart .sc-s{position:sticky;top:96px;border:1px solid #dfe4ea;border-radius:14px;box-shadow:0 8px 24px rgba(15,39,71,.10);background:#fff;overflow:hidden}
-#sian-cart .sc-s h2{font-size:16px;font-weight:700;padding:15px 20px;background:#f3f5fa;border-bottom:1px solid #e6eaf0}
 #sian-cart .sc-b{padding:16px 20px 20px}
 #sian-cart .sc-r{display:flex;justify-content:space-between;padding:4px 0;color:#4a5566}#sian-cart .sc-r b{font-size:15px;color:var(--s-text)}
 #sian-cart .sc-r small{display:block;margin-top:2px;font-size:12px;color:#7a8699}
-#sian-cart .sc-tt{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #e3e7ec;margin-top:12px;padding-top:14px;font-weight:700}#sian-cart .sc-tt b{font-size:24px;letter-spacing:-.04em;color:var(--s-red)}
+#sian-cart .sc-tt{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--s-text);margin:4px 0 12px;padding-bottom:12px;font-size:16px;font-weight:700}#sian-cart .sc-tt b{font-size:26px;letter-spacing:-.04em;color:var(--s-red)}
+#sian-cart .sc-i.off .sc-im,#sian-cart .sc-i.off .sc-n,#sian-cart .sc-i.off .sc-p{opacity:.45}
+#sian-cart .sc-eq{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:2px 10px;padding:12px 22px;background:#f7f9fc;border-top:1px solid #e3e8ef;color:var(--s-sub);font-size:13.5px}#sian-cart .sc-eq b{font-size:15px;color:var(--s-text)}#sian-cart .sc-eq .z{font-size:18px;letter-spacing:-.03em}#sian-cart .sc-eq i{font-style:normal;font-size:16px;color:#8d97a5}#sian-cart .sc-eq small{margin-left:5px;font-size:12px;color:#7a8699}
 #sian-cart .sc-o{display:block;width:100%;height:50px;margin-top:14px;border:1px solid var(--s-navy);border-radius:10px;background:var(--s-navy);color:#fff;font-size:16px;font-weight:700}
 #sian-cart .sc-o:disabled{opacity:.4;cursor:default}
 #sian-cart .sc-est{display:block;text-align:center;margin-top:14px;font-weight:700;color:var(--s-blue)}
 #sian-cart .sc-np{margin-top:14px;padding-top:14px;border-top:1px solid #e3e7ec;display:flex;justify-content:center}#sian-cart [hidden]{display:none!important}#sian-cart .sc-np #NaverChk_Button{float:none!important;margin:0!important;padding:0!important;max-width:100%}
 @media (max-width:1000px){#sian-cart{grid-template-columns:minmax(0,1fr)}#sian-cart .sc-s{position:static}}
-@media (max-width:760px){.s-ct{flex-wrap:wrap;gap:10px}.s-ct h1{font-size:24px}.s-steps2 li{padding:4px 10px;font-size:12px}#sian-cart .sc-i{grid-template-columns:18px 60px minmax(0,1fr) 20px;padding:14px;gap:8px 12px;align-items:start}#sian-cart .sc-im,#sian-cart .sc-im img{width:60px;height:60px}#sian-cart .sc-a{grid-column:4;grid-row:1}#sian-cart .sc-q{grid-column:2/4;grid-row:2;width:116px}#sian-cart .sc-p{grid-column:3/5;grid-row:2}#sian-cart .sc-nm{font-size:15px}#sian-cart .sc-g h2{padding:12px 14px}#sian-cart .sc-g h2 label{gap:12px}#sian-cart .sc-gn{padding:10px 14px}}
+@media (max-width:760px){.s-ct{flex-wrap:wrap;gap:10px}.s-ct h1{font-size:24px}.s-steps2 li{padding:4px 10px;font-size:12px}#sian-cart .sc-i{grid-template-columns:20px 60px minmax(0,1fr) 20px;padding:14px;gap:8px 12px;align-items:start}#sian-cart .sc-im,#sian-cart .sc-im img{width:60px;height:60px}#sian-cart .sc-a{grid-column:4;grid-row:1}#sian-cart .sc-q{grid-column:2/4;grid-row:2;width:116px}#sian-cart .sc-p{grid-column:3/5;grid-row:2}#sian-cart .sc-nm{font-size:15px}#sian-cart .sc-g h2{padding:12px 14px}#sian-cart .sc-g h2 label{gap:12px}#sian-cart .sc-gn{padding:10px 14px}#sian-cart .sc-eq{padding:12px 14px;gap:2px 7px}}
 /* 장바구니 위쪽 안내: 담긴 상품에 맞는 줄만 (2026-12-14) */
 #sian-cart-head .sc-if{margin:0 0 10px;padding:11px 18px;border:1px solid #cfdcf2;border-radius:12px;background:#f3f7ff;font-size:13.5px;line-height:1.6;color:#3a4656;letter-spacing:-.015em;word-break:keep-all}
 #sian-cart-head .sc-if>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:3px 0}
