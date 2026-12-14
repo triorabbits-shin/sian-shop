@@ -77,7 +77,7 @@
       var calc = function () {
         var X = L.filter(function (x) { return x.on; }), all = X.length === L.length, p = X.reduce(function (t, x) { return t + x.sum; }, 0), k = nsup(X), r = { X: X, all: all, n: X.length, cnt: X.reduce(function (t, x) { return t + x.qty; }, 0), ns: k, cut: X.reduce(function (t, x) { return t + x.was - x.sum; }, 0) };
         if (all) { r.prod = prod; r.ship = ship; r.dc = dc; r.pay = pay; return r; }
-        r.prod = p; r.ship = !X.length || !ship ? 0 : ns && k && ship % ns === 0 ? ship / ns * k : null; r.dc = dc > 0 && prod ? Math.round(dc * p / prod) : 0; r.pay = p + (r.ship || 0) - r.dc; return r;
+        r.prod = p; r.ship = !X.length || !ship ? 0 : ns && k && ship % ns === 0 ? ship / ns * k : null; r.dc = dc > 0 && prod ? Math.round(dc * p / prod / 10) * 10 : 0; r.pay = p + (r.ship || 0) - r.dc; return r;
       };
       picked = calc;
       // 묶음별 금액 줄(2안, 사용자 결정 2026-12-14): 상품금액(소비자가) − 할인 + 배송비 = 주문금액(사용자 지시 2026-12-14)
@@ -86,7 +86,7 @@
         var SP = S.shipSplit(K.map(function (k) { return c.X.filter(function (x) { return gk(x) === k; }).map(function (x) { return x.d ? x.d.pk : ''; }); }), c.ship);
         K.forEach(function (k, n) {
           var X = c.X.filter(function (x) { return gk(x) === k; }), p = X.reduce(function (t, x) { return t + x.sum; }, 0), wp = X.reduce(function (t, x) { return t + x.was; }, 0);
-          var d = !X.length ? 0 : k === last ? left : c.prod ? Math.round(c.dc * p / c.prod) : 0; left -= d;
+          var d = !X.length ? 0 : k === last ? left : c.prod ? Math.round(c.dc * p / c.prod / 10) * 10 : 0; left -= d;
           main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = S.eqRow(wp, wp - p, p - d, SP[n], d);
         });
       };
