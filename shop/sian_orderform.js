@@ -72,7 +72,7 @@
         '<div class="sc-a">' + (x.del && L.length > 1 ? '<button type="button" data-del="' + L.indexOf(x) + '" title="삭제" aria-label="삭제">×</button>' : '') + '</div></li>';
     };
     var ord = document.createElement('div'); ord.id = 'sian-ord';
-    ord.innerHTML = K.map(function (g) { var w = tot(g.X, 'was'), p = tot(g.X, 'sum'); return '<section class="sc-g ' + g.k + '"><h2>' + g.t + ' ' + g.X.length + '</h2><ul>' + g.X.map(row).join('') + '</ul><div class="sc-eq">' + (w > p ? '<span>상품금액 <b>' + won(w) + '</b></span><i>−</i><span>할인 <b class="dc">' + won(w - p) + '</b></span><i>=</i>' : '') + '<span>주문금액 <b class="z">' + won(p) + '</b></span><div class="sc-es"></div></div></section>'; }).join('');
+    ord.innerHTML = K.map(function (g) { return '<section class="sc-g ' + g.k + '"><h2>' + g.t + ' ' + g.X.length + '</h2><ul>' + g.X.map(row).join('') + '</ul><div class="sc-eq"></div></section>'; }).join('');
     ord.addEventListener('click', function (e) { var t = e.target.closest('[data-del]'); if (t) L[+t.dataset.del].del.click(); });
     var fold = $('ec-jigsaw-area-orderProduct') || areas[0]; fold.parentNode.insertBefore(ord, fold);
     var side = document.createElement('aside'); side.id = 'sian-osum'; side.innerHTML = '<div class="sc-s"><div class="sc-b"><div class="sc-sum"></div></div></div>'; form.parentNode.insertBefore(side, form.nextSibling);
@@ -85,7 +85,7 @@
       var h = '<div class="sc-hd">상품수<b>' + L.length + '종 총 ' + tot(L, 'qty') + '개</b></div><div class="sc-r">상품금액<b>' + won(b + cut) + '</b></div>' + (cut > 0 ? '<div class="sc-r">할인금액<b class="dc">' + Math.floor(cut / (b + cut) * 100) + '% 할인 -' + won(cut) + '</b></div>' : '') +
         (dc ? '<div class="sc-r">회원 할인/쿠폰 등<b class="dc">-' + won(dc) + '</b></div>' : '') + '<div class="sc-r"><span>배송비' + (n ? '<small>시약용 특수 포장 및 수량에 따른 ' + n + '개 포장</small>' : '') + '</span><b>' + won(sh) + '</b></div>' + (lo ? '<div class="sc-r">지역별 배송비<b>' + won(lo) + '</b></div>' : '') + (etc ? '<div class="sc-r">기타<b>' + (etc < 0 ? '-' : '+') + won(Math.abs(etc)) + '</b></div>' : '') +
         '<div class="sc-tt">총 결제금액<b>' + won(pay) + '</b></div>';
-      if (h === last) return; last = h; side.querySelector('.sc-sum').innerHTML = h; [].forEach.call(ord.querySelectorAll('.sc-es'), function (e, i) { e.innerHTML = np[i]; });
+      if (h + sh === last) return; last = h + sh; side.querySelector('.sc-sum').innerHTML = h; [].forEach.call(ord.querySelectorAll('.sc-eq'), function (e, i) { var w = tot(K[i].X, 'was'), p = tot(K[i].X, 'sum'); e.innerHTML = S.eqRow(w, w - p, p, np[i]); });
     };
     draw(); new MutationObserver(draw).observe(payBox, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
   }

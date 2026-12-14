@@ -80,14 +80,14 @@
         r.prod = p; r.ship = !X.length || !ship ? 0 : ns && k && ship % ns === 0 ? ship / ns * k : null; r.dc = dc > 0 && prod ? Math.round(dc * p / prod) : 0; r.pay = p + (r.ship || 0) - r.dc; return r;
       };
       picked = calc;
-      // 묶음별 금액 줄(2안, 사용자 결정 2026-12-14): 상품금액(소비자가) − 할인 = 주문금액. 배송비는 식에 넣지 않고 아래 줄에 따로(사용자 지시 2026-12-14)
+      // 묶음별 금액 줄(2안, 사용자 결정 2026-12-14): 상품금액(소비자가) − 할인 + 배송비 = 주문금액(사용자 지시 2026-12-14)
       var bands = function (c) {
         var left = c.dc, K = ['hz', 'ok', 'etc'].filter(function (k) { return main.querySelector('.sc-g.' + k); }), last = K.filter(function (k) { return c.X.some(function (x) { return gk(x) === k; }); }).pop();
         var SP = S.shipSplit(K.map(function (k) { return c.X.filter(function (x) { return gk(x) === k; }).map(function (x) { return x.d ? x.d.pk : ''; }); }), c.ship);
         K.forEach(function (k, n) {
           var X = c.X.filter(function (x) { return gk(x) === k; }), p = X.reduce(function (t, x) { return t + x.sum; }, 0), wp = X.reduce(function (t, x) { return t + x.was; }, 0);
           var d = !X.length ? 0 : k === last ? left : c.prod ? Math.round(c.dc * p / c.prod) : 0; left -= d; d += wp - p;
-          main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = (d > 0 ? '<span>상품금액 <b>' + won(wp) + '</b></span><i>−</i><span>할인 <b class="dc">' + won(d) + '</b></span><i>=</i>' : '') + '<span>주문금액 <b class="z">' + won(wp - d) + '</b></span>' + (SP[n] ? '<div class="sc-es">' + SP[n] + '</div>' : '');
+          main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = S.eqRow(wp, d, wp - d, SP[n]);
         });
       };
       // 위쪽 안내(사용자 지시 2026-12-14): 담긴 상품에 맞는 줄만. 빨강 = 주문 전에 꼭 볼 것, 파랑 = 결제·서류·배송
