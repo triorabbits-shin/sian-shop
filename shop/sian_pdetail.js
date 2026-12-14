@@ -173,16 +173,7 @@
           var t = e.target.closest && e.target.closest('.gFixed .actionCart'), c = t && sideEl.querySelector('.s-bb .c'); if (!c || c.disabled || !picks().length || c.textContent !== '장바구니') return;
           e.preventDefault(); e.stopImmediatePropagation(); c.click();
         }, true);
-        /* 네이버페이: 카페24 원래 단추(#NaverChk_Button)를 구매 단추 아래로 옮김(사용자 지시 2026-12-13). 지금 보는 상품과 원래 수량 칸 값으로 주문됨. 로그인한 회원에게는 카페24가 단추를 내보내지 않고, 그대로 안 보이는 것이 맞음(사용자 결정 2026-12-13).
-           네이버페이는 우리 주문서를 거치지 않아 본인인증·사업자등록증·용도 확인을 받을 수 없으므로 유해화학물질·환각물질·용도제한·금지물질과 지금 살 수 없는 상품에는 안 보임 */
-        var NP = document.getElementById('NaverChk_Button');
-        if (NP && /CheckoutButton\.apply/.test([].slice.call(document.scripts).map(function (e) { return e.src ? '' : e.textContent; }).join('')) && canBuy(me) && me.hz !== 'Y' && !HAL && !BAN && !has(me, 'LIM') && !me.lim) {
-          var npw = document.createElement('div'); npw.className = 's-npay'; npw.appendChild(NP); sideEl.querySelector('.s-buy').appendChild(npw);
-          npw.addEventListener('click', function (e) {
-            if (!LIST || !e.target.closest('.npay_btn_pay')) return; var L = picks(); if (L.length === 1 && L[0].pk === pk) return;
-            e.preventDefault(); e.stopImmediatePropagation(); S.toast('네이버페이는 지금 보는 상품만 됩니다. 여러 포장은 장바구니에 담아 주문해 주세요');
-          }, true);
-        }
+        // 네이버페이는 주문서 결제수단으로만(결제형, 사용자 지시 2026-12-14). 상품 화면의 주문형 단추는 주문 목적·구매자 확인을 건너뛰므로 보이지 않음
         /* 제목 옆 '오늘발송'(사용자 지시 2026-12-14): 상자에 보이는 포장이 모두 지금 주문하면 오늘 나갈 때만. 수입 제품은 공급사(마감 시각)가 섞일 수 있어 하나라도 마감이 지났으면 안 보임. 1분마다 다시 봄 */
         var td = document.createElement('em'); td.className = 's-today'; td.textContent = '오늘발송'; sideEl.querySelector('.s-sh').appendChild(td);
         var today = function () { var ok = !!S.shipTxt && !BAN && sizes.every(function (x) { var t = canBuy(x) && x.ship !== '택배불가' && S.shipTxt(x.pk); return t && t[1]; }); td.hidden = !ok; };

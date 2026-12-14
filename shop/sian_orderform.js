@@ -1,12 +1,15 @@
 /* 주문서·주문 완료 (작업 스킨, 스크립트 태그 ORDER_ORDERFORM·ORDER_ORDERRESULT), 2026-11-24~25.
    카페24 주문서(배송지·주문상품·할인·결제정보·결제수단·결제 단추)는 그대로 쓰고 모양만 바꿈. 설계: 0결제프로세스_개발내역.md
    - 주문 목적(필수, 모든 주문): 시험용·연구용·검사용 중 하나 (화학물질관리법 제29조의2제1항 고지)
-   - 결제 방식: [바로 결제] / [학교/기관 후불결제] (후불 = 회원만, 무통장 입금만, 학교/기관명·담당자·전화·메일 필수 + 개인정보 동의, 출고 후 30일 안 입금)
+   - 결제수단(2026-12-14 사용자 지시, 네이버페이 결제형 기준 재설계): 신용카드 | 네이버페이 | 계좌이체 | 무통장입금 | 가상계좌 | 학교/기관 후불결제 한 상자에서 고름. 고르면 카페24 원래 결제수단이 선택됨.
+     네이버페이는 카페24 주문서에 결제수단이 생기면(승인·메뉴 오픈 뒤) 자동으로 이어지고, 없으면 '승인 대기'로 보이고 결제를 막음
+   - 결제 실패·취소로 돌아오면(30분 안, 같은 상품) 적은 내용을 되살리고 안내 줄을 보임
+   - 후불결제 (후불 = 회원만, 무통장 입금만, 학교/기관명·담당자·전화·메일 필수 + 개인정보 동의, 출고 후 30일 안 입금)
    - 유해화학물질·환각물질(2026-12-10 사용자 지시로 같게): 사업자만 구매, 주문서에서 본인인증(성인) + 사업자등록증 제출을 둘 다 해야 결제(2026-12-12 사용자 지시) -> 등록증 확인 전 출고 안 함. 담기는 목록에서 바로
    - 결과는 주문 메시지(직접 입력)에 [본인인증] [구매목적] [구매자확인] [결제] [구매정보] 줄로 저장(모두 255자 안) -> 관리자 주문 상세 */
 (function () {
   if (window.SIAN_ORDER) return; window.SIAN_ORDER = 1;
-  var ST = { purpose: '', pay: 'now', consent: false, hz: 0, hal: 0, auth: '', adult: 0, biz: '', member: false, post: {} }, PAYLABEL = null;
+  var ST = { purpose: '', pay: '', consent: false, hz: 0, hal: 0, auth: '', adult: 0, biz: '', member: false, post: {} }, PAYLABEL = null;
   var MSGMAX = 255;   // 카페24 주문 메시지 칸 한도(maxlength 255, 2026-12-14 확인). 넘으면 뒤가 잘리므로 결제를 막고 줄이게 함
   var PERIOD = 30;   // 후불 입금 기한(출고일 기준, 사용자 결정 2026-11-25)
 
@@ -47,6 +50,7 @@
       purpose(lims);
       payKind();
       if (ST.hz || ST.hal) authGate();
+      checks(); retry();
       applyLock();
     });
   }
@@ -90,9 +94,43 @@
     draw(); new MutationObserver(draw).observe(payBox, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
   }
 
+  /* 결제 상자 안 확인 목록: 빠진 것을 누르면 그 자리로 감. 배송지·약관은 표시만 하고 검사는 카페24가 함 */
+  function checks() {
+    var bt = document.getElementById('btn_payment'); if (!document.getElementById('sian-osum')) return;
+    var u = document.createElement('ul'); u.className = 'sc-ck2'; bt.parentNode.insertBefore(u, bt); var last = '';
+    var val = function (i) { var e = document.getElementById(i); return !!(e && String(e.value).trim()); }, on = function (i) { var e = document.getElementById(i); return !e || !e.offsetParent || e.checked; };
+    var draw = function () {
+      var X = [['배송지', val('rname') && val('raddr1') && val('rphone2_2') && val('rphone2_3'), 'mCafe24Order'], ['주문 목적', !!ST.purpose, 's-purpose']];
+      if (ST.hz || ST.hal) X.push(['본인인증(성인)', !!ST.adult, 's-auth'], ['사업자등록증', ST.biz === 'ok', 's-auth']);
+      X.push(['결제수단', !!ST.pay, 's-pay'], ['약관 동의', on('mallAgree') && on('personAgree'), 'ec-jigsaw-area-agreement']);
+      var h = X.map(function (x) { return '<li class="' + (x[1] ? 'y' : '') + '"><button type="button" data-to="' + x[2] + '">' + x[0] + '<b>' + (x[1] ? '완료' : '필요') + '</b></button></li>'; }).join('');
+      if (h !== last) { last = h; u.innerHTML = h; }
+    };
+    u.addEventListener('click', function (e) { var t = e.target.closest('[data-to]'), to = t && document.getElementById(t.dataset.to); if (to) to.scrollIntoView({ behavior: 'smooth', block: to.id === 'mCafe24Order' ? 'start' : 'center' }); });
+    draw(); setInterval(draw, 700);   // 주소 검색·주소록은 값만 바뀌고 신호가 없음
+  }
+  /* 결제가 끝나지 않고 주문서로 돌아옴: 안내 + 같은 주문이면 목적·본인인증·등록증·결제수단 되살림 */
+  function sig() { var o = {}; [].forEach.call(document.querySelectorAll('#frm_order_act a[href*="product_no="]'), function (a) { var m = a.getAttribute('href').match(/product_no=(\d+)/); if (m) o[m[1]] = 1; }); return Object.keys(o).sort().join(','); }
+  function retry() {
+    var R = null; try { R = JSON.parse(sessionStorage.getItem('sian_try') || 'null'); sessionStorage.removeItem('sian_try'); } catch (e) { }
+    if (!R || Date.now() - R.t > 18e5 || R.sig !== sig()) return;
+    var n = document.createElement('dl'); n.className = 'sc-if r'; n.id = 's-retry'; n.innerHTML = '<div><dt>결제 미완료</dt><dd>결제가 끝나지 않아 주문이 접수되지 않았습니다. 다시 결제하거나 다른 결제수단을 골라 주세요. 주문 목적과 구매자 확인은 그대로 남아 있습니다.</dd></div>';
+    document.getElementById('sian-cart-head').appendChild(n);
+    var pick = function (q) { var e = document.querySelector(q); if (e && !e.checked) e.click(); };
+    if (R.purpose) pick('[name=s_purpose][value="' + R.purpose + '"]');
+    var A = document.getElementById('s-auth');
+    if (A && R.adult) A.sianAdult(R.adult);
+    if (A && R.biz) { A.querySelector('[data-bf=name]').value = R.biz.name || ''; A.querySelector('[data-bf=no]').value = R.biz.no || ''; pick('[name=s_bwhen][value="' + R.when + '"]'); }
+    if (R.pay) pick('[name=s_pay][value="' + R.pay + '"]');
+  }
+
   /* 결제 잠금: 이유가 하나라도 있으면 결제 단추를 막고 이유를 단추에 씀 */
   function reason() {
     if (!ST.purpose) return ['주문 목적을 선택해야 결제할 수 있습니다', 's-purpose'];
+    if ((ST.hz || ST.hal) && !ST.adult) return ['본인인증(성인)을 해야 결제할 수 있습니다', 's-auth'];
+    if ((ST.hz || ST.hal) && ST.biz !== 'ok') return [ST.biz === 'when' ? '사업자등록증 제출 시점을 선택해 주세요' : (ST.bizerr || '상호(성명)를 적어 주세요'), 's-auth'];
+    if (!ST.pay) return ['결제수단을 선택해 주세요', 's-pay'];
+    if (ST.pay === 'np' && !payRadio('np')) return ['네이버페이는 승인이 끝나면 결제할 수 있습니다', 's-pay'];
     if (ST.pay === 'post') {
       if (!ST.member) return ['학교/기관 후불결제는 회원 로그인 후 이용할 수 있습니다', 's-pay'];
       var p = ST.post;
@@ -100,8 +138,6 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)) return ['메일주소를 확인해 주세요', 's-pay'];
       if (!ST.consent) return ['개인정보 수집·이용에 동의해야 결제할 수 있습니다', 's-pay'];
     }
-    if ((ST.hz || ST.hal) && !ST.adult) return ['본인인증(성인)을 해야 결제할 수 있습니다', 's-auth'];
-    if ((ST.hz || ST.hal) && ST.biz !== 'ok') return [ST.biz === 'when' ? '사업자등록증 제출 시점을 선택해 주세요' : (ST.bizerr || '상호(성명)를 적어 주세요'), 's-auth'];
     var ta = document.getElementById('omessage'); if (ta && ta.value.length > MSGMAX) return ['입력한 내용이 ' + (ta.value.length - MSGMAX) + '자 깁니다. 배송 메시지를 줄여 주세요', ST.hz || ST.hal ? 's-auth' : 's-pay'];
     return null;
   }
@@ -112,12 +148,14 @@
       pay.addEventListener('click', function (e) {
         var r = reason();
         if (r) { e.preventDefault(); e.stopImmediatePropagation(); var t = document.getElementById(r[1]); if (t) t.scrollIntoView({ block: 'center' }); return; }
-        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, biz: ST.bizv || null, hz: ST.hz, hal: ST.hal, t: Date.now() })); } catch (x) { }
+        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, biz: ST.bizv || null, hz: ST.hz, hal: ST.hal, t: Date.now() }));
+          sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when })); } catch (x) { }
       }, true);
     }
     var r = reason();
     pay.classList.toggle('s-locked', !!r);
-    pay.innerHTML = r ? r[0] : PAYLABEL;
+    pay.classList.toggle('s-np', !r && ST.pay === 'np');
+    pay.innerHTML = r ? r[0] : (PAYS[ST.pay] || [])[2] || PAYLABEL;
   }
 
   /* 주문 메시지(직접 입력)에 [태그] 줄을 넣거나 바꿈 */
@@ -130,6 +168,14 @@
     var key = function (l) { var m = l.match(/^\[[^\]]+\]/), x = m ? ord[m[0]] : null; return x == null ? 9 : x; };
     lines.sort(function (a, b) { return key(a) - key(b); });
     ta.value = lines.join('\n'); ta.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  // 결제수단: 우리 이름 | 설명 | 결제 단추 글. 카페24 원래 선택칸은 payRadio가 찾음
+  var PAYS = { card: ['신용카드', '개인, 법인, 연구비카드', '신용카드로 결제하기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '네이버페이로 결제하기'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
+  function payRadio(k) {
+    return [].filter.call(document.querySelectorAll('input[name=addr_paymethod]'), function (r) {
+      if (k === 'np') { var l = r.id && document.querySelector('label[for="' + r.id + '"]'); return /naver|npay/i.test(r.value) || /네이버\s*페이/.test(l && l.textContent || ''); }
+      return r.value === (k === 'post' ? 'cash' : k);
+    })[0] || null;
   }
   function payArea() { return document.getElementById('ec-jigsaw-area-paymethod'); }
   function stamp(ms) { return new Date(ms || Date.now()).toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 16); }
@@ -155,22 +201,22 @@
     });
   }
 
-  /* 결제 방식: 바로 결제 / 학교·기관 후불결제 */
+  /* 결제수단 한 상자: 카페24 결제수단 목록은 숨기고 입력칸(입금은행·입금자명·현금영수증 등)만 이 상자로 옮김 */
   function payKind() {
     var pm = payArea(); if (!pm || document.getElementById('s-pay')) return;
     var S = window.SIAN, P = S.P;
     var bankOpt = [].slice.call(document.querySelectorAll('#bankaccount option')).filter(function (o) { return o.value && !/선택/.test(o.text) && /\d/.test(o.text); });
     var bankTxt = bankOpt.map(function (o) { return o.text; }).join(' / ') || '주문서의 무통장입금 계좌';
     var box = document.createElement('div'); box.id = 's-pay'; box.className = 's-pay';
-    box.innerHTML = '<h2>결제 방식 <em>필수</em></h2>' +
-      '<div class="s-pk">' +
-      '<label class="on"><input type="radio" name="s_pay" value="now" checked><b>바로 결제</b><small>신용카드(연구비·법인카드 포함) · 계좌이체 · 무통장입금</small></label>' +
-      '<label><input type="radio" name="s_pay" value="post"><b>학교/기관 후불결제</b><small>받고 나서 입금 · 학교·공공기관·연구기관 · 회원 전용</small></label></div>' +
+    var KS = ['card', 'np', 'tcash', 'cash', 'icash', 'post'].filter(function (k) { return k === 'np' || payRadio(k); });
+    box.innerHTML = '<h2>결제수단 <em>필수</em></h2>' +
+      '<div class="s-pk s-pk3">' + KS.map(function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<i>N</i>' : '') + y[0] + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; }).join('') + '</div>' +
+      '<div class="s-pdt" hidden></div><p class="s-bi-n s-npn" hidden>결제하기를 누르면 네이버페이 창이 열립니다. 배송지는 이 주문서에 적은 주소를 그대로 씁니다.</p>' +
       '<div class="s-now">' +
-      '<div class="s-bi-r"><span>결제 구분</span><div>' + ['개인 결제', '법인카드', '연구비카드'].map(function (v, i) { return '<label><input type="radio" name="s_paykind" value="' + v + '"' + (i ? '' : ' checked') + '> ' + v + '</label>'; }).join('') + '</div></div>' +
+      '<div class="s-bi-r s-ck"><span>카드 종류</span><div>' + ['개인카드', '법인카드', '연구비카드'].map(function (v, i) { return '<label><input type="radio" name="s_paykind" value="' + v + '"' + (i ? '' : ' checked') + '> ' + v + '</label>'; }).join('') + '</div></div>' +
       '<div class="s-bi-r"><span>기관명</span><div><input id="s_org0" placeholder="연구비·법인 구매 시 (선택)"></div></div>' +
       '<div class="s-bi-r"><span>필요 서류</span><div>' + ['거래명세서', '견적서', '시험성적서(COA)', 'MSDS'].map(function (v) { return '<label><input type="checkbox" name="s_docs" value="' + v + '"> ' + v + '</label>'; }).join('') + '</div></div>' +
-      '<p class="s-bi-n">연구비카드·법인카드는 아래 결제수단에서 <b>신용카드</b>를 고르세요(할부 불가).</p></div>' +
+      '<p class="s-bi-n s-ck">연구비카드와 법인카드는 할부가 되지 않습니다.</p></div>' +
       '<div class="s-post" hidden>' +
       (ST.member ? '' : '<div class="s-postlogin">학교/기관 후불결제는 <b>회원만</b> 이용할 수 있습니다. <a href="' + P + '/member/login.html?returnUrl=' + encodeURIComponent(location.pathname + location.search) + '">로그인</a> · <a href="' + P + '/member/agreement.html">회원가입</a></div>') +
       '<div class="s-bi-r"><span>학교/기관명 <em>*</em></span><div><input id="s_porg" placeholder="예: OO대학교 화학과 / OO연구원"></div></div>' +
@@ -184,33 +230,30 @@
       '<li>주문 후 담당자 <b>전화(문자)와 메일</b>로 안내를 보냅니다. <b>사업자등록증(고유번호증)</b>은 안내 메일에 회신(첨부)해 주세요.</li>' +
       '<li>세금계산서는 배송완료 후 <b>주문내역에서 신청</b>하면 발행됩니다.</li></ul></div></div>';
     pm.parentNode.insertBefore(box, pm);
-    var cashRadio = document.querySelector('input[name=addr_paymethod][value=cash]');
-    function payRows(show) {   // 후불이면 무통장 말고 다른 결제수단 숨김
-      [].slice.call(document.querySelectorAll('input[name=addr_paymethod]')).forEach(function (r) {
-        if (r.value === 'cash') return; var row = r.closest('li, span, label, div') || r.parentElement; if (row) row.style.display = show ? '' : 'none';
-      });
-    }
+    var dt = box.querySelector('.s-pdt'), ct = pm.querySelector(':scope > .contents');
+    [].slice.call(ct ? ct.children : []).forEach(function (e) { if (!e.classList.contains('segment') && !/paymethod-head|card-discount/.test(e.id)) dt.appendChild(e); });
+    pm.classList.add('s-pmoff');
     function sync() {
-      ST.pay = (box.querySelector('[name=s_pay]:checked') || {}).value || 'now';
+      ST.pay = (box.querySelector('[name=s_pay]:checked') || {}).value || '';
       [].slice.call(box.querySelectorAll('.s-pk label')).forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
-      box.querySelector('.s-now').hidden = ST.pay !== 'now'; box.querySelector('.s-post').hidden = ST.pay !== 'post';
+      box.querySelector('.s-now').hidden = !ST.pay || ST.pay === 'post'; box.querySelector('.s-post').hidden = ST.pay !== 'post'; box.querySelector('.s-npn').hidden = ST.pay !== 'np';
+      [].forEach.call(box.querySelectorAll('.s-ck'), function (e) { e.hidden = ST.pay !== 'card'; });
+      var pr = ST.pay && payRadio(ST.pay); if (pr && !pr.checked) pr.click();
+      dt.hidden = !ST.pay || ST.pay === 'np' || (ST.pay === 'post' && bankOpt.length === 1);
+      if ((ST.pay === 'post' || ST.pay === 'cash') && bankOpt.length === 1) { var bs = document.getElementById('bankaccount'); if (bs && bs.value !== bankOpt[0].value) { bs.value = bankOpt[0].value; bs.dispatchEvent(new Event('change')); } }
       if (ST.pay === 'post') {
         ST.post = { org: box.querySelector('#s_porg').value.trim(), name: box.querySelector('#s_pname').value.trim(), tel: box.querySelector('#s_ptel').value.trim(), mail: box.querySelector('#s_pmail').value.trim() };
         ST.consent = box.querySelector('#s_pagree').checked;
-        if (cashRadio && !cashRadio.checked) cashRadio.click();
-        payRows(false);
-        if (bankOpt.length === 1) { var bs = document.getElementById('bankaccount'); if (bs && bs.value !== bankOpt[0].value) { bs.value = bankOpt[0].value; bs.dispatchEvent(new Event('change', { bubbles: true })); } }
         var pn = document.getElementById('pname'); if (pn && ST.post.org) pn.value = ST.post.org;
         var p = ST.post;
         msgLine('결제', '학교/기관 후불결제(출고 후 ' + PERIOD + '일)' + [p.org, p.name && '담당 ' + p.name, p.tel, p.mail].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') + (ST.consent ? ' · 동의' : ''));
         msgLine('구매정보', '');
       } else {
-        payRows(true);
         msgLine('결제', '');
-        var kind = (box.querySelector('[name=s_paykind]:checked') || {}).value || '';
+        var kind = ST.pay === 'card' ? (box.querySelector('[name=s_paykind]:checked') || {}).value || '' : '';
         var docs = [].slice.call(box.querySelectorAll('[name=s_docs]:checked')).map(function (c) { return c.value; });
         var org = box.querySelector('#s_org0').value.trim();
-        var empty = kind === '개인 결제' && !org && !docs.length;
+        var empty = (!kind || kind === '개인카드') && !org && !docs.length;
         msgLine('구매정보', empty ? '' : [kind, org && '기관: ' + org, docs.length && '필요서류: ' + docs.join(', ')].filter(Boolean).join(' · '));
       }
       applyLock();
@@ -237,13 +280,14 @@
     var sync = function () {
       var v = S.bizRead(Z), no = Z.querySelector('[data-bf=no]');
       zn.textContent = no.value.replace(/\D/g, '').length >= 10 && !v.no ? '사업자번호를 확인해 주세요' : '';
-      var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.bizv = v.err ? null : { name: v.name, no: v.no }; ST.biz = v.err ? '' : !wh ? 'when' : 'ok'; ST.bizerr = v.err || '';
+      var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.when = wh; ST.bizv = v.err ? null : { name: v.name, no: v.no }; ST.biz = v.err ? '' : !wh ? 'when' : 'ok'; ST.bizerr = v.err || '';
       A.classList.toggle('ok', !!ST.adult); Z.classList.toggle('ok', ST.biz === 'ok');
       ST.auth = ST.adult && ST.biz === 'ok' ? 'later' : '';   // later = 등록증 확인 뒤 출고
       msgLine('본인인증', ST.auth ? '대기 — 성인인증 ' + stamp(ST.adult) + ' · 등록증 ' + (wh === 'now' ? '제출함' : '주문완료 후 제출') + ' · 유해화학물질 ' + cnt + '개' : '');
       msgLine('구매자확인', ST.auth ? [v.name, v.no].join(' | ') : '');   // 상호(성명) | 사업자번호 -> admin_ledger.py가 읽음(주소 = 배송지, 용도 = 주문 목적)
       applyLock();
     };
+    box.sianAdult = function (t) { ST.adult = t; an.textContent = '✓ 완료 ' + stamp(t); A.querySelector('button').hidden = true; sync(); };
     A.querySelector('button').onclick = function () {
       var start = Date.now(); try { localStorage.removeItem('sian_auth_done'); } catch (e) { }
       var w = window.open(S.P + '/intro/adult_i.html#sian-auth', 'sian_auth', 'width=500,height=860');
@@ -251,7 +295,7 @@
       an.textContent = '열린 창에서 인증을 마쳐 주세요.'; clearInterval(timer);
       timer = setInterval(function () {
         var t = 0; try { t = +(localStorage.getItem('sian_auth_done') || 0); } catch (e) { }
-        if (t >= start) { clearInterval(timer); try { localStorage.removeItem('sian_auth_done'); } catch (e) { } ST.adult = t; an.textContent = '✓ 완료 ' + stamp(t); A.querySelector('button').hidden = true; sync(); }
+        if (t >= start) { clearInterval(timer); try { localStorage.removeItem('sian_auth_done'); } catch (e) { } box.sianAdult(t); }
         else if (w.closed) { clearInterval(timer); an.textContent = '인증이 끝나지 않았습니다. 다시 눌러 주세요.'; }
       }, 500);
     };
@@ -268,7 +312,14 @@
     document.documentElement.classList.add('sian-order');
     var h0 = document.createElement('div'); h0.id = 'sian-cart-head';
     var html = '<div class="s-ct"><h1>주문 완료</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li><b>02</b>주문서 작성</li><li class="on"><b>03</b>주문 완료</li></ol></div>' +
-      '<div class="s-cnote"><b>주문이 접수되었습니다' + (no ? ' · 주문번호 ' + esc(no) : '') + '</b>시약은 시험용·연구용·검사용으로만 사용해 주세요. MSDS는 상품 상세에서 내려받을 수 있습니다.</div>';
+      '<div class="s-odone"></div>';
+    // 결제수단: 주문서에서 고른 값, 없으면(다른 창에서 돌아옴) 카페24 결과 화면 글자로
+    var tx = document.body.innerText || '', pk = L.pay || (/네이버\s*페이/.test(tx) ? 'np' : /무통장/.test(tx) ? 'cash' : /가상계좌/.test(tx) ? 'icash' : /계좌이체/.test(tx) ? 'tcash' : /카드/.test(tx) ? 'card' : ''), wait = pk === 'cash' || pk === 'icash', post = pk === 'post', hz = L.hz || L.hal;
+    var step = [[post || !pk ? '주문 접수' : wait ? '입금 대기' : '결제 완료', wait ? 'w' : 'y']]; if (L.auth === 'later') step.push([L.when === 'now' ? '사업자등록증 확인 중' : '사업자등록증 제출 필요', L.when === 'now' ? '' : 'w']); step.push(['출고', ''], ['배송 완료', '']); if (post) step.push(['출고 후 ' + PERIOD + '일 안에 입금', '']);
+    var done = '<strong>' + (post ? '후불 주문이 접수되었습니다' : wait ? '주문이 접수되었습니다. 입금해 주세요' : pk ? '결제가 완료되었습니다' : '주문이 접수되었습니다') + '</strong>' + (no ? '<span>주문번호 <b>' + esc(no) + '</b></span>' : '') +
+      '<ol>' + step.map(function (x) { return '<li class="' + x[1] + '">' + x[0] + '</li>'; }).join('') + '</ol>' +
+      (L.t ? '<dl><div><dt>결제수단</dt><dd>' + ((PAYS[pk] || [''])[0]) + '</dd></div><div><dt>주문 목적</dt><dd>' + esc(L.purpose || '') + '</dd></div>' + (hz ? '<div><dt>본인인증(성인)</dt><dd>' + (L.adult ? '완료 ' + stamp(L.adult) : '') + '</dd></div><div><dt>사업자등록증</dt><dd>' + (L.when === 'now' ? '보냄, 확인 중' : '제출 전') + '</dd></div>' : '') + '</dl>' : '') +
+      '<p><a href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문조회') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
     if (L.pay === 'post') {
       var p = L.post || {};
       html += '<div class="s-cnote hz"><b>학교/기관 후불결제로 접수되었습니다</b>' + esc(p.org || '') + ' · 담당 ' + esc(p.name || '') +
@@ -278,10 +329,10 @@
       html += (L.auth === 'later' ? '<div class="s-cnote hz"><b>사업자등록증 확인 후 출고</b>사업자등록증(고유번호증)을 확인한 뒤 출고합니다. 아직 보내지 않으셨으면 아래에서 보내 주세요.</div>' : '') +
         S.bizdoc(no, L.biz || { name: (L.post || {}).org || '' });
     }
-    h0.innerHTML = html;
+    h0.innerHTML = html; h0.querySelector('.s-odone').innerHTML = done;
     var fr = document.getElementById('frm_order_result'), sh = document.getElementById('sian-head');   // 주문 완료는 #contents가 없음 -> 주문 결과 양식 앞(머리글 아래)
     if (fr) fr.parentNode.insertBefore(h0, fr); else if (sh) sh.parentNode.insertBefore(h0, sh.nextSibling); else c0.insertBefore(h0, c0.firstChild);
-    try { sessionStorage.removeItem('sian_last_order'); } catch (e) { }
+    try { sessionStorage.removeItem('sian_last_order'); sessionStorage.removeItem('sian_try'); } catch (e) { }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
