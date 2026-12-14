@@ -112,7 +112,7 @@
         main.querySelectorAll('.sc-g').forEach(function (g) { g.querySelector('h2 span b').textContent = won([].slice.call(g.querySelectorAll('.sc-i')).reduce(function (t, r) { var x = L[+r.dataset.i]; return t + (x.on ? x.sum : 0); }, 0)); });
         main.querySelector('.sc-sum').innerHTML = '<div class="sc-r">상품금액 (' + c.n + '종 총 ' + c.cnt + '개)<b>' + won(c.prod) + '</b></div><div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 특수 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div>' +
           (c.dc > 0 ? '<div class="sc-r">할인<b>-' + won(c.dc) + '</b></div>' : '') + '<div class="sc-tt">합계<b>' + won(c.pay) + '</b></div>';
-        bt.disabled = !c.n; bt.textContent = !c.n ? '상품을 선택해 주세요' : c.all ? '전체 주문하기' : '선택한 상품 ' + c.n + '종 주문하기';
+        bt.disabled = !c.n; bt.textContent = '구매하기';   // 단추 하나, 선택한 상품만 주문(사용자 지시 2026-12-14)
       }
       function order(all) {
         var X = all ? L : L.filter(function (x) { return x.on; }); if (!X.length) { S.toast('주문할 상품을 선택해 주세요'); return; }
