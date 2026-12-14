@@ -168,6 +168,11 @@
             var t = document.getElementById(b.className === 'c' ? 'actionCart' : 'actionBuy'); if (t) t.click();
           };
         });
+        // 휴대폰 아래 고정 줄의 카페24 CART 단추도 같은 담기(장바구니 미리보기 펼침)로(2026-12-14)
+        document.addEventListener('click', function (e) {
+          var t = e.target.closest && e.target.closest('.gFixed .actionCart'), c = t && sideEl.querySelector('.s-bb .c'); if (!c || c.disabled || !picks().length || c.textContent !== '장바구니') return;
+          e.preventDefault(); e.stopImmediatePropagation(); c.click();
+        }, true);
         /* 네이버페이: 카페24 원래 단추(#NaverChk_Button)를 구매 단추 아래로 옮김(사용자 지시 2026-12-13). 지금 보는 상품과 원래 수량 칸 값으로 주문됨. 로그인한 회원에게는 카페24가 단추를 내보내지 않고, 그대로 안 보이는 것이 맞음(사용자 결정 2026-12-13).
            네이버페이는 우리 주문서를 거치지 않아 본인인증·사업자등록증·용도 확인을 받을 수 없으므로 유해화학물질·환각물질·용도제한·금지물질과 지금 살 수 없는 상품에는 안 보임 */
         var NP = document.getElementById('NaverChk_Button');

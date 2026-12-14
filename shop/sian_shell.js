@@ -284,7 +284,9 @@
     };
     PK.addEventListener('click', function () { window.SIAN.cartOpen(true); });
     var won = function (n) { return n.toLocaleString() + '원'; };
-    var place = function () { CB.classList.toggle('on', !POP.hidden); var r = CB.getBoundingClientRect(); POP.style.top = (r.bottom - 1) + 'px'; POP.style.right = Math.max(0, document.documentElement.clientWidth - r.right) + 'px'; POP.style.setProperty('--cw', (r.width - 1.5) + 'px'); };   // 카트가 탭처럼 팝업과 이어짐(사용자 결정 2026-12-07, 시안 1)
+    var place = function () { CB.classList.toggle('on', !POP.hidden); var r = CB.getBoundingClientRect(); POP.classList.toggle('nocb', !r.width);
+      if (!r.width) { var hb = h.getBoundingClientRect().bottom; POP.style.top = (Math.max(8, hb) + 8) + 'px'; POP.style.right = Math.max(0, (document.documentElement.clientWidth - POP.offsetWidth) / 2) + 'px'; return; }   // 휴대폰: 머리글에 장바구니 단추가 없어 머리글 아래 가운데에(2026-12-14)
+      POP.style.top = (r.bottom - 1) + 'px'; POP.style.right = Math.max(0, document.documentElement.clientWidth - r.right) + 'px'; POP.style.setProperty('--cw', (r.width - 1.5) + 'px'); };   // 카트가 탭처럼 팝업과 이어짐(사용자 결정 2026-12-07, 시안 1)
     var parse = function (d) {
       return [].slice.call(d.querySelectorAll('.xans-order-list .prdBox')).map(function (b) {
         var a = b.querySelector('.prdName a'), m = ((a && a.getAttribute('href')) || '').match(/product_no=(\d+)|\/(\d+)\/category\//), q = b.querySelector('input[id^="quantity_id"]'), c = b.querySelector('input[type="checkbox"]');
