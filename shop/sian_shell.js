@@ -477,11 +477,15 @@
       if (L.indexOf(+m[1]) < 0 || !im.isConnected) return;
       var t = document.createElement('div'), v = box.querySelector('.v'); t.className = 's-m3t'; t.innerHTML = '<button type="button" aria-pressed="true">구조식</button><button type="button" aria-pressed="false">3D</button>'; v.after(t); box.classList.add('m3');
       var b = t.children, set = function (on) { b[0].setAttribute('aria-pressed', !on); b[1].setAttribute('aria-pressed', !!on); };
+      // 그리는 프로그램과 이 물질 자료를 동시에, 마우스를 올리거나 손가락을 댈 때 미리 받음
+      var pd = 0, pre = function () { if (!pd) { pd = 1; fetch(B + 'mol3d/' + m[1] + '.json').catch(function () { }); }
+        return M3P = M3P || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = B + 'shop/sian_mol3d.js'; s.onload = ok; s.onerror = function () { M3P = null; s.remove(); no(new Error('mol3d')); }; document.head.appendChild(s); }); };
+      t.addEventListener('pointerenter', function () { pre().catch(function () { }); }, { once: true });
       b[0].onclick = function () { set(0); if (window.SIAN.mol3d) window.SIAN.mol3d.hide(box); };
       b[1].onclick = function () {
         var ti = document.querySelector('#sian-pd .s-info div:nth-child(3) b'), nm = ti ? ti.textContent.trim() : ''; set(1);
-        (M3P = M3P || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = B + 'shop/sian_mol3d.js'; s.onload = ok; s.onerror = function () { M3P = null; s.remove(); window.SIAN.toast('3D 보기를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); no(new Error('mol3d')); }; document.head.appendChild(s); }))
-          .then(function () { if (b[1].getAttribute('aria-pressed') === 'true') return window.SIAN.mol3d.show(box, m[1], nm, v.innerHTML); }).catch(function () { set(0); });
+        box.classList.add('m3wait'); pre()
+          .then(function () { if (b[1].getAttribute('aria-pressed') === 'true') return window.SIAN.mol3d.show(box, m[1], nm, v.innerHTML); }).catch(function () { set(0); if (!window.SIAN.mol3d) window.SIAN.toast('3D 보기를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }).then(function () { box.classList.remove('m3wait'); });
       };
     });
   };
