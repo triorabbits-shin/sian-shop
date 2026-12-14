@@ -9,7 +9,7 @@
     var t = 0, go = function () { var b = document.querySelector('a[onclick*="Basket.orderAll"]'); if (b && window.SIAN_CART_READY) { /* 금지·문의 상품 잠금이 걸린 뒤에 누름 */ history.replaceState(null, '', location.pathname + location.search); setTimeout(function () { window.SIAN_CART_ORDER(true); }, 400); } else if (++t < 40) setTimeout(go, 150); };
     go();
   }
-  autoOrder();
+  autoOrder(); window.addEventListener('hashchange', autoOrder);   // 장바구니 화면에서 팝업 '주문하기'를 누르면 새로 열리지 않고 #만 바뀜
   function run() {
     var S = window.SIAN; if (!S) return setTimeout(run, 80);
     var esc = S.esc, P = S.P, c = document.getElementById('contents'); if (!c) return;
