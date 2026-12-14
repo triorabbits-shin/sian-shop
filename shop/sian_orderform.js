@@ -37,15 +37,57 @@
           '<span>' + esc(d.pk) + '</span>' + (d.cas ? '<span>CAS ' + esc(d.cas) + '</span>' : '') + (d.murl ? '<a href="' + d.murl + '" target="_blank">MSDS</a>' : '');
         (box.querySelector('.description') || box).appendChild(t);
       });
-      var n = document.createElement('div'); n.className = 's-cnote' + (ST.hz || ST.hal ? ' hz' : '');
-      n.innerHTML = (ST.hz || ST.hal) ? '<b>유해화학물질 ' + (ST.hz || ST.hal) + '개 포함 · 사업자만 구매 가능</b>시험용·연구용·검사용으로만 판매합니다. 주문 목적을 고르고, 구매담당자 본인인증(성인)을 해 주세요. 사업자등록증은 지금 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고됩니다.'
-                                     : '<b>일반 시약 주문</b>시험용·연구용·검사용으로만 판매합니다. 아래에서 주문 목적을 골라야 결제할 수 있습니다.';
-      head.appendChild(n);
+      // 위쪽 안내: 장바구니와 같은 모양(2026-12-14). 주문서에서 할 일만
+      var R = [], box = function (k, X) { return X.length ? '<dl class="sc-if ' + k + '">' + X.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
+      if (ST.hz || ST.hal) R.push(['유해화학물질 ' + (ST.hz || ST.hal) + '개', '사업자만 구매 가능합니다. 구매담당자 본인인증(성인)과 사업자등록증(고유번호증)을 확인한 뒤 출고합니다.']);
+      if (ST.hal) R.push(['19세 이상 ' + ST.hal + '개', '19세 미만은 구매할 수 없습니다.']);
+      if (lims.length) R.push(['용도제한 ' + lims.length + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
+      var n = document.createElement('div'); n.innerHTML = box('r', R) + box('b', [['주문 목적', '시험용, 연구용, 검사용 중 하나를 선택해야 결제할 수 있습니다.']]); head.appendChild(n);
+      try { goods(I); } catch (e) { console.error('sian order', e); }
       purpose(lims);
       payKind();
       if (ST.hz || ST.hal) authGate();
       applyLock();
     });
+  }
+
+  /* 주문상품·결제 상자를 장바구니와 같은 모양으로(사용자 지시 2026-12-14). 카페24 주문상품 목록·결제정보는 숨기기만 하고 값은 거기서 읽음(쿠폰·지역별 배송비가 바뀌면 따라 바뀜).
+     결제 단추(#btn_payment)는 카페24 원래 단추를 상자 안으로 옮김(잠금·결제 동작 그대로). 상품 금액 합이 카페24 합계와 다르면(못 읽음) 원래 화면을 그대로 둠 */
+  function goods(I) {
+    var S = window.SIAN, esc = S.esc, f = document.getElementById('frm_order_act'), payBox = document.getElementById('ec-jigsaw-area-payment'), btn = document.getElementById('btn_payment'), form = document.getElementById('mCafe24Order');
+    var won = function (n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }, num = function (e) { return +String(e && e.textContent || '').replace(/[^0-9]/g, '') || 0; }, $ = function (i) { return document.getElementById(i); };
+    var areas = [].filter.call(f.querySelectorAll('.orderArea'), function (a) { return a.offsetHeight > 0 && a.querySelector('.ec-base-prdInfo'); }); if (!areas.length || !payBox || !btn || !form) return;
+    var L = []; areas.forEach(function (a) { [].forEach.call(a.querySelectorAll('.ec-base-prdInfo'), function (b) {
+      if (!b.offsetHeight) return; var h = b.querySelector('a[href*="product_no="]'), m = h && h.getAttribute('href').match(/product_no=(\d+)/), d = m && I[m[1]] || null, pr = ((b.querySelector('.proPrice') || {}).innerText || '').match(/[0-9,]+(?=\s*원)/g) || [], q = ((b.querySelector('.info') || {}).innerText || '').match(/수량\s*:\s*([0-9,]+)/);
+      var sum = pr.length ? +pr[pr.length - 1].replace(/,/g, '') : 0, qty = q ? +q[1].replace(/,/g, '') : 1, op = b.querySelector('.option'), im = b.querySelector('.thumbnail img'), cls = d && d.cls || '';
+      L.push({ d: d, href: h ? h.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').trim(), img: im ? im.src : '', opt: op && op.offsetHeight ? op.textContent.trim() : '', qty: qty, sum: sum, was: Math.max(sum, (d && +d.was || 0) * qty), del: b.querySelector('.btnRemove'), k: d ? (d.hz === 'Y' || /HAL|BAN/.test(cls) ? 'hz' : 'ok') : 'etc', hal: /HAL/.test(cls), lim: /LIM/.test(cls) });
+    }); });
+    var base = num($('total_product_base_price_id')), tot = function (X, k) { return X.reduce(function (t, x) { return t + x[k]; }, 0); }; if (!L.length || tot(L, 'sum') !== base) return;
+    var K = [['hz', '유해화학물질'], ['ok', '일반시약'], ['etc', '기타 상품']].map(function (g) { return { k: g[0], t: g[1], X: L.filter(function (x) { return x.k === g[0]; }) }; }).filter(function (g) { return g.X.length; });
+    var row = function (x) {
+      var d = x.d || {}, M = [d.maker, d.pk, d.cas && 'CAS ' + d.cas, d.grade !== '-' && d.grade].filter(Boolean).map(esc); if (d.murl) M.push('<a href="' + esc(d.murl) + '" target="_blank">MSDS</a>'); if (x.opt) M.push(esc(x.opt));
+      return '<li class="sc-i"><a class="sc-im" href="' + esc(x.href) + '" target="_blank">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '') + '</a><div class="sc-n">' + (x.hal || x.lim ? '<p class="sc-t">' + (x.hal ? '<span class="s-tag hal">19세 이상</span>' : '') + (x.lim ? '<span class="s-tag lim">용도제한</span>' : '') + '</p>' : '') +
+        '<a class="sc-nm" href="' + esc(x.href) + '" target="_blank">' + esc(x.name) + '</a><p class="sc-m">' + M.join(' | ') + '</p>' + (x.lim && d.lim ? '<p class="sc-m sc-lim"><b>용도제한</b> ' + esc(d.lim) + '</p>' : '') + '</div><span class="sc-qn">' + x.qty + '개</span>' +
+        '<div class="sc-p">' + (x.was > x.sum ? '<span class="sc-was"><del>' + won(x.was) + '</del><em>' + Math.floor((x.was - x.sum) / x.was * 100) + '%</em></span>' : '') + '<b>' + won(x.sum) + '</b>' + (x.qty > 1 ? '<small>개당 ' + won(Math.round(x.sum / x.qty)) + '</small>' : '') + '</div>' +
+        '<div class="sc-a">' + (x.del && L.length > 1 ? '<button type="button" data-del="' + L.indexOf(x) + '" title="삭제" aria-label="삭제">×</button>' : '') + '</div></li>';
+    };
+    var ord = document.createElement('div'); ord.id = 'sian-ord';
+    ord.innerHTML = K.map(function (g) { var w = tot(g.X, 'was'), p = tot(g.X, 'sum'); return '<section class="sc-g ' + g.k + '"><h2>' + g.t + ' ' + g.X.length + '</h2><ul>' + g.X.map(row).join('') + '</ul><div class="sc-eq">' + (w > p ? '<span>상품금액 <b>' + won(w) + '</b></span><i>−</i><span>할인 <b class="dc">' + won(w - p) + '</b></span><i>=</i>' : '') + '<span>주문금액 <b class="z">' + won(p) + '</b></span><div class="sc-es"></div></div></section>'; }).join('');
+    ord.addEventListener('click', function (e) { var t = e.target.closest('[data-del]'); if (t) L[+t.dataset.del].del.click(); });
+    var fold = $('ec-jigsaw-area-orderProduct') || areas[0]; fold.parentNode.insertBefore(ord, fold);
+    var side = document.createElement('aside'); side.id = 'sian-osum'; side.innerHTML = '<div class="sc-s"><div class="sc-b"><div class="sc-sum"></div></div></div>'; form.parentNode.insertBefore(side, form.nextSibling);
+    side.querySelector('.sc-b').appendChild(btn);
+    document.documentElement.classList.add('sian-o2');
+    var cut = tot(L, 'was') - base, last = '';
+    var draw = function () {
+      var b = num($('total_product_base_price_id')), sh = num($('total_ship_price_id')), la = $('total_local_ship_price_area'), lo = la && la.style.display !== 'none' ? num($('total_local_ship_price_id')) : 0, dc = num($('payment_total_sale_price_view')), pay = num($('payment_total_order_sale_price_view')), etc = pay - (b + sh + lo - dc);
+      var np = S.shipSplit(K.map(function (g) { return g.X.map(function (x) { return x.d ? x.d.pk : ''; }); }), sh), ns = {}; L.forEach(function (x) { if (x.d) ns[x.d.pk.split('_')[0]] = 1; else ns['?'] = 1; }); var n = ns['?'] ? 0 : Object.keys(ns).length;
+      var h = '<div class="sc-hd">상품수<b>' + L.length + '종 총 ' + tot(L, 'qty') + '개</b></div><div class="sc-r">상품금액<b>' + won(b + cut) + '</b></div>' + (cut > 0 ? '<div class="sc-r">할인금액<b class="dc">' + Math.floor(cut / (b + cut) * 100) + '% 할인 -' + won(cut) + '</b></div>' : '') +
+        (dc ? '<div class="sc-r">회원 할인/쿠폰 등<b class="dc">-' + won(dc) + '</b></div>' : '') + '<div class="sc-r"><span>배송비' + (n ? '<small>시약용 특수 포장 및 수량에 따른 ' + n + '개 포장</small>' : '') + '</span><b>' + won(sh) + '</b></div>' + (lo ? '<div class="sc-r">지역별 배송비<b>' + won(lo) + '</b></div>' : '') + (etc ? '<div class="sc-r">기타<b>' + (etc < 0 ? '-' : '+') + won(Math.abs(etc)) + '</b></div>' : '') +
+        '<div class="sc-tt">총 결제금액<b>' + won(pay) + '</b></div>';
+      if (h === last) return; last = h; side.querySelector('.sc-sum').innerHTML = h; [].forEach.call(ord.querySelectorAll('.sc-es'), function (e, i) { e.innerHTML = np[i]; });
+    };
+    draw(); new MutationObserver(draw).observe(payBox, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
   }
 
   /* 결제 잠금: 이유가 하나라도 있으면 결제 단추를 막고 이유를 단추에 씀 */

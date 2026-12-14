@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"a3aa97b4c6","shop/sian_basket.js":"5b07334276","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"44b2f07573","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"c6816bb45a","shop/sian_pdetail.js":"9223322b2b","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"b331c33e14","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"a3aa97b4c6","shop/sian_basket.js":"7e44f68268","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"44b2f07573","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"1429db3787","shop/sian_pdetail.js":"9223322b2b","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"90da06de44","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -177,6 +177,15 @@
   }, true);
   /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 본인인증(성인)·사업자등록증은 주문서에서(사용자 지시 2026-12-10, 2026-12-12 사업자만 + 둘 다) */
   // 담기 전에 장바구니에 이미 있는 수량까지 더해 재고 한도(SIAN.qmax)를 넘지 않게(사용자 지시 2026-12-11). 넘는 만큼은 줄이고, 더 담을 수 없으면 빼고 안내
+  // 묶음별 배송비(장바구니·주문서 공용, 2026-12-14): G = 묶음마다 상품코드 배열. 배송비는 공급사마다 한 번이라 같은 공급사가 위 묶음에 있으면 아래 묶음은 '함께 발송'. 계산할 수 없으면 null
+  window.SIAN.shipSplit = function (G, ship) {
+    var sp = function (k) { var h = String(k || '').split('_')[0]; return h === 'SJ' || h === 'DJ' || h === 'DSP' ? h : ''; }, all = {}, bad = false, seen = {};
+    G.forEach(function (g) { g.forEach(function (k) { var h = sp(k); if (h) all[h] = 1; else bad = true; }); });
+    var n = Object.keys(all).length, u = ship == null || bad || (n && ship % n) ? null : n ? ship / n : 0;
+    return G.map(function (g) { var a = 0, b = 0, o = {}; g.forEach(function (k) { var h = sp(k); if (h && !o[h]) { o[h] = 1; if (seen[h]) b++; else a++; } }); Object.keys(o).forEach(function (h) { seen[h] = 1; });
+      if (!g.length) return ''; if (u == null) return '배송비 <b>주문서에서 계산</b>';
+      return '배송비 <b>' + (u * a).toLocaleString('ko-KR') + '원</b><small>' + (a ? '시약용 특수 포장 ' + a + '개' : '') + (a && b ? ', ' : '') + (b ? b + '개는 위 상품과 함께 발송' : '') + '</small>'; });
+  };
   window.SIAN.addCart = function (items) {
     var hasCart = /(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie);
     var cartNow = window.SIAN.cart ? Promise.resolve(window.SIAN.cart) : hasCart && window.SIAN.cartLoad ? window.SIAN.cartLoad().then(function () { return window.SIAN.cart || {}; }) : Promise.resolve({});
