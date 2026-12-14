@@ -72,7 +72,7 @@
         '<div class="sc-a">' + (x.del && L.length > 1 ? '<button type="button" data-del="' + L.indexOf(x) + '" title="삭제" aria-label="삭제">×</button>' : '') + '</div></li>';
     };
     var ord = document.createElement('div'); ord.id = 'sian-ord';
-    ord.innerHTML = K.map(function (g) { return '<section class="sc-g ' + g.k + '"><h2>' + g.t + ' ' + g.X.length + '</h2><ul>' + g.X.map(row).join('') + '</ul><div class="sc-eq"></div></section>'; }).join('');
+    ord.innerHTML = K.map(function (g) { return '<section class="sc-g ' + g.k + '"><h2>' + g.t + ' ' + g.X.length + (g.k === 'hz' ? '<small>사업자만 구매 가능</small>' : '') + '</h2><ul>' + g.X.map(row).join('') + '</ul><div class="sc-eq"></div></section>'; }).join('');
     ord.addEventListener('click', function (e) { var t = e.target.closest('[data-del]'); if (t) L[+t.dataset.del].del.click(); });
     var fold = $('ec-jigsaw-area-orderProduct') || areas[0]; fold.parentNode.insertBefore(ord, fold);
     var side = document.createElement('aside'); side.id = 'sian-osum'; side.innerHTML = '<div class="sc-s"><div class="sc-b"><div class="sc-sum"></div></div></div>'; form.parentNode.insertBefore(side, form.nextSibling);

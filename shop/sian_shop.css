@@ -623,6 +623,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .sian-o2 #mCafe24Order .s-auth{margin:0 0 14px}
 @media (max-width:1000px){.sian-o2 #frm_order_act{grid-template-columns:minmax(0,1fr)}#sian-osum{position:static}}
 @media (max-width:760px){.sian-o2 #frm_order_act{padding:8px 14px 0}#sian-ord .sc-i{grid-template-columns:60px minmax(0,1fr) 20px}#sian-ord .sc-a{grid-column:3;grid-row:1}#sian-ord .sc-qn{grid-column:1;grid-row:2}#sian-ord .sc-p{grid-column:2/4;grid-row:2}}
+:is(#sian-cart,#sian-ord) .sc-g h2 small{margin:0 auto 0 12px;font-size:13px;font-weight:500;color:#b42323}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}

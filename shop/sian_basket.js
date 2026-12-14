@@ -68,7 +68,7 @@
       function gk(x) { return x.d ? (x.hz ? 'hz' : 'ok') : 'etc'; }
       function group(k, t, note) {
         var G = L.map(function (x, i) { return [x, i]; }).filter(function (y) { return gk(y[0]) === k; }); if (!G.length) return '';
-        return '<section class="sc-g ' + k + '" data-g="' + k + '"><h2><label><input type="checkbox" class="sc-gk">' + t + ' ' + G.length + '</label></h2>' + (note ? '<p class="sc-gn">' + note + '</p>' : '') + '<ul>' + G.map(function (y) { return row(y[0], y[1]); }).join('') + '</ul><div class="sc-eq"></div></section>';
+        return '<section class="sc-g ' + k + '" data-g="' + k + '"><h2><label><input type="checkbox" class="sc-gk">' + t + ' ' + G.length + '</label>' + (k === 'hz' ? '<small>사업자만 구매 가능</small>' : '') + '</h2>' + (note ? '<p class="sc-gn">' + note + '</p>' : '') + '<ul>' + G.map(function (y) { return row(y[0], y[1]); }).join('') + '</ul><div class="sc-eq"></div></section>';
       }
       var prod = num(document.querySelector('.total_product_price_display_front')), ship = num(document.querySelector('.total_delv_price_front')), pay = num(document.querySelector('.total_order_price_front')) || prod + ship, dc = prod + ship - pay;
       var nsup = function (X) { var o = {}; X.forEach(function (x) { var m = x.d && /^(SJ|DJ|DSP)_/.exec(x.d.pk); o[m ? m[1] : '?'] = 1; }); return o['?'] ? 0 : Object.keys(o).length; }, ns = nsup(L);
