@@ -52,10 +52,14 @@
         if (has(me, 'LIM') || me.lim) cond.push('<div class="s-cond lim"><b>' + (has(me, 'LIM') ? '용도제한' : '확인 필요') + '</b>' + esc(me.lim) + (has(me, 'LIM') ? ' 이 용도로는 취급할 수 없습니다(화학물질관리법 제29조의2제1항제4호).' : '') + '</div>');
         if (!cond.length) cond.push('<div class="s-cond"><b>구매 조건 안내</b>시험용·연구용·검사용으로만 판매합니다. 주문할 때 주문 목적을 선택합니다.</div>');
         else cond = ['<div class="s-cgrp"><div class="s-cgh"><b>판매자 고지</b>' + (me.hz === 'Y' || has(me, 'LIM') || has(me, 'PER') ? '<span>(화학물질관리법 제29조의2제1항) ① 시험용·연구용·검사용 시약은 해당 용도로만 사용 ② 취급 시 유해화학물질 취급기준 준수 ③ 이 상품은 유해화학물질등에 해당' + (has(me, 'LIM') ? ' ④ 아래 용도제한 용도로 취급 금지' : '') + '</span>' : '') + '</div>' + cond.join('') + '</div>'];   // 판매자 고지가 맨 위 제목, 그 안에 유해화학물질·19세 미만·용도제한 등을 묶음(사용자 지시 2026-12-12). 제한이 없으면 '구매 조건 안내'만
-        var RET = '용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있습니다. 반품은 배송완료 후 7일 이내에 가능하며, 개봉했거나 온도 등으로 변질된 상품은 반품할 수 없습니다.';
-        if (!BAN) cond.push('<div class="s-cond ret"><b>구매 안내</b>' + RET + '</div>');   // 사용자 지시 2026-12-13, 모든 판매 상품
+        var RET = '용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있습니다.';
+        if (!BAN) cond.push('<div class="s-cond ret"><b>구매 안내</b>' + RET + '</div>');   // 모든 판매 상품. 용기 문구만(사용자 지시 2026-12-14), 반품은 아래 '배송/교환/환불 안내' 탭에 있음
         // '배송/교환/환불 안내' 탭(카페24 공통 글)의 교환·반품 부분을 쇼핑몰에 맞는 쉬운 말로(사용자 지시 2026-12-13, 서면·계약·재화·청약철회 같은 말 뺌. 디지털 콘텐츠·복제 항목은 시약과 무관해 뺌).
         // 시약 상품 화면에서만 바꿔 보이고 카페24 설정은 그대로. 앞의 '교환 및 반품 주소'는 카페24 값 그대로
+        document.querySelectorAll('.ec-base-fold .info').forEach(function (g) {
+          // 태그 없이 줄바꿈으로만 적은 글(SERVICE INFO)은 줄바꿈 그대로 보임(사용자 지시 2026-12-14)
+          if (!g.children.length && /\n/.test(g.textContent.trim())) { g.textContent = g.textContent.trim().replace(/\n\s*\n+/g, '\n'); g.style.whiteSpace = 'pre-line'; }
+        });
         document.querySelectorAll('.detail_guide .info').forEach(function (g) {
           var h = [].slice.call(g.children).filter(function (e) { return /반품이\s*가능한\s*경우/.test(e.textContent); })[0]; if (!h) return;
           while (h.nextSibling) g.removeChild(h.nextSibling); g.removeChild(h);
