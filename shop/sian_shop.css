@@ -603,7 +603,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 :is(#sian-cart,#sian-ord,#sian-osum) .sc-was{display:block;font-size:12.5px;color:#8d97a5;white-space:nowrap}:is(#sian-cart,#sian-ord,#sian-osum) .sc-was em{margin-left:5px;font-style:normal;font-weight:700;color:var(--s-red)}
 :is(#sian-cart,#sian-ord,#sian-osum) .sc-eq b.dc,:is(#sian-cart,#sian-ord,#sian-osum) .sc-r b.dc{color:var(--s-red)}:is(#sian-cart,#sian-ord,#sian-osum) .sc-r b{white-space:nowrap}
 :is(#sian-cart,#sian-ord,#sian-osum) .sc-npb{width:100%;display:flex;justify-content:center}:is(#sian-cart,#sian-ord,#sian-osum) .sc-npb iframe{border:0;width:100%;height:92px;display:block}:is(#sian-cart,#sian-ord,#sian-osum) .sc-nph{font-size:12.5px;color:var(--s-sub);text-align:center}
-:is(#sian-cart,#sian-ord) .sc-es{flex-basis:100%;text-align:right;font-size:13px}:is(#sian-cart,#sian-ord) .sc-es b{font-size:14px}:is(#sian-cart,#sian-ord) .sc-es small{margin-left:6px;font-size:12px;color:#7a8699}
+:is(#sian-cart,#sian-ord) .sc-eq small{font-size:12px;color:#7a8699}
 /* 주문서를 장바구니와 같은 디자인으로 (2026-12-14) */
 .sian-o2 #ec-jigsaw-area-orderProduct,.sian-o2 #ec-jigsaw-area-payment{display:none!important}
 #sian-ord,#sian-osum,.sian-o2 #mCafe24Order,.sian-o2 #mCafe24Order :is(.s-purpose,.s-pay,.s-auth){font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.015em;word-break:keep-all}

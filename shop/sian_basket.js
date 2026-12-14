@@ -144,7 +144,7 @@
         var c = calc(), nb = head.querySelector('.sc-nbox'), bt = main.querySelector('.sc-o'); if (nb) nb.textContent = c.ns || ns;
         bands(c); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
         main.querySelector('.sc-sum').innerHTML = '<div class="sc-hd">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut + c.dc > 0 ? '<div class="sc-r"><span>할인금액' + (c.cut && c.dc > 0 ? '<small>상품 할인 ' + won(c.cut) + ' + 회원 할인 ' + won(c.dc) + '</small>' : '') + '</span><b class="dc">' + Math.floor((c.cut + c.dc) / (c.prod + c.cut) * 100) + '% 할인 -' + won(c.cut + c.dc) + '</b></div>' : '') +
-          '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 특수 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>';
+          '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>';
         npShow();
         bt.disabled = !c.n; bt.textContent = '구매하기';   // 단추 하나, 선택한 상품만 주문(사용자 지시 2026-12-14)
       }
