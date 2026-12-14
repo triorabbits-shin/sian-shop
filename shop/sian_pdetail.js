@@ -108,7 +108,7 @@
               '<div class="s-szl"><b>' + esc(x.packing || '-') + '</b><small>' + esc(x.pk) + '</small></div>' +
               (can ? '<div class="s-qty sm"><button type="button" data-d="-1" aria-label="수량 줄이기">−</button><input class="s-rq" value="1" inputmode="numeric" aria-label="수량"><button type="button" data-d="1" aria-label="수량 늘리기">+</button></div>' : '<span></span>') +
               '<div class="s-szm">' + esc(stockTxt(x)) + '</div><div class="s-szr"><b>' + (x.price ? won(x.price) : '문의') + '</b>' +
-              (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';
+              (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">상품보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';
           };
           // 비교 목록 순서 = 저렴 % 작은 것부터(사용자 지시 2026-12-14): 용량당 값이 비싼 순과 같음
           right = '<div class="s-side cmp' + (LIST ? '' : ' one') + '"><div class="s-sh">' + (LIST ? '현 상품과 가격비교' : '구매') + ' <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content].filter(Boolean).join(' · ')) + '</small></div>' +

@@ -801,15 +801,15 @@ html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매
 .s-side.cmp .s-now,.s-side.cmp .s-now .s-sz,.s-side.cmp .s-now .s-sz.on{background:#fff}   /* 지금 보는 상품 = 흰 배경 + 테두리 2px 청회색 #8296b3(시안 2번, 3px에서 40% 줄임, 1.8px은 일반 모니터에서 1px로 그려져 2px. 사용자 지시 2026-12-13) */
 .s-side.cmp.one .s-now{margin-bottom:12px}.s-side.cmp.one .s-ck{pointer-events:none}.s-side.cmp .s-szm{min-width:51px;text-align:right;font-size:13.5px;color:var(--s-text)}.s-side.cmp .s-szl small{font-size:10.5px;letter-spacing:-.2px}.s-side.cmp .s-sz{column-gap:6px}   /* 비교할 포장이 없는 상품: 글자 크기·위치 모두 같음. 체크칸은 늘 체크된 채(하나뿐이라 풀 수 없음). 재고 글자 폭이 달라도 수량 자리가 같게(사용자 지시 2026-12-13) */
 /* 줄 배치(사용자 지시 2026-12-14: 수량·재고·금액이 붙지 않게): 윗줄 = 포장 | 재고 | 금액, 아랫줄 = 상품코드 | 보기 | 수량, 그 아래 환산 줄 */
-.s-side.cmp .s-sz{grid-template-columns:18px minmax(62px,auto) minmax(auto,1fr) auto;gap:7px 10px;padding:12px 14px}
+.s-side.cmp .s-sz{grid-template-columns:18px minmax(74px,auto) minmax(auto,1fr) auto;gap:7px 10px;padding:12px 14px}
 .s-side.cmp .s-sz>span:empty{display:none}
 .s-side.cmp .s-szl,.s-side.cmp .s-szr{display:contents}
 .s-side.cmp .s-ck{grid-column:1;grid-row:1}
 .s-side.cmp .s-szl b{grid-column:2;grid-row:1;font-size:16px}
 .s-side.cmp .s-szm{grid-column:3;grid-row:1;min-width:0;text-align:left}
 .s-side.cmp .s-szr b{grid-column:4;grid-row:1;justify-self:end;font-size:17px}
-.s-side.cmp .s-szl small{grid-column:2/4;grid-row:2;white-space:nowrap}
-.s-side.cmp .s-szr a{grid-column:3;grid-row:2;justify-self:end}
+.s-side.cmp .s-szl small{grid-column:2;grid-row:2;white-space:nowrap}
+.s-side.cmp .s-szr a{grid-column:3;grid-row:2;justify-self:start;white-space:nowrap}   /* '상품보기' = 재고 바로 아래, 수량과 띄움(사용자 지시 2026-12-14) */
 .s-side.cmp .s-qty.sm{grid-column:4;grid-row:2;justify-self:end}
 .s-side.cmp .s-qty.sm button{width:26px}.s-side.cmp .s-qty.sm input{width:34px}
 .s-side.cmp .s-cmp{grid-row:3}
