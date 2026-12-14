@@ -132,7 +132,7 @@
         var picks = function () { return [].slice.call(sideEl.querySelectorAll('.s-ck:checked')).map(function (c) { var x = by[c.dataset.pk], i = c.closest('.s-sz').querySelector('.s-rq'); return { pk: x.pk, no: x.no, variant: x.variant, name: x.name, price: x.price, qty: i ? +i.value || 1 : 1 }; }); };
         var mb = box.querySelector('.s-multi');
         var sumUp = function () { var L = picks(), t = L.reduce(function (a, x) { return a + x.price * x.qty; }, 0); tot.textContent = t ? won(t) : me.price ? (STRICT || !LIST ? won(me.price) : '0원') : '가격문의'; };
-        var addAll = function (btn) { var L = picks(); if (!L.length) { S.toast('담을 포장을 체크해 주세요'); return; } btn.disabled = true; var end = function () { btn.disabled = false; }; S.addCart(L).then(end, end); };
+        var addAll = function (btn) { var L = picks(); if (!L.length) { S.toast('담을 포장을 체크해 주세요'); return; } btn.disabled = true; var end = function () { btn.disabled = false; }; S.addCart(L).then(function (n) { end(); if (n && S.cartDim) S.cartDim(); }, end); };   // 담으면 뒤 화면을 어둡게 하고 장바구니 미리보기를 펼침(사용자 지시 2026-12-14, 예전: 카페24 옆 창)
         {
           box.querySelectorAll('.s-sz').forEach(function (r) {
             var x = by[r.dataset.pk], i = r.querySelector('.s-rq'), c = r.querySelector('.s-ck'); if (c) c.onchange = sumUp; if (!i) return;
@@ -160,7 +160,8 @@
           if (BAN) { b.disabled = true; b.textContent = i ? '' : '판매하지 않는 물질'; if (i) b.style.display = 'none'; else b.style.gridColumn = '1 / 3'; return; }
           if (off) { b.disabled = true; b.textContent = '재고없음'; return; }
           b.onclick = function () {
-            if (LIST) {   // 지금 보는 상품만 체크했으면 카페24 원래 단추, 아니면 체크한 포장을 장바구니에. 바로구매는 지금 보는 상품만
+            if (b.className === 'c' && picks().length) { addAll(b); return; }
+            if (LIST) {   // 바로구매는 지금 보는 상품만
               var L = picks(), only = L.length === 1 && L[0].pk === pk;
               if (!only) { if (b.className === 'c' || !L.length) addAll(b); else S.toast('바로구매는 지금 보는 상품만 됩니다. 여러 포장은 장바구니에 담아 주문해 주세요'); return; }
             }

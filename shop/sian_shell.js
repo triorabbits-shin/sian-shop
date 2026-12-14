@@ -353,6 +353,14 @@
     });
     window.SIAN.cartLoad = function () { return load(); };
     window.SIAN.cartOpen = function (show) { if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; load(); if (!FR) frame(); } };
+    // 상세 화면에서 담은 뒤: 뒤 화면을 어둡게 하고 장바구니를 펼쳐 보임(사용자 지시 2026-12-14). 어두운 곳을 누르거나 장바구니를 접으면 걷힘
+    window.SIAN.cartDim = function () {
+      if (document.getElementById('sian-dim')) return; if (POP.hidden) window.SIAN.cartOpen(true);
+      var d = document.createElement('div'); d.id = 'sian-dim'; document.body.appendChild(d); POP.classList.add('unf');
+      var esc2 = function (e) { if (e.key === 'Escape') shut(); }, shut = function () { if (!POP.hidden) window.SIAN.cartOpen(false); };
+      var ob = new MutationObserver(function () { if (POP.hidden) { ob.disconnect(); d.remove(); POP.classList.remove('unf'); document.removeEventListener('keydown', esc2); } });
+      ob.observe(POP, { attributes: true, attributeFilter: ['hidden'] }); d.onclick = shut; document.addEventListener('keydown', esc2);
+    };
     CB.addEventListener('click', function (e) { e.preventDefault(); window.SIAN.cartOpen(); });
     window.addEventListener('resize', function () { if (!POP.hidden) place(); else peek(); });
     if (/(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie)) load();   // 담긴 게 있으면 목록 '담김' 표시용으로 미리 읽음
@@ -459,7 +467,23 @@
     }); }
   // 맨 위 상자 색(사용자 지시 2026-12-12): 유해화학물질 = 붉은색 + 상품명 위 표기(sian_pdetail.js), '해당 없음' = 초록, 판정 자료 없음 = 파란색 그대로
   function banFix() { var b = document.querySelector('#sian-pd .s-ban'), z = document.querySelector('#sian-detail > .hzbar:not(.sian-auth)'); if (b && z && !b.classList.contains('hz')) b.classList.toggle('ok', z.classList.contains('n')); }
-  window.SIAN.propsMove = function () { propsMove(); msdsTop(); emptyFix(); banFix(); };
+  // 분자 3D 보기(2026-12-14 사용자 지시): 3D 자료(mol3d/index.json, pubchem_3d.py)가 있는 구조식 칸에만 '구조식 | 3D' 단추. 그리는 프로그램은 3D를 처음 누를 때 받음
+  var M3I, M3P;
+  var molBtn = function () {
+    var im = document.querySelector('#sian-detail .s-pp .pf.im > img'), m = im && (im.getAttribute('src') || '').match(/struct\/(\d+)\.svg/), box = im && im.parentNode; if (!m || box.dataset.m3) return; box.dataset.m3 = '1';
+    (M3I = M3I || fetch(B + 'mol3d/index.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })).then(function (L) {
+      if (L.indexOf(+m[1]) < 0 || !im.isConnected) return;
+      var t = document.createElement('div'), v = box.querySelector('.v'); t.className = 's-m3t'; t.innerHTML = '<button type="button" aria-pressed="true">구조식</button><button type="button" aria-pressed="false">3D</button>'; v.after(t); box.classList.add('m3');
+      var b = t.children, set = function (on) { b[0].setAttribute('aria-pressed', !on); b[1].setAttribute('aria-pressed', !!on); };
+      b[0].onclick = function () { set(0); if (window.SIAN.mol3d) window.SIAN.mol3d.hide(box); };
+      b[1].onclick = function () {
+        var ti = document.querySelector('#sian-pd .s-info div:nth-child(3) b'), nm = ti ? ti.textContent.trim() : ''; set(1);
+        (M3P = M3P || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = B + 'shop/sian_mol3d.js'; s.onload = ok; s.onerror = function () { M3P = null; s.remove(); window.SIAN.toast('3D 보기를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); no(new Error('mol3d')); }; document.head.appendChild(s); }))
+          .then(function () { if (b[1].getAttribute('aria-pressed') === 'true') return window.SIAN.mol3d.show(box, m[1], nm, v.innerHTML); }).catch(function () { set(0); });
+      };
+    });
+  };
+  window.SIAN.propsMove = function () { propsMove(); msdsTop(); emptyFix(); banFix(); molBtn(); };
   /* 상세설명 '기본정보·배송·교환·문의' 상자(사용자 지시 2026-12-11: 위쪽 정보와 겹침): 탭·기본정보 표 삭제, 법정 고지·분류표시가 없으면 시약 용도 안내만 남김 */
   function infoBoxFix() { document.querySelectorAll('#sian-detail section.card').forEach(function (sec) { var t = sec.querySelector(':scope > .tabs'); if (!t || !/기본정보/.test(t.textContent)) return; t.remove(); var kv = sec.querySelector(':scope > dl.kv'); if (kv) kv.remove(); if (!sec.querySelector('h3')) { var n = sec.querySelector('.note'); if (n) sec.replaceWith(n); else sec.remove(); } }); }
   /* 판정 근거(사용자 지시 2026-12-11): 맨 위 유해화학물질 막대의 '판정 근거 보기'를 누르면 막대 바로 아래에서 펼침(기본 접힘). 이미 올린 상세설명도 화면에서 옮김 */
@@ -482,7 +506,7 @@
       var set = function (o) { c.style.display = o ? 'grid' : 'none'; a.setAttribute('aria-expanded', o); a.innerHTML = o ? '<i>▴</i>상세정보접기' : '<i>▾</i>상세정보보기'; };
       a.onclick = function (e) { e.preventDefault(); set(c.style.display === 'none'); }; set(true); });
     hz.querySelectorAll('a.go').forEach(function (a) { a.removeAttribute('onclick'); a.onclick = function (e) { e.preventDefault(); j.hidden = !j.hidden; lab(); }; var lab = function () { a.innerHTML = j.hidden ? '<i>▾</i>상세정보보기' : '<i>▴</i>상세정보접기'; }; lab(); }); }   // 장바구니 펼침 단추와 같은 모양(사용자 지시 2026-12-12)
-  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); propsMove(); msdsTop(); emptyFix(); banFix(); };
+  var _fix = msdsBtnFix; msdsBtnFix = function () { _fix(); infoBoxFix(); judgeFix(); propsMove(); msdsTop(); emptyFix(); banFix(); molBtn(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', msdsBtnFix); else msdsBtnFix();
   setTimeout(msdsBtnFix, 1500);
   // 상세 내용(sian_detail.js)은 자료를 받은 뒤 늦게 그려질 수 있어, 그려지는 즉시 다시 적용(2026-12-12: 1.5초보다 늦으면 예전 모양이 남던 문제). 고치는 동안은 감시를 멈춰 되풀이되지 않게 함
