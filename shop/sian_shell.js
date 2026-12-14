@@ -193,19 +193,46 @@
   window.SIAN.MAIL = 'triorabbits@naver.com';
   // 견적서·거래명세서 프로그램(sian_docs.js)은 단추를 누를 때만 받음(2026-12-12)
   var DOCP; window.SIAN.docsLoad = function () { return DOCP || (DOCP = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = B + 'shop/sian_docs.js'; s.onload = function () { ok(window.SIAN.docs); }; s.onerror = function () { DOCP = null; no(new Error('sian_docs')); }; document.head.appendChild(s); })); };
-  window.SIAN.bizdoc = function (order, org) {
-    var t = '[사업자등록증] ' + (order || '주문번호') + (org ? ' ' + org : '');
-    return '<div class="s-bizdoc"><div><b>사업자등록증(고유번호증) 제출</b><span>' + (order ? '주문번호 <b>' + esc(order) + '</b>와 함께 ' : '') + '사진 또는 PDF를 보내 주세요. 문자 <b>' + window.SIAN.SMS + '</b> · 카카오톡 1:1 오픈채팅 · 메일 <b>' + window.SIAN.MAIL + '</b></span></div>' + window.SIAN.bizWays(t) + '</div>';
+  /* 구매자 확인 4항목(사용자 지시 2026-12-14): 상호(성명) | 사업자번호(생년월일) | 주소 | 구매용도. 주문서·주문 완료·주문상세가 같은 칸을 씀.
+     유해화학물질·후불은 사업자만 되므로(2026-12-12 결정) 번호는 사업자등록번호(고유번호) 10자리만 받음. 보관은 관리자 PC 구매자확인대장(admin_ledger.py) */
+  window.SIAN.bizNoOk = function (v) { var d = String(v || '').replace(/\D/g, ''); if (d.length !== 10) return ''; var k = [1, 3, 7, 1, 3, 7, 1, 3, 5], s = 0; for (var i = 0; i < 9; i++) s += d[i] * k[i]; s += Math.floor(d[8] * 5 / 10); return (10 - s % 10) % 10 === +d[9] ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : ''; };
+  window.SIAN.bizForm = function (v) {
+    v = v || {};
+    return '<div class="s-bf">' + [['name', '상호(성명)', 30, '사업자등록증의 상호 · 학교/기관명', 'organization'], ['no', '사업자번호', 12, '사업자등록번호(고유번호) 10자리', 'off'], ['addr', '주소', 60, '사업장 주소', 'street-address'], ['use', '구매용도', 30, '예: 수질 분석 실험, 시료 전처리', 'off']].map(function (f) {
+      return '<label><span>' + f[1] + ' <em>*</em></span><input data-bf="' + f[0] + '" maxlength="' + f[2] + '" placeholder="' + f[3] + '" autocomplete="' + f[4] + '"' + (f[0] === 'no' ? ' inputmode="numeric"' : '') + ' value="' + esc(v[f[0]] || '') + '"></label>';
+    }).join('') + '</div>';
+  };
+  // 칸 읽기: {name, no, addr, use, err(빠졌거나 틀린 것), el(그 칸)}. 구분 글자 |와 줄바꿈은 뺌
+  window.SIAN.bizRead = function (box) {
+    var g = function (k) { return box.querySelector('[data-bf=' + k + ']'); }, t = function (k) { return g(k).value.replace(/[|\r\n\t]+/g, ' ').trim(); };
+    var v = { name: t('name'), no: window.SIAN.bizNoOk(t('no')), addr: t('addr'), use: t('use') };
+    [['name', '상호(성명)를 적어 주세요'], ['no', t('no') ? '사업자번호 10자리를 확인해 주세요' : '사업자번호를 적어 주세요'], ['addr', '주소를 적어 주세요'], ['use', '구매용도를 적어 주세요']].some(function (f) { if (!v[f[0]]) { v.err = f[1]; v.el = g(f[0]); return true; } });
+    return v;
+  };
+  window.SIAN.bizText = function (order, v) { return ['[사업자등록증] ' + (order ? '주문번호 ' + order : '주문 전'), '상호(성명): ' + v.name, '사업자번호(생년월일): ' + v.no, '주소: ' + v.addr, '구매용도: ' + v.use].join('\n'); };
+  window.SIAN.bizdoc = function (order, v) {
+    return '<div class="s-bizdoc s-bizf" id="s-bizdoc" data-order="' + esc(order || '') + '"><div><b>사업자등록증(고유번호증) 제출</b><span>' + (order ? '주문번호 <b>' + esc(order) + '</b> · ' : '') + '아래 내용을 확인하고 문자 · 카카오톡 · 메일 중 하나를 누르면 적은 내용이 함께 들어갑니다. 등록증 사진 또는 PDF를 첨부해 보내 주세요.</span></div>' +
+      window.SIAN.bizForm(v) + '<div class="s-bfb">' + window.SIAN.bizWays('') + '<em class="s-bfe"></em></div><small class="s-bfp">적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</small></div>';
   };
   /* 제출 방법 단추: 문자 | 카카오톡 | 메일(사용자 지시 2026-12-12). t = 누구 것인지 알 수 있는 한 줄(주문번호 또는 상호·사업자등록번호), 카카오톡은 보낼 글을 복사해 둠. 번호·오픈채팅 주소는 사이트 바닥글에 공개된 것 */
   window.SIAN.SMS = '010-2135-5533'; window.SIAN.KAKAO = 'https://open.kakao.com/o/sG74W9kg';
   window.SIAN.bizWays = function (t) {
     return '<span class="s-bw"><a data-w="sms" href="sms:' + window.SIAN.SMS.replace(/-/g, '') + '?&body=' + encodeURIComponent(t) + '">문자</a>' +
       '<a data-w="kakao" target="_blank" rel="noopener" href="' + window.SIAN.KAKAO + '" data-t="' + esc(t) + '">카카오톡</a>' +
-      '<a data-w="mail" href="mailto:' + window.SIAN.MAIL + '?subject=' + encodeURIComponent(t) + '&body=' + encodeURIComponent(t + String.fromCharCode(10, 10) + '사업자등록증(고유번호증) 파일을 이 메일에 첨부해 보내 주세요.') + '">메일</a></span>';
+      '<a data-w="mail" href="mailto:' + window.SIAN.MAIL + '">메일</a></span>';
   };
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('.s-bw a[data-w]'); if (!a || a.dataset.stop) return;
+    var a = e.target.closest && e.target.closest('.s-bw a[data-w]'); if (!a) return;
+    // 누를 때 4항목을 확인하고 보낼 글에 넣음(주문서 #s-auth, 주문 완료·주문상세 .s-bizf)
+    var bx = a.closest('.s-bizf'), v = bx && window.SIAN.bizRead(bx);
+    if (v) {
+      var er = bx.querySelector('.s-bfe, [data-g=biz] .s-gn'); if (er) er.textContent = v.err || '';
+      if (v.err) { e.preventDefault(); v.el.focus(); return; }
+      var t = window.SIAN.bizText(bx.dataset.order, v), q = encodeURIComponent(t);
+      if (a.dataset.w === 'kakao') a.dataset.t = t;
+      if (a.dataset.w === 'sms') a.href = 'sms:' + window.SIAN.SMS.replace(/-/g, '') + '?&body=' + q;
+      if (a.dataset.w === 'mail') a.href = 'mailto:' + window.SIAN.MAIL + '?subject=' + encodeURIComponent('[사업자등록증] ' + (bx.dataset.order ? bx.dataset.order + ' ' : '') + v.name) + '&body=' + q + encodeURIComponent('\n\n사업자등록증(고유번호증) 파일을 이 메일에 첨부해 보내 주세요.');
+    }
     if (a.dataset.w === 'kakao' && navigator.clipboard) navigator.clipboard.writeText(a.dataset.t || '').then(function () { window.SIAN.toast('보낼 글을 복사했습니다. 채팅창에 붙여넣고 등록증을 보내 주세요.'); }).catch(function () { });
     if (a.dataset.w === 'sms' && !window.matchMedia('(pointer: coarse)').matches) { e.preventDefault(); window.SIAN.toast('휴대폰에서 ' + window.SIAN.SMS + ' 로 등록증 사진을 보내 주세요.'); }
   });

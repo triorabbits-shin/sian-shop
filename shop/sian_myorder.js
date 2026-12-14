@@ -23,6 +23,8 @@
     });
     return w;
   }
+  // 주문할 때 적은 4항목(주문 메시지 [구매자확인] 상호 | 번호 | 주소 | 용도)을 주문상세에서 읽어 미리 채움
+  function bizVals(c) { var m = (c.innerText || '').match(/\[구매자확인\] *([^|\n]+?) \| (\d{3}-\d\d-\d{5}) \| ([^|\n]+?) \| ([^|\n\[]+)/); return m ? { name: m[1], no: m[2], addr: m[3], use: m[4].trim() } : {}; }
   function run() {
     var S = window.SIAN; if (!S || !S.bizdoc) return setTimeout(run, 80);
     var c = document.getElementById('contents') || document.body;
@@ -30,9 +32,10 @@
       var no = (location.search.match(/order_id=([0-9-]+)/) || [])[1] || ((c.innerText || '').match(RE) || [])[1] || '';
       var box = document.createElement('div'); box.id = 'sian-myorder';
       box.innerHTML = '<div class="s-cnote"><b>학교/기관 후불결제 · 유해화학물질 주문 안내</b>후불결제 주문과 유해화학물질 주문(사업자만 구매 가능)은 사업자등록증(고유번호증)을 받은 뒤 출고합니다. ' +
-        '세금계산서는 배송완료 후 이 화면의 <b>세금계산서 신청</b>으로 신청하면 발행됩니다(무통장 등 현금 결제만).</div>' + S.bizdoc(no, '');
+        '세금계산서는 배송완료 후 이 화면의 <b>세금계산서 신청</b>으로 신청하면 발행됩니다(무통장 등 현금 결제만).</div>' + S.bizdoc(no, bizVals(c));
       c.insertBefore(box, c.firstChild);
       if (no) box.insertBefore(docBtns(no, document), box.firstChild);
+      if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
       // 세금계산서 신청(사용자 지시 2026-11-26: 고객이 주문내역에서 단추를 눌러 발행) — 카페24 원래 '세금계산서 신청' 단추를 대신 눌러 줌
       var taxBtn = [].slice.call(document.querySelectorAll('a[onclick*="issue/tax.html"]'))[0];
       if (taxBtn) {
@@ -57,13 +60,13 @@
       var m = (el.getAttribute && (el.getAttribute('href') || '').match(/order_id=([0-9-]+)/)) || (el.innerText || '').match(RE);
       var no = m && m[1]; if (!no || seen[no] || el.children.length > 3) return; seen[no] = 1;
       var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
-      a.href = '#none'; a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var w = document.createElement('div'); w.innerHTML = S.bizWays('[사업자등록증] ' + no); a.replaceWith(w.firstChild); };   // 누르면 문자 | 카카오톡 | 메일
+      a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(4항목 + 첨부 안내)으로(2026-12-14)
       var hold = el.tagName === 'A' ? el.parentNode : el; hold.appendChild(document.createElement('br')); hold.appendChild(a);
       hold.appendChild(docBtns(no));
     });
     if (Object.keys(seen).length) {
       var n = document.createElement('div'); n.className = 's-cnote';
-      n.innerHTML = '<b>사업자등록증(고유번호증) 제출</b>후불결제·유해화학물질 주문은 주문번호 옆 <b>사업자등록증 제출</b>을 눌러 문자 · 카카오톡 · 메일 중 편한 방법으로 보내 주세요(문자 ' + S.SMS + ' · 메일 ' + S.esc(S.MAIL) + ').';
+      n.innerHTML = '<b>사업자등록증(고유번호증) 제출</b>후불결제·유해화학물질 주문은 주문번호 옆 <b>사업자등록증 제출</b>을 눌러 상호 · 사업자번호 · 주소 · 구매용도를 확인하고 등록증을 보내 주세요.';
       c.insertBefore(n, c.firstChild);
     }
   }
