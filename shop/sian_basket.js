@@ -33,12 +33,12 @@
         var sum = num(b.querySelector('.sumPrice strong') || b.querySelector('.price strong')), im = b.querySelector('.thumbnail img'), B = D[ix] || {};
         var opt = [].slice.call(b.querySelectorAll('.optionGroup li .name')).map(function (e) { var k = e.cloneNode(true); k.querySelectorAll('.displaynone').forEach(function (x) { x.remove(); }); k.querySelectorAll('a[href="#none"]').forEach(function (x) { x.remove(); }); return k.innerHTML.trim(); }).filter(Boolean).join('<br>');
         var has = function (k) { return cls.indexOf(k) >= 0; };
-        return { b: b, ix: ix, ck: ck, q: q, qty: qty, sum: sum, d: d, href: a ? a.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), img: im && /\.(jpe?g|png|gif|webp)/i.test(im.src) ? im.src : '', opt: opt, id: String(B.basket_prd_no || no), cat: +B.main_cate_no || 0,
+        return { b: b, ix: ix, ck: ck, q: q, qty: qty, sum: sum, d: d, href: a ? a.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), img: im && /\.(jpe?g|png|gif|webp)/i.test(im.src) ? im.src : '', opt: opt, id: String(B.basket_prd_no || no), no: String(B.product_no || no), variant: B.item_code || '', plain: B.has_option === 'F' && B.is_set_product !== 'T' && !(+B.custom_data_idx > 0), cat: +B.main_cate_no || 0,
           ban: has('BAN'), hal: has('HAL'), lim: has('LIM'), ask: !!d && d.stock === '재고납기문의', hz: !!d && (d.hz === 'Y' || has('HAL') || has('BAN')), max: d && S.qmax ? S.qmax(d.stock) : 999, unit: B.product_sale_price || Math.round(sum / qty) };
       });
       // 할인 = 소비자가 − 판매가(검색 목록의 취소선 가격과 같은 값) + 회원 할인(사용자 지시 2026-12-14). 소비자가를 모르거나 판매가보다 싸면 할인 없음
       L.forEach(function (x) { x.was = x.sum ? Math.max(x.sum, (x.d && +x.d.was || 0) * x.qty) : 0; });
-      L.forEach(function (x) { x.on = !off[x.id] && !x.ban && !x.ask; });
+      L.forEach(function (x) { x.on = !off[x.id] && !off['p' + x.no] && !x.ban && !x.ask; });
 
       // 수량: 재고 한도(사용자 지시 2026-12-11, SIAN.qmax: 50+ 무제한, 10- = 9, 숫자 = 그 수) 안에서 바꾸고 잠시 뒤 카페24에 저장(화면이 새로 열림)
       var tm = 0, dirty = false, busy = false;
@@ -110,21 +110,37 @@
         group('ok', '일반시약') + group('etc', '기타 상품') + '</div>' +
         '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><div class="sc-mx" hidden></div><p class="sc-mt" hidden>회원은 ' + S.MEMBER_RATE + '% 추가 할인이 적용됩니다.</p><div class="sc-np" hidden></div></div></aside>';
 
-      // 네이버페이(사용자 지시 2026-12-14, 실제 네이버 주문 화면으로 확인): 우리 주문서를 거치지 않아 본인인증·사업자 확인을 못 받음 -> 유해·19세·용도제한·판매금지·문의 상품을 골랐으면 안 보임.
-      // 카페24는 선택칸을 보지 않고 장바구니 전체를 넘기되 분류 159(유해화학물질, 네이버페이 안 함) 상품만 빼 줌 -> 선택을 푼 상품이 모두 분류 159일 때만 보임(그래야 고른 것 = 넘어가는 것).
-      // 159 상품이 담기면 카페24가 단추를 안 만들므로 네이버 단추를 작은 틀(iframe)에 직접 만듦. 159가 담겼는데도 카페24가 단추를 만들었으면 거르는 설정이 꺼진 것 -> 안 걸러지는 것으로 봄
+      // 네이버페이(사용자 지시 2026-12-14): 고른 상품만 결제. 카페24는 선택칸을 보지 않고 장바구니 전체를 넘기므로(분류 159 유해화학물질만 빼 줌, 네이버 주문 화면으로 확인) 넘기는 순간에만 안 고른 상품을 빼고 곧바로 되돌림(SIAN.npKeep·npRestore)
+      // 유해·19세·용도제한·판매금지·문의 상품을 골랐으면 안 보임: 우리 주문서를 거치지 않아 본인인증·사업자 확인을 못 받음. 159가 담기면 카페24가 단추를 안 만들어 네이버 단추를 작은 틀(iframe)에 직접 만듦
       var NP = document.getElementById('NaverChk_Button'), npb = main.querySelector('.sc-np'), npf = null, member = !!document.querySelector('.xans-layout-statelogon');   // 로그인 회원에게는 카페24가 원래 안 보임(그대로 둠)
       var native = !!NP && [].some.call(document.scripts, function (e) { return !e.src && /CheckoutButton\.apply/.test(e.textContent); });
       var npSafe = function (x) { return !(x.hz || x.hal || x.ban || x.lim || x.ask || (x.d && x.d.lim)) && x.sum > 0; }, npCut = function (x) { return x.cat === 159 && !native; };
-      var npOk = function () { var X = L.filter(function (x) { return x.on; }); return !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x); }); };
+      var npOk = function () { var X = L.filter(function (x) { return x.on; }); return !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x) || (x.plain && x.variant); }); };
       var npGo = function () {
         if (dirty || busy) { S.toast('수량을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요'); save(); return; }
-        if (!npOk()) return; window.bIsMobile = window.innerWidth < 760; window.is_order_page = 'N'; Basket.orderNaverCheckout();
+        if (!npOk()) return; window.bIsMobile = window.innerWidth < 760; window.is_order_page = 'N';
+        var out = L.filter(function (x) { return !x.on && !npCut(x); });
+        if (!out.length) { Basket.orderNaverCheckout(); return; }
+        if (!S.npKeep(out.map(function (x) { return { no: x.no, variant: x.variant, qty: x.qty, name: x.name, price: x.unit, cat: x.cat }; }))) { S.toast('네이버페이로 일부 상품만 주문할 수 없는 브라우저입니다. 전체선택 후 이용해 주세요'); return; }
+        try { var o = JSON.parse(sessionStorage.getItem('sian-off') || '{}'); out.forEach(function (x) { o['p' + x.no] = 1; }); sessionStorage.setItem('sian-off', JSON.stringify(o)); } catch (e) { }
+        busy = true; main.classList.add('busy');
+        var ok = false, val = out.map(function (x) { var y = D[x.ix]; return y.product_no + ':' + y.opt_id + ':F:' + y.basket_prd_no + ':' + y.custom_data_idx + ':' + y.delvtype; }).join(',');
+        // 같은 차례에 새 창을 열어야 팝업이 막히지 않으므로 기다렸다가(동기) 넘김
+        EC$.ajax({ type: 'POST', url: S.P + '/exec/front/order/basket/', async: false, data: { command: 'select_delete', checked_product: val, delvtype: window.sBasketDelvType || 'A' }, dataType: 'json', success: function (d) { ok = !(d && d.result < 0); } });
+        var win = null, op = window.open, end = function () { S.npRestore().then(function () { location.reload(); }); };
+        if (!ok) { end(); return; }
+        window.open = function () { win = op.apply(window, arguments); return win; };
+        try { Basket.orderNaverCheckout(); } finally { window.open = op; }
+        if (window.bIsMobile) return;   // 같은 창이 네이버로 감 -> 돌아왔을 때 되돌림(npBack)
+        var t0 = Date.now(), iv = setInterval(function () {   // 새 창이 네이버로 넘어가면(주소를 읽을 수 없음) 주문이 등록된 것 -> 되돌림
+          var gone = !win || win.closed; if (!gone) try { void win.location.href; } catch (e) { gone = true; }
+          if (gone || Date.now() - t0 > 12000) { clearInterval(iv); end(); }
+        }, 250);
       };
       window.SIAN_NPAY = npGo;
-      npb.innerHTML = '<div class="sc-npb"></div><p class="sc-nph" hidden>네이버페이는 일반시약을 모두 선택하면 쓸 수 있습니다.</p>';
+      npb.innerHTML = '<div class="sc-npb"></div><p class="sc-nph" hidden>네이버페이는 일반시약만 선택하면 쓸 수 있습니다.</p>';
       var npBox = npb.firstChild, npHint = npb.lastChild;
-      if (native) { npBox.appendChild(NP); npBox.addEventListener('click', function (e) { if ((dirty || busy) && e.target.closest('a,button,input')) { e.preventDefault(); e.stopImmediatePropagation(); npGo(); } }, true); }
+      if (native) { npBox.appendChild(NP); npBox.addEventListener('click', function (e) { if ((dirty || busy || L.some(function (x) { return !x.on; })) && e.target.closest('a,button,input')) { e.preventDefault(); e.stopImmediatePropagation(); npGo(); } }, true); }
       var npShow = function () {
         var ok = npOk(), X = L.filter(function (x) { return x.on; });
         if (ok && !native && !npf) {
@@ -132,7 +148,7 @@
           npf.srcdoc = '<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;display:flex;justify-content:center;overflow:hidden}#NaverChk_Button{zoom:1.16}@media(min-width:297px){#NaverChk_Button{zoom:1.26}}</style><div id="NaverChk_Button"></div><script src="https://checkout.naver.com/customer/js/checkoutButton.js"><\/script><script>nhn.CheckoutButton.apply({EMBED_ID:"NaverChk_Button",BUTTON_KEY:"5C4CBD72-B483-406D-B8AF-4BD378D89F35",TYPE:"A",COLOR:"1",COUNT:"1",ENABLE:"Y",BUY_BUTTON_HANDLER:function(){parent.SIAN_NPAY();return false},"":""})<\/script>';
           npBox.appendChild(npf);
         }
-        npBox.hidden = !ok; npHint.hidden = ok || member || !X.length || !X.every(npSafe) || !L.every(function (x) { return x.on || npCut(x) || npSafe(x); });
+        npBox.hidden = !ok; npHint.hidden = ok || member || !X.length || X.every(npSafe) || !L.some(npSafe); });
         npb.hidden = npBox.hidden && npHint.hidden;
       };
 

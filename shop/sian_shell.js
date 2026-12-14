@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"a3aa97b4c6","shop/sian_basket.js":"231801f951","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"44b2f07573","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"aaabbce872","shop/sian_pdetail.js":"9223322b2b","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"b9a2c7901c","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"a3aa97b4c6","shop/sian_basket.js":"5f38755375","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"44b2f07573","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"aaabbce872","shop/sian_pdetail.js":"9223322b2b","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"b9a2c7901c","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -224,6 +224,32 @@
       });
     }, Promise.resolve(0)).then(function (n) { window.SIAN._cartDirty = true; window.SIAN.cart = null; if (!quiet) window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); if (window.SIAN.cartOpen) window.SIAN.cartOpen(true); return n; });
   };
+  /* 네이버페이로 고른 상품만 넘기기(사용자 지시 2026-12-14): 카페24는 장바구니를 통째로 넘기므로 넘기는 순간에만 안 고른 상품을 빼 두고(localStorage sian-np-keep) 다시 담음.
+     바로 못 담았으면(휴대폰은 같은 창이 네이버로 감, 창이 닫힘) 다음에 우리 화면이 열릴 때 담음. 못 담은 것은 목록에 남겨 다음에 다시 */
+  var NPK = 'sian-np-keep', npBusy = false;
+  window.SIAN.npRestore = function () {
+    var K = null; try { K = JSON.parse(localStorage.getItem(NPK) || 'null'); } catch (e) { }
+    if (npBusy || !K || !K.items || !K.items.length) return Promise.resolve(0);
+    npBusy = true; var left = K.items.slice(), n = 0, put = function () { try { if (left.length) localStorage.setItem(NPK, JSON.stringify({ t: K.t, items: left })); else localStorage.removeItem(NPK); } catch (e) { } };
+    return K.items.reduce(function (pr, it) {
+      return pr.then(function () {
+        var f = new URLSearchParams();
+        [['selected_item[]', it.qty + '||' + it.variant], ['relation_product', 'yes'], ['is_individual', 'F'], ['product_no', it.no], ['product_name', it.name], ['main_cate_no', it.cat || '0'], ['display_group', '0'], ['option_type', 'T'],
+         ['product_min', '1'], ['command', 'add'], ['has_option', 'F'], ['product_price', it.price], ['delvType', 'A'], ['redirect', '2'], ['product_max_type', 'F'], ['product_max', '-1'], ['basket_type', 'A0000'], ['prd_detail_ship_type', 'P'],
+         ['quantity', it.qty], ['is_direct_buy', 'F'], ['is_cultural_tax', 'F']].forEach(function (kv) { f.append(kv[0], kv[1]); });
+        left = left.filter(function (x) { return x !== it; }); put();   // 먼저 목록에서 뺌(다른 창이 같이 되돌려 두 번 담기지 않게), 실패하면 다시 넣음
+        return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
+          .then(function (r) { return r.json(); }).then(function (d) { if (d && d.result < 0) throw new Error(d.alertMSG || d.result); n++; }).catch(function (e) { console.error('sian np', e); left.push(it); put(); });
+      });
+    }, Promise.resolve()).then(function () { npBusy = false; return n; });
+  };
+  window.SIAN.npKeep = function (items) { try { localStorage.setItem(NPK, JSON.stringify({ t: Date.now(), items: items })); return (JSON.parse(localStorage.getItem(NPK)) || {}).items.length === items.length; } catch (e) { return false; } };
+  var npBack = function () {
+    var K = null; try { K = JSON.parse(localStorage.getItem(NPK) || 'null'); } catch (e) { } if (!K) return;
+    var w = K.t + 16000 - Date.now(); if (w > 0 && !/Mobi/.test(navigator.userAgent)) { setTimeout(npBack, w); return; }   // PC는 단추를 누른 창이 되돌리는 중일 수 있어 잠시 기다림
+    window.SIAN.npRestore().then(function (n) { if (n && /\/order\/basket\.html/.test(location.pathname)) location.reload(); });
+  };
+  npBack(); window.addEventListener('pageshow', function (e) { if (e.persisted) npBack(); });
   /* 사업자등록증(고유번호증) 제출 — 하나의 공통 과정(2026-11-25 사용자 결정): 문자·카카오톡·메일로 받음(2026-12-12, 게시판은 카페24 글 등록 중단이 풀린 뒤).
      주문서(나중에 제출)·주문 완료·주문내역·안내 메일이 모두 이 상자를 씀. 받은 메일은 관리자 PC 프로그램이 관리자메뉴\사업자등록증\ 에 저장 */
   window.SIAN.MAIL = 'triorabbits@naver.com';
