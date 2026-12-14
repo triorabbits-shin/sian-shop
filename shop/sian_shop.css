@@ -633,6 +633,8 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart .sc-mx>div{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;white-space:nowrap}#sian-cart .sc-mx .a{color:var(--s-blue)}#sian-cart .sc-mx em{font-style:normal}
 #sian-cart .sc-mx strong{font-size:24px;letter-spacing:-.04em;color:var(--s-red)}#sian-cart .sc-mx .sc-o{margin-top:10px;background:var(--s-blue)}
 #sian-cart .sc-mx p,#sian-cart .sc-mt{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--s-sub)}#sian-cart .sc-mx p a{color:var(--s-blue);font-weight:700;text-decoration:underline}
+/* 견적서 단추: 목록 위 오른쪽 끝(2026-12-14) */
+#sian-cart .sc-bar .sc-est{display:inline-block;margin:0 0 0 auto;padding:6px 14px;border:1px solid var(--s-blue);border-radius:8px;background:#fff;color:var(--s-blue);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}

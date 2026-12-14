@@ -105,10 +105,10 @@
       if (ns) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량에 따라 <span class="sc-nbox">' + ns + '</span>개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
       var box = function (k, X) { return X.length ? '<dl class="sc-if ' + k + '">' + X.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
       var info = document.createElement('div'); info.innerHTML = box('r', R) + box('b', B); head.appendChild(info);
-      main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button></div>' +
+      main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button><button type="button" class="sc-est" data-a="est">견적서 PDF 받기</button></div>' +
         group('hz', '유해화학물질') +
         group('ok', '일반시약') + group('etc', '기타 상품') + '</div>' +
-        '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><div class="sc-mx" hidden></div><p class="sc-mt" hidden>회원은 ' + S.MEMBER_RATE + '% 추가 할인이 적용됩니다.</p><a class="sc-est" href="#none" data-a="est">견적서 PDF 받기</a><div class="sc-np" hidden></div></div></aside>';
+        '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><div class="sc-mx" hidden></div><p class="sc-mt" hidden>회원은 ' + S.MEMBER_RATE + '% 추가 할인이 적용됩니다.</p><div class="sc-np" hidden></div></div></aside>';
 
       // 네이버페이(사용자 지시 2026-12-14, 실제 네이버 주문 화면으로 확인): 우리 주문서를 거치지 않아 본인인증·사업자 확인을 못 받음 -> 유해·19세·용도제한·판매금지·문의 상품을 골랐으면 안 보임.
       // 카페24는 선택칸을 보지 않고 장바구니 전체를 넘기되 분류 159(유해화학물질, 네이버페이 안 함) 상품만 빼 줌 -> 선택을 푼 상품이 모두 분류 159일 때만 보임(그래야 고른 것 = 넘어가는 것).
