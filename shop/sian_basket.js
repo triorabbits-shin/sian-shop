@@ -80,16 +80,13 @@
         r.prod = p; r.ship = !X.length || !ship ? 0 : ns && k && ship % ns === 0 ? ship / ns * k : null; r.dc = dc > 0 && prod ? Math.round(dc * p / prod) : 0; r.pay = p + (r.ship || 0) - r.dc; return r;
       };
       picked = calc;
-      // 묶음별 금액 줄(2안, 사용자 결정 2026-12-14). 배송비는 공급사마다 한 번 -> 같은 공급사가 유해·일반 양쪽에 있으면 위(유해) 묶음에만 넣고 아래 묶음은 '함께 발송'으로 표시. 묶음 합 = 총 결제금액
+      // 묶음별 금액 줄(2안, 사용자 결정 2026-12-14): 상품금액(소비자가) − 할인 = 주문금액. 배송비는 오른쪽 결제 상자에만(사용자 지시 2026-12-14)
       var bands = function (c) {
-        var u = !ship ? 0 : ns && c.ns && ship % ns === 0 ? ship / ns : null, seen = {}, left = c.dc, K = ['hz', 'ok', 'etc'].filter(function (k) { return main.querySelector('.sc-g.' + k); }), last = K.filter(function (k) { return c.X.some(function (x) { return gk(x) === k; }); }).pop();
+        var left = c.dc, K = ['hz', 'ok', 'etc'].filter(function (k) { return main.querySelector('.sc-g.' + k); }), last = K.filter(function (k) { return c.X.some(function (x) { return gk(x) === k; }); }).pop();
         K.forEach(function (k) {
-          var X = c.X.filter(function (x) { return gk(x) === k; }), p = X.reduce(function (t, x) { return t + x.sum; }, 0), wp = X.reduce(function (t, x) { return t + x.was; }, 0), a = 0, b = 0, o = {};
-          X.forEach(function (x) { var m = x.d && (/^(SJ|DJ|DSP)_/.exec(x.d.pk) || [])[1]; if (m && !o[m]) { o[m] = 1; if (seen[m]) b++; else a++; } }); Object.keys(o).forEach(function (m) { seen[m] = 1; });
-          var d = k === last ? left : c.prod ? Math.round(c.dc * p / c.prod) : 0; left -= d; if (!X.length) d = 0;
-          var sh = (u || 0) * a, h = '<span>상품금액 <b>' + won(wp) + '</b></span>' + (wp - p + d > 0 ? '<i>−</i><span>할인 <b class="dc">' + won(wp - p + d) + '</b></span>' : '');
-          if (X.length) h += '<i>+</i><span>배송비 <b>' + (u == null ? '주문서에서 계산' : won(sh)) + '</b>' + (u == null ? '' : '<small>' + (a ? '특수 포장 ' + a + '개' : '') + (a && b ? ', ' : '') + (b ? b + '개는 위 상품과 함께 발송' : '') + '</small>') + '</span>';
-          main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = h + '<i>=</i><span>주문금액 <b class="z">' + won(p - d + sh) + '</b></span>';
+          var X = c.X.filter(function (x) { return gk(x) === k; }), p = X.reduce(function (t, x) { return t + x.sum; }, 0), wp = X.reduce(function (t, x) { return t + x.was; }, 0);
+          var d = !X.length ? 0 : k === last ? left : c.prod ? Math.round(c.dc * p / c.prod) : 0; left -= d; d += wp - p;
+          main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = (d > 0 ? '<span>상품금액 <b>' + won(wp) + '</b></span><i>−</i><span>할인 <b class="dc">' + won(d) + '</b></span><i>=</i>' : '') + '<span>주문금액 <b class="z">' + won(wp - d) + '</b></span>';
         });
       };
       // 위쪽 안내(사용자 지시 2026-12-14): 담긴 상품에 맞는 줄만. 빨강 = 주문 전에 꼭 볼 것, 파랑 = 결제·서류·배송
