@@ -182,6 +182,9 @@
         var today = function () { var ok = !!S.shipTxt && !BAN && sizes.every(function (x) { var t = canBuy(x) && x.ship !== '택배불가' && S.shipTxt(x.pk); return t && t[1]; }); td.hidden = !ok; };
         today(); setInterval(today, 60000);
         rail(box);
+        // PC: 비교 포장은 2개 높이까지만 보이고 나머지는 스크롤(사용자 지시 2026-12-14). 높이는 세 번째 줄 위치로 잼
+        var szs = sideEl.querySelector('.s-szs'), two = function () { var t = szs && szs.children[2]; if (t && t.offsetTop) szs.style.setProperty('--two', (t.offsetTop + 1) + 'px'); };
+        two(); window.addEventListener('resize', two); if (document.fonts && document.fonts.ready) document.fonts.ready.then(two);
       });
     }).catch(function (e) { console.error('sian pdetail', e); });
   }

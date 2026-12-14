@@ -818,3 +818,7 @@ html.sian-rail-on .xans-product-detail{margin-bottom:54px!important}   /* 구매
 .s-today{position:absolute;right:16px;top:12px;font-style:normal;font-size:19px;line-height:34px;padding:0 13px;border-radius:7px;font-weight:700;white-space:nowrap;background:#ffd84d;color:#0f2747}   /* 검색 목록 발송 칩(.s-ship.today)과 같은 노란색·모양, 크게(사용자 지시 2026-12-14) */
 .s-today[hidden]{display:none}
 .s-side.cmp .s-sh:has(.s-today:not([hidden])) small{padding-right:112px}
+/* 비교 포장 2개 + 스크롤, 장바구니 미리보기(#sian-cpk, 머리글 아래 62px)가 떠 있으면 구매 상자를 그 아래에서 시작(사용자 지시 2026-12-14) */
+#sian-rail .s-side.cmp>.s-szs{max-height:var(--two,none)}
+html:has(#sian-cpk:not([hidden])) #sian-rail{padding-top:62px;box-sizing:border-box}
+html:has(#sian-cpk:not([hidden])) #sian-rail .s-side{max-height:calc(100vh - 175px)}
