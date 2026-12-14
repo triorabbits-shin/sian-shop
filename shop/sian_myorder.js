@@ -23,8 +23,8 @@
     });
     return w;
   }
-  // 주문할 때 적은 4항목(주문 메시지 [구매자확인] 상호 | 번호 | 주소 | 용도)을 주문상세에서 읽어 미리 채움
-  function bizVals(c) { var m = (c.innerText || '').match(/\[구매자확인\] *([^|\n]+?) \| (\d{3}-\d\d-\d{5}) \| ([^|\n]+?) \| ([^|\n\[]+)/); return m ? { name: m[1], no: m[2], addr: m[3], use: m[4].trim() } : {}; }
+  // 주문할 때 적은 것(주문 메시지 [구매자확인] 상호 | 번호)을 주문상세에서 읽어 미리 채움
+  function bizVals(c) { var m = (c.innerText || '').match(/\[구매자확인\] *([^|\n]+?) \| (\d{3}-\d\d-\d{5})/); return m ? { name: m[1], no: m[2] } : {}; }
   function run() {
     var S = window.SIAN; if (!S || !S.bizdoc) return setTimeout(run, 80);
     var c = document.getElementById('contents') || document.body;
@@ -60,7 +60,7 @@
       var m = (el.getAttribute && (el.getAttribute('href') || '').match(/order_id=([0-9-]+)/)) || (el.innerText || '').match(RE);
       var no = m && m[1]; if (!no || seen[no] || el.children.length > 3) return; seen[no] = 1;
       var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
-      a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(4항목 + 첨부 안내)으로(2026-12-14)
+      a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(상호·사업자번호 + 첨부 안내)으로(2026-12-14)
       var hold = el.tagName === 'A' ? el.parentNode : el; hold.appendChild(document.createElement('br')); hold.appendChild(a);
       hold.appendChild(docBtns(no));
     });

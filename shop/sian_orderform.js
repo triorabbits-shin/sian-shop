@@ -60,7 +60,7 @@
     }
     if ((ST.hz || ST.hal) && !ST.adult) return ['본인인증(성인)을 해야 결제할 수 있습니다', 's-auth'];
     if ((ST.hz || ST.hal) && ST.biz !== 'ok') return [ST.biz === 'when' ? '사업자등록증 제출 시점을 선택해 주세요' : (ST.bizerr || '상호(성명)를 적어 주세요'), 's-auth'];
-    var ta = document.getElementById('omessage'); if (ta && ta.value.length > MSGMAX) return ['입력한 내용이 ' + (ta.value.length - MSGMAX) + '자 깁니다. 주소나 배송 메시지를 줄여 주세요', ST.hz || ST.hal ? 's-auth' : 's-pay'];
+    var ta = document.getElementById('omessage'); if (ta && ta.value.length > MSGMAX) return ['입력한 내용이 ' + (ta.value.length - MSGMAX) + '자 깁니다. 배송 메시지를 줄여 주세요', ST.hz || ST.hal ? 's-auth' : 's-pay'];
     return null;
   }
   function applyLock() {
@@ -178,7 +178,7 @@
 
   /* 유해·환각물질은 사업자만 구매(개인 불가), 주문할 때 본인인증(성인) + 사업자등록증 제출(사용자 지시 2026-12-12). 등록증은 지금 또는 주문완료 후(같은 날 변경), 둘 다 채워야 결제가 열림.
      ① 본인인증: 카페24 성인인증 화면을 작은 창(#sian-auth, sian_shell.js)으로 열고 통과하면 localStorage에 시각이 남음(비회원도 가능, 주문할 때마다)
-     ② 사업자등록증: 상호(성명)·사업자번호·주소·구매용도(2026-12-14)를 적고 제출 시점(지금 | 주문완료 후)을 고름. 문자·카카오톡·메일로 받음(메일은 등록증 파일의 사업자번호와 맞춰 확인, admin_bizdoc.py)
+     ② 사업자등록증: 상호(성명)·사업자번호(2026-12-14)를 적고 제출 시점(지금 | 주문완료 후)을 고름. 문자·카카오톡·메일로 받음(메일은 등록증 파일의 사업자번호와 맞춰 확인, admin_bizdoc.py)
      주문 메시지 줄 이름 [본인인증] 대기 는 admin_notify.py가 읽으므로 그대로 둠 */
   function authGate() {
     var pay = document.getElementById('btn_payment'); if (!pay || document.getElementById('s-auth')) return;
@@ -186,8 +186,8 @@
     box.innerHTML = '<b>사업자 구매 확인 · 유해화학물질 ' + cnt + '개' + (hal ? ' (19세 미만 구매 불가 상품 포함)' : '') + '</b>' +
       '<span>유해화학물질은 <strong>사업자만</strong> 구매할 수 있습니다(개인 구매 불가). 본인인증(성인)은 지금, 사업자등록증은 지금 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고됩니다.</span>' +
       '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매담당자 본인 명의 휴대폰으로 인증합니다. 19세 미만은 주문할 수 없습니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
-      '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>네 가지를 모두 적고, 사업자등록증 사진 또는 PDF를 보내 주세요. 문자 ' + S.SMS + ' · 카카오톡 1:1 오픈채팅 · 메일 ' + S.esc(S.MAIL) + '</em>' +
-      S.bizForm() + '<div class="s-gr"><button type="button" class="s-same">배송지 주소 가져오기</button><span class="s-bwh">' + S.bizWays('') + '</span></div><em class="s-gn"></em>' +
+      '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자번호를 적고, 사업자등록증 사진 또는 PDF를 보내 주세요. 문자 ' + S.SMS + ' · 카카오톡 1:1 오픈채팅 · 메일 ' + S.esc(S.MAIL) + '</em>' +
+      S.bizForm() + '<div class="s-gr"><span class="s-bwh">' + S.bizWays('') + '</span></div><em class="s-gn"></em>' +
       '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now"> 지금 보냈습니다</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div><em>적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</em></div></div>';
     box.classList.add('s-bizf');
     pay.parentNode.insertBefore(box, pay);
@@ -195,11 +195,11 @@
     var sync = function () {
       var v = S.bizRead(Z), no = Z.querySelector('[data-bf=no]');
       zn.textContent = no.value.replace(/\D/g, '').length >= 10 && !v.no ? '사업자번호를 확인해 주세요' : '';
-      var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.bizv = v.err ? null : { name: v.name, no: v.no, addr: v.addr, use: v.use }; ST.biz = v.err ? '' : !wh ? 'when' : 'ok'; ST.bizerr = v.err || '';
+      var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.bizv = v.err ? null : { name: v.name, no: v.no }; ST.biz = v.err ? '' : !wh ? 'when' : 'ok'; ST.bizerr = v.err || '';
       A.classList.toggle('ok', !!ST.adult); Z.classList.toggle('ok', ST.biz === 'ok');
       ST.auth = ST.adult && ST.biz === 'ok' ? 'later' : '';   // later = 등록증 확인 뒤 출고
       msgLine('본인인증', ST.auth ? '대기 — 성인인증 ' + stamp(ST.adult) + ' · 등록증 ' + (wh === 'now' ? '제출함' : '주문완료 후 제출') + ' · 유해화학물질 ' + cnt + '개' : '');
-      msgLine('구매자확인', ST.auth ? [v.name, v.no, v.addr, v.use].join(' | ') : '');   // 상호(성명) | 사업자번호(생년월일) | 주소 | 구매용도 -> admin_ledger.py가 읽음
+      msgLine('구매자확인', ST.auth ? [v.name, v.no].join(' | ') : '');   // 상호(성명) | 사업자번호 -> admin_ledger.py가 읽음(주소 = 배송지, 용도 = 주문 목적)
       applyLock();
     };
     A.querySelector('button').onclick = function () {
@@ -212,10 +212,6 @@
         if (t >= start) { clearInterval(timer); try { localStorage.removeItem('sian_auth_done'); } catch (e) { } ST.adult = t; an.textContent = '✓ 완료 ' + stamp(t); A.querySelector('button').hidden = true; sync(); }
         else if (w.closed) { clearInterval(timer); an.textContent = '인증이 끝나지 않았습니다. 다시 눌러 주세요.'; }
       }, 500);
-    };
-    Z.querySelector('.s-same').onclick = function () {
-      var a = ['raddr1', 'raddr2'].map(function (k) { return ((document.getElementById(k) || {}).value || '').trim(); }).filter(Boolean).join(' ');
-      if (!a) { S.toast('배송지 주소를 먼저 입력해 주세요'); return; } Z.querySelector('[data-bf=addr]').value = a.slice(0, 60); sync();
     };
     box.addEventListener('input', sync); box.addEventListener('change', sync);
   }

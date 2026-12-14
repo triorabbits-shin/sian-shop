@@ -528,7 +528,6 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-bf span{display:block;font-size:13px;font-weight:700;color:#1c2430;margin-bottom:4px}
 .s-bf span em{display:inline!important;color:var(--s-red);font-style:normal;margin:0}
 .s-bf input{width:100%;height:40px;border:1px solid #c9d2de;border-radius:8px;padding:0 10px;box-sizing:border-box;font-size:14px;background:#fff}
-.s-auth .s-same{height:38px;padding:0 14px;border:1px solid #c9d2de;border-radius:8px;background:#fff;color:#1c2430;font-size:13px;font-weight:700;cursor:pointer}
 .s-bizdoc.s-bizf{display:block;text-align:left}.s-bizf .s-bfb{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 .s-bfe{font-style:normal;font-weight:700;color:var(--s-red)}.s-bfp{display:block;margin-top:8px;color:var(--s-sub);font-size:12px}
 @media(max-width:600px){.s-bf{grid-template-columns:1fr}}

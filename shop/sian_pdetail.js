@@ -106,9 +106,10 @@
               '<div class="s-szm">' + esc(stockTxt(x)) + '</div><div class="s-szr"><b>' + (x.price ? won(x.price) : '문의') + '</b>' +
               (cur ? '' : '<a href="' + P + '/product/detail.html?product_no=' + x.no + '">보기</a>') + '</div>' + (cur ? '' : cmp(x)) + '</div>';
           };
+          // 비교 목록 순서 = 저렴 % 작은 것부터(사용자 지시 2026-12-14): 용량당 값이 비싼 순과 같음
           right = '<div class="s-side cmp' + (LIST ? '' : ' one') + '"><div class="s-sh">' + (LIST ? '현 상품과 가격비교' : '구매') + ' <small>' + esc([(S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name, me.content].filter(Boolean).join(' · ')) + '</small></div>' +
             '<div class="s-now">' + line(me) + '</div>' + (LIST ? '<div class="s-div"><span>vs. 가격비교</span></div>' +
-            '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).map(line).join('') + '</div>' : '') +
+            '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).sort(function (a, b) { return b.price / vol(b.packing)[1] - a.price / vol(a.packing)[1]; }).map(line).join('') + '</div>' : '') +
             '<div class="s-buy"><div class="s-tot"><b id="s-tot"></b></div>' +
             '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
             (LIST && !STRICT && !canBuy(me) ? '<button type="button" class="s-multi">체크한 포장 장바구니에 담기</button>' : '') + '</div></div>';   // 장바구니 단추가 체크한 포장을 담으므로 따로 두지 않음. 지금 상품을 살 수 없어 장바구니 단추가 문의로 바뀔 때만 둠(2026-12-13)
