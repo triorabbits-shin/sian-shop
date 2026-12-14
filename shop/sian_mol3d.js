@@ -8,7 +8,7 @@
   var get = function (cid) { return DATA[cid] || (DATA[cid] = fetch(window.SIAN.B + 'mol3d/' + cid + '.json').then(function (r) { if (!r.ok) throw new Error('mol3d ' + r.status); return r.json(); }).catch(function (e) { delete DATA[cid]; throw e; })); };
 
   function view(cv, m, zoom) {
-    var ax = .38, ay = -.5, z = 1, turn = 0, drag = null, spin = !window.matchMedia('(prefers-reduced-motion: reduce)').matches, vis = true;
+    var ax = .38, ay = -.5, z = 1, drag = null, spin = true, vis = true, raf = 0, last = 0, rest = 0;   // 늘 천천히 돎(사용자 지시 2026-12-14): PC의 '움직임 줄이기' 설정이 켜져 있어도. 끌면 멈추고 놓은 뒤 1.5초에 다시 돎
     var A = m.a.map(function (a) { return { e: a[0], x: a[1], y: a[2], z: a[3], h: Math.hypot(a[1], a[3]), r: R[a[0]] || .5 }; });
     var RH = Math.max.apply(0, A.map(function (a) { return Math.hypot(a.h, a.y) + a.r; }));
     var draw = function () {
@@ -38,13 +38,14 @@
           [[W, c[1]], [W * .45, c[0]]].forEach(function (u) { g.strokeStyle = u[1]; g.lineWidth = u[0]; g.beginPath(); g.moveTo(p[0] + X, p[1] + Y); g.lineTo(q[0] + X, q[1] + Y); g.stroke(); }); }
       });
     };
-    cv.onpointerdown = function (e) { drag = [e.clientX, e.clientY]; spin = false; try { cv.setPointerCapture(e.pointerId); } catch (x) { } };
+    cv.onpointerdown = function (e) { drag = [e.clientX, e.clientY]; spin = false; clearTimeout(rest); try { cv.setPointerCapture(e.pointerId); } catch (x) { } };
     cv.onpointermove = function (e) { if (!drag) return; ay += (e.clientX - drag[0]) * .011; ax = Math.max(-1.57, Math.min(1.57, ax + (e.clientY - drag[1]) * .011)); drag = [e.clientX, e.clientY]; draw(); };
-    cv.onpointerup = cv.onpointercancel = function () { drag = null; };
+    cv.onpointerup = cv.onpointercancel = function () { drag = null; clearTimeout(rest); rest = setTimeout(function () { spin = true; loop(); }, 1500); };
     if (zoom) cv.addEventListener('wheel', function (e) { e.preventDefault(); z = Math.min(4, Math.max(.6, z * (e.deltaY < 0 ? 1.1 : .9))); draw(); }, { passive: false });
     if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);
     if (window.IntersectionObserver) new IntersectionObserver(function (E) { var was = vis; vis = E[E.length - 1].isIntersecting; if (vis && !was) loop(); }).observe(cv);
-    var loop = function () { if (!cv.isConnected || !spin || !vis) return; if ((turn += .008) > 6.28) return;   /* 한 바퀴 돌고 멈춤(배터리) */ ay += .008; draw(); requestAnimationFrame(loop); };
+    var step = function (t) { raf = 0; if (!cv.isConnected || !spin || !vis) return; ay += Math.min(50, last ? t - last : 16) * .0005; last = t; draw(); raf = requestAnimationFrame(step); };   // 한 바퀴 약 12초
+    var loop = function () { if (raf) return; last = 0; raf = requestAnimationFrame(step); };
     draw(); loop();
   }
 
