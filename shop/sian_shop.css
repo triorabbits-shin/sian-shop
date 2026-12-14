@@ -594,6 +594,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart-head .sc-if dt{margin:0;font-weight:700;color:var(--s-navy)}#sian-cart-head .sc-if dd{margin:0}
 #sian-cart-head .sc-if.r{border-color:#f3c9c9;background:#fff5f5}#sian-cart-head .sc-if.r dt{color:var(--s-red)}
 @media (max-width:760px){#sian-cart-head .sc-if{padding:10px 14px}#sian-cart-head .sc-if>div{grid-template-columns:1fr;gap:0;padding:5px 0}}
+#sian-cart .sc-t .s-tag{margin:0}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
