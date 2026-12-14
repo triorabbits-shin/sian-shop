@@ -232,7 +232,7 @@
       S.bizForm() + '<div class="s-gr"><span class="s-bwh">' + S.bizWays('') + '</span></div><em class="s-gn"></em>' +
       '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now"> 지금 보냈습니다</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div><em>적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</em></div></div>';
     box.classList.add('s-bizf');
-    pay.parentNode.insertBefore(box, pay);
+    var at = document.getElementById('sian-osum') && document.getElementById('s-pay') || pay; at.parentNode.insertBefore(box, at);   // 결제 상자가 옆에 있으면 본문의 결제 방식 위에
     var A = box.querySelector('[data-g=adult]'), Z = box.querySelector('[data-g=biz]'), an = A.querySelector('.s-gn'), zn = Z.querySelector('.s-gn'), timer = 0;
     var sync = function () {
       var v = S.bizRead(Z), no = Z.querySelector('[data-bf=no]');
