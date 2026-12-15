@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"beba54d6bf","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"7d55810bb4","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"beba54d6bf","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"662236c39d","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -278,8 +278,11 @@
     var tm = setTimeout(function () { if (!done) fail('응답이 없어 등록하지 못했습니다. 다시 올려 주세요.'); }, 60000);
     fr.onload = function () {
       var w = fr.contentWindow, d; try { d = fr.contentDocument; } catch (e) { return fail(); }
-      if (stage === 1) {   // 등록 뒤 넘어온 화면: 목록·글 화면이면 성공
-        if (/\/board\/[^/]+\/(list|read)\.html/.test(w.location.pathname)) {
+      if (stage === 1) {   // 등록 뒤 넘어온 화면: 목록·글 화면이면 성공, 글쓰기 화면으로 돌아오면 실패, 그 밖(카페24 처리 화면 /exec/…)은 다음 화면을 기다림
+        var pth = ''; try { pth = w.location.pathname; w.alert = function (m) { alerts.push(String(m)); }; } catch (e) { }
+        window.SIAN._bupLog = (window.SIAN._bupLog || []).concat([pth + ' ' + alerts.join('/')]);
+        if (!/\/board\/[^/]+\/(list|read|write)\.html/.test(pth)) return;
+        if (/\/board\/[^/]+\/(list|read)\.html/.test(pth)) {
           done = true; clearTimeout(tm); cap.hidden = true; inp.value = '';
           say('✓ 등록했습니다 (' + f.name + ')'); up.classList.add('ok'); fr.remove();
           bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name } }));
@@ -303,7 +306,7 @@
         var fi = form.querySelector('input[type=file][name="attach_file[]"]'), dt = new DataTransfer(); dt.items.add(file); fi.files = dt.files;
         var crow = d.querySelector('tr.captcha'), need = crow && !crow.classList.contains('displaynone') && getComputedStyle(crow).display !== 'none';
         var submit = function () { stage = 1; alerts = []; say('올리는 중...'); w.BOARD_WRITE.form_submit('boardWriteForm');
-          setTimeout(function () { if (stage === 1 && alerts.length && !done) { stage = 0; if (need) { say(alerts[0], true); showCap(); } else fail(alerts[0]); } }, 1500); };
+          setTimeout(function () { if (stage === 1 && alerts.length && !done && /write\.html/.test(w.location.pathname)) { stage = 0; if (need) { say(alerts[0], true); showCap(); } else fail(alerts[0]); } }, 1500); };
         var showCap = function () {
           var im = d.getElementById('captcha_Write'), ci = cap.querySelector('img');
           var draw = function () { try { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); ci.src = c.toDataURL(); } catch (e) { } };
