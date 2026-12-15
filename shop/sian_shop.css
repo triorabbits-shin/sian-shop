@@ -405,6 +405,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 
 /* 복합검색 탭 추가(6개, 2026-12-15) */
 .hb .sl2 .hbtab{width:450px}
+@media(max-width:900px){.hb .sl2 .hbtab{width:auto;gap:6px}.hb .sl2 .hbtab button{font-size:10.5px}}
 .hb .w0 em.kw{font-style:normal;font-size:.62em;color:var(--sky);margin-left:.2em;letter-spacing:-.02em}
 
 /* 장바구니 */
