@@ -213,9 +213,6 @@
       '<div class="s-pk s-pk3">' + KS.map(function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<i>N</i>' : '') + y[0] + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; }).join('') + '</div>' +
       '<div class="s-pdt" hidden></div><p class="s-bi-n s-npn" hidden>결제하기를 누르면 네이버페이 창이 열립니다. 배송지는 이 주문서에 적은 주소를 그대로 씁니다.</p>' +
       '<div class="s-now">' +
-      '<div class="s-bi-r s-cdo"><span>카드 종류</span><div>' + ['개인카드', '법인카드', '연구비카드'].map(function (v, i) { return '<label><input type="radio" name="s_paykind" value="' + v + '"' + (i ? '' : ' checked') + '> ' + v + '</label>'; }).join('') + '</div></div>' +
-      '<div class="s-bi-r"><span>기관명</span><div><input id="s_org0" placeholder="연구비·법인 구매 시 (선택)"></div></div>' +
-      '<div class="s-bi-r"><span>필요 서류</span><div>' + ['거래명세서', '견적서', '시험성적서(COA)', 'MSDS'].map(function (v) { return '<label><input type="checkbox" name="s_docs" value="' + v + '"> ' + v + '</label>'; }).join('') + '</div></div>' +
       '<p class="s-bi-n s-cdo">연구비카드와 법인카드는 할부가 되지 않습니다.</p></div>' +
       '<div class="s-post" hidden>' +
       (ST.member ? '' : '<div class="s-postlogin">학교/기관 후불결제는 <b>회원만</b> 이용할 수 있습니다. <a href="' + P + '/member/login.html?returnUrl=' + encodeURIComponent(location.pathname + location.search) + '">로그인</a> · <a href="' + P + '/member/agreement.html">회원가입</a></div>') +
@@ -250,11 +247,7 @@
         msgLine('구매정보', '');
       } else {
         msgLine('결제', '');
-        var kind = ST.pay === 'card' ? (box.querySelector('[name=s_paykind]:checked') || {}).value || '' : '';
-        var docs = [].slice.call(box.querySelectorAll('[name=s_docs]:checked')).map(function (c) { return c.value; });
-        var org = box.querySelector('#s_org0').value.trim();
-        var empty = (!kind || kind === '개인카드') && !org && !docs.length;
-        msgLine('구매정보', empty ? '' : [kind, org && '기관: ' + org, docs.length && '필요서류: ' + docs.join(', ')].filter(Boolean).join(' · '));
+        msgLine('구매정보', '');   // 카드 종류·기관명·필요 서류 칸은 뺌(2026-12-15)
       }
       applyLock();
     }
