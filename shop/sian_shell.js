@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"4ecc8b79bc","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"dbe1957055","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"25a5bc7b26","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"dbe1957055","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -250,13 +250,45 @@
   };
   /* 사업자등록증 올리기(사용자 지시 2026-12-15, 예전 문자·카카오톡·메일 단추 대신): 단추 하나로 파일을 고르면 그 자리에서 카페24 게시판 '사업자등록증 제출'(3001, 비밀글)에
      바로 등록함(게시판 글쓰기 화면으로 가지 않음, 회원·비회원 모두). 숨은 iframe에 글쓰기 화면을 열어 칸을 채우고 등록.
-     비회원은 카페24가 보안문자를 요구하므로 그림을 보여 주고 입력받음. PDF는 게시판이 받도록 이름 끝에 .txt를 붙임(관리자가 내려받을 때 .pdf로, 2026-12-14 사용자 지시) */
+     비회원은 카페24가 보안문자를 요구하므로 그림을 보여 주고 입력받음. PDF·이미지는 그대로 올림(게시판이 PDF를 거절할 때만 이름 끝에 .txt, 2026-12-15) */
   window.SIAN.BIZBOARD = 3001;
   window.SIAN.bizUp = function () {
     return '<div class="s-bup"><label class="s-bupb"><input type="file" accept="image/*,.pdf,application/pdf" hidden>사업자등록증 올리기</label>' +
       '<span class="s-bcap" hidden><img alt="보안문자"><a href="#" data-cap="re" class="s-bcre" title="새로고침" aria-label="보안문자 새로고침"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="pointer-events:none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><input placeholder="보안문자 입력" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" data-cap="go">등록</button></span>' +
       '<em class="s-bupm"></em></div>';
   };
+  /* 등록증 글에 넣을 구매 정보(사용자 지시 2026-12-15): 제목 = 구매자명 · 상호 · 사업자번호, 본문 = 구매 정보 + 상품을 유해/일반으로 나눠 자동 기재.
+     주문서는 sian_orderform.js의 SIAN.bizInfo()(받는사람·연락처·주문 목적·상품별 수량·금액), 주문 완료·주문상세는 화면의 상품 링크를 cartinfo로 찾음 */
+  function bizInfo() {
+    var S = window.SIAN;
+    if (S.bizInfo) return Promise.resolve(S.bizInfo());
+    return S.J('shop/cartinfo.json').catch(function () { return {}; }).then(function (I) {
+      var seen = {}, items = [];
+      [].forEach.call(document.querySelectorAll('a[href*="product_no="]'), function (a) {
+        if (a.closest('#sian-head, .s-cp, #sian-cart, .s-pk')) return;
+        var m = (a.getAttribute('href') || '').match(/product_no=(\d+)/), d = m && I[m[1]]; if (!d || seen[m[1]]) return; seen[m[1]] = 1;
+        var row = a.closest('tr, li, .ec-base-prdInfo') || a.parentNode, tx = (row.innerText || '').replace(/\s+/g, ' ');
+        var q = tx.match(/(?:수량\s*:?\s*)?(\d+)\s*개/), pr = tx.match(/([0-9,]+)\s*원/g) || [];
+        items.push({ d: d, name: d.nm || a.textContent.trim(), qty: q ? +q[1] : 0, sum: pr.length ? +pr[pr.length - 1].replace(/[^0-9]/g, '') : 0 });
+      });
+      var th = function (re) { var r = [].filter.call(document.querySelectorAll('th'), function (h) { return re.test(h.textContent.replace(/\s/g, '')); })[0]; return r ? ((r.nextElementSibling || {}).innerText || '').trim().split('\n')[0] : ''; };
+      return { buyer: th(/^(주문자|주문하시는분|받는분|받는사람)/), phone: th(/^(휴대전화|연락처)/), purpose: '', items: items };
+    });
+  }
+  function bizBody(order, v, info, fname) {
+    var S = window.SIAN, won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
+    var line = function (x) { var d = x.d || {}; return [d.pk, x.name || d.nm, d.maker, d.cas && 'CAS ' + d.cas, d.pack, x.qty && x.qty + '개', won(x.sum)].filter(Boolean).join(' | '); };
+    var hz = info.items.filter(function (x) { return x.d && x.d.hz === 'Y'; }), gn = info.items.filter(function (x) { return !(x.d && x.d.hz === 'Y'); });
+    var P = ['■ 구매자 정보', '구매자: ' + (info.buyer || '미기재'), '상호(성명): ' + v.name, '사업자번호: ' + v.no];
+    if (info.phone) P.push('연락처: ' + info.phone);
+    P.push('주문번호: ' + (order || '주문 전(주문서에서 제출)'));
+    if (info.purpose) P.push('주문 목적: ' + info.purpose);
+    P.push('', '■ 유해화학물질 ' + hz.length + '종'); hz.forEach(function (x) { P.push('· ' + line(x)); }); if (!hz.length) P.push('· 없음');
+    P.push('', '■ 일반시약 ' + gn.length + '종'); gn.forEach(function (x) { P.push('· ' + line(x)); }); if (!gn.length) P.push('· 없음');
+    var tot = info.items.reduce(function (s, x) { return s + (x.sum || 0); }, 0); if (tot) P.push('', '상품 합계: ' + won(tot));
+    P.push('', '첨부: ' + fname);
+    return '<p>' + P.map(function (s) { return s ? S.esc(s) : '<br>'; }).join('</p><p>') + '</p>';
+  }
   function bizSend(bx) {
     var S = window.SIAN, up = bx.querySelector('.s-bup'), msg = up.querySelector('.s-bupm'), cap = up.querySelector('.s-bcap'), inp = up.querySelector('input[type=file]');
     var say = function (m, bad) { msg.textContent = m; msg.classList.toggle('bad', !!bad); };
@@ -268,7 +300,8 @@
     var pdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
     if (!pdf && !/^image\//.test(f.type)) { inp.value = ''; return say('사진(이미지) 또는 PDF 파일을 골라 주세요.', true); }
     var order = bx.dataset.order || '', name = f.name.replace(/[\\/:*?"<>|]/g, '_');
-    var file = pdf ? new File([f], (/\.pdf$/i.test(name) ? name : name + '.pdf') + '.txt', { type: 'text/plain' }) : f;
+    // PDF·이미지는 그대로 올림(2026-12-15 사용자 지시). 게시판이 PDF를 거절하면 이름 끝에 .txt를 붙여 한 번 더(예전 방식)
+    var file = f, txt = pdf ? new File([f], (/\.pdf$/i.test(name) ? name : name + '.pdf') + '.txt', { type: 'text/plain' }) : null, retried = false, fi = null;
     say('올리는 중...'); up.classList.remove('ok');
     var old = document.getElementById('s-bupf'); if (old) old.remove();
     /* 숨은 iframe(다른 화면으로 못 넘어가게 sandbox)에 글쓰기 화면을 열고 칸을 채운 뒤, 카페24 등록 함수가 양식을 보낼 때 화면 이동 대신 fetch로 보내
@@ -304,6 +337,11 @@
         fetch(this.action, { method: 'POST', body: new w.FormData(this), credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
           busy = false; if (done) return;
           var al = (t.match(/alert\(\s*["']([^"']*)["']\s*\)/) || [])[1] || '';
+          if (al && txt && !retried && /파일|확장자|첨부|형식/.test(al)) {
+            retried = true; var dt2 = new DataTransfer(); dt2.items.add(txt); fi.files = dt2.files;
+            if (need) { newCap(); showCap('PDF를 다른 이름으로 다시 올립니다. 보안문자를 다시 입력해 주세요.'); } else submit();
+            return;
+          }
           if (al && /일치|입력|실패|오류|권한|없습니다|않습니다|확인|초과|허용|금지|제한/.test(al)) {
             if (need) { newCap(); showCap(al); } else fail(al);
             return;
@@ -316,23 +354,26 @@
         var ed = w.FroalaEditor && w.FroalaEditor.INSTANCES && w.FroalaEditor.INSTANCES[0];
         if (!ed) return setTimeout(go, 150);
         var set = function (n, val) { var e = form.querySelector('[name="' + n + '"]'); if (e) e.value = val; };
-        set('subject', '[사업자등록증] ' + (order ? '주문번호 ' + order : '주문 전') + ' · ' + v.name + ' · ' + v.no);
+        set('subject', [info.buyer || '구매자 미기재', v.name, v.no].join(' · ').slice(0, 120));
         set('writer', v.name.slice(0, 50));
         var pw = form.querySelector('[name=password]');
         if (pw) { var cs = 'abcdefghjkmnpqrstuvwxyz', r = ''; for (var i = 0; i < 10; i++) r += cs[Math.floor(Math.random() * cs.length)]; pw.value = r + Math.floor(100 + Math.random() * 900); }
-        var body = '<p>' + S.esc(S.bizText(order, v)).replace(/\n/g, '</p><p>') + '</p><p>파일: ' + S.esc(f.name) + '</p>';
+        var body = bizBody(order, v, info, f.name);
         ed.html.set(body); set('content', body);
         var s1 = d.getElementById('secure1'); if (s1) s1.checked = true;
         var ag = form.querySelector('[name="privacy_agreement_radio[]"]'); if (ag) ag.checked = true;   // 이 상자의 '구매자 확인·5년 보관' 안내에 동의하고 올림
-        var fi = form.querySelector('input[type=file][name="attach_file[]"]'), dt = new DataTransfer(); dt.items.add(file); fi.files = dt.files;
+        fi = form.querySelector('input[type=file][name="attach_file[]"]'); var dt = new DataTransfer(); dt.items.add(file); fi.files = dt.files;
         var crow = d.querySelector('tr.captcha'); im = d.getElementById('captcha_Write');
         need = !!(crow && im && !crow.classList.contains('displaynone') && w.getComputedStyle(crow).display !== 'none');
         if (need) { if (im.complete && im.naturalWidth) draw(); else im.onload = draw; cap.querySelector('input').value = ''; showCap(); } else submit();
       };
       go();
     };
-    fr.src = S.P + '/board/free/write.html?board_no=' + S.BIZBOARD;
-    document.body.appendChild(fr);
+    var info = null;
+    bizInfo().then(function (x) { info = x; }, function () { info = { items: [] }; }).then(function () {
+      fr.src = S.P + '/board/free/write.html?board_no=' + S.BIZBOARD;
+      document.body.appendChild(fr);
+    });
   }
   document.addEventListener('change', function (e) {
     var i = e.target; if (!(i.matches && i.matches('.s-bup input[type=file]'))) return;

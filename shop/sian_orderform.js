@@ -66,6 +66,7 @@
       var sum = pr.length ? +pr[pr.length - 1].replace(/,/g, '') : 0, qty = q ? +q[1].replace(/,/g, '') : 1, op = b.querySelector('.option'), im = b.querySelector('.thumbnail img'), cls = d && d.cls || '';
       L.push({ d: d, href: h ? h.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').trim(), img: im ? im.src : '', opt: op && op.offsetHeight ? op.textContent.trim() : '', qty: qty, sum: sum, was: Math.max(sum, (d && +d.was || 0) * qty), del: b.querySelector('.btnRemove'), k: d ? (d.hz === 'Y' || /HAL|BAN/.test(cls) ? 'hz' : 'ok') : 'etc', hal: /HAL/.test(cls), lim: /LIM/.test(cls) });
     }); });
+    ST.L = L;   // 등록증 게시판 글에 쓸 상품 목록(SIAN.bizInfo)
     var base = num($('total_product_base_price_id')), tot = function (X, k) { return X.reduce(function (t, x) { return t + x[k]; }, 0); }; if (!L.length || tot(L, 'sum') !== base) return;
     var K = [['hz', '유해화학물질'], ['ok', '일반시약'], ['etc', '기타 상품']].map(function (g) { return { k: g[0], t: g[1], X: L.filter(function (x) { return x.k === g[0]; }) }; }).filter(function (g) { return g.X.length; });
     var row = function (x) {
@@ -258,6 +259,14 @@
      ① 본인인증: 카페24 성인인증 화면을 작은 창(#sian-auth, sian_shell.js)으로 열고 통과하면 localStorage에 시각이 남음(비회원도 가능, 주문할 때마다)
      ② 사업자등록증: 상호(성명)·사업자번호(2026-12-14)를 적고 제출 시점(지금 | 주문완료 후)을 고름. 문자·카카오톡·메일로 받음(메일은 등록증 파일의 사업자번호와 맞춰 확인, admin_bizdoc.py)
      주문 메시지 줄 이름 [본인인증] 대기 는 admin_notify.py가 읽으므로 그대로 둠 */
+  /* 등록증 게시판 글에 넣을 구매 정보(사용자 지시 2026-12-15): 구매자 = 받는사람 칸(주문자와 같음), 연락처 = 휴대전화, 상품 = 주문상품 목록(수량·금액) */
+  window.SIAN.bizInfo = function () {
+    var g = function (i) { var e = document.getElementById(i); return e ? String(e.value || '').trim() : ''; };
+    var ph = [g('rphone2_1'), g('rphone2_2'), g('rphone2_3')].filter(Boolean).join('-');
+    var items = (ST.L || []).map(function (x) { return { d: x.d, name: (x.d && x.d.nm) || x.name, qty: x.qty, sum: x.sum }; });
+    if (!items.length) [].forEach.call(document.querySelectorAll('#frm_order_act a[href*="product_no="]'), function () { });
+    return { buyer: g('rname'), phone: ph.length > 9 ? ph : '', purpose: ST.purpose || '', items: items };
+  };
   function authGate() {
     var pay = document.getElementById('btn_payment'); if (!pay || document.getElementById('s-auth')) return;
     var S = window.SIAN, hal = ST.hal > 0, cnt = ST.hz || ST.hal, box = document.createElement('div'); box.id = 's-auth'; box.className = 's-auth';
