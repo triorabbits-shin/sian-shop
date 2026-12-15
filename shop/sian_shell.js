@@ -338,7 +338,7 @@
         var J0 = window.SIAN._just, JU = J0 && Date.now() - J0.at < 15000 ? J0.no : null; if (JU) window.SIAN._just = null;
         POP.innerHTML = '<div class="s-cph"><span>🛒 장바구니 요약보기 <small>' + L.length + '개</small></span><button type="button" class="s-cpx" title="닫기">✕</button></div>' +
           (!L.length ? '<div class="s-cpe">장바구니가 비어 있습니다.</div>' :
-          '<div class="s-cpl">' + L.map(function (x, i) { var o = I[x.no] || {};
+          '<div class="s-cpl">' + L.map(function (x, i) { return [x, i]; }).reverse().map(function (xi) { var x = xi[0], i = xi[1], o = I[x.no] || {};   /* 최근 담은 상품이 위로(사용자 지시 2026-12-15). i는 카페24 순서 그대로(수량·삭제가 씀) */
             return '<div class="s-cpc' + (JU && JU.indexOf(String(x.no)) >= 0 ? ' just' : '') + '"><span class="s-cpn"><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><a href="' + P + '/product/detail.html?product_no=' + x.no + '">' + esc(o.nm || x.name) + '</a></span>' +
               '<span class="s-cpu">' + won(x.unit) + ' / 개</span>' +
               '<span><span class="s-cpq"><button type="button" data-cq="-1" data-i="' + i + '"' + (x.qty <= 1 ? ' disabled' : '') + '>−</button><b>' + x.qty + '</b><button type="button" data-cq="1" data-i="' + i + '">+</button></span><button type="button" class="s-cpd" data-cd="' + i + '">삭제</button></span>' +
