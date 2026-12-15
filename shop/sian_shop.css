@@ -407,6 +407,8 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .hb .sl2 .hbtab{width:450px}
 @media(max-width:900px){.hb .sl2 .hbtab{width:auto;gap:6px}.hb .sl2 .hbtab button{font-size:10.5px}}
 .hb .w0 em.kw{font-style:normal;font-size:.62em;color:var(--sky);margin-left:.2em;letter-spacing:-.02em}
+/* 유해 판정 표시를 이름 앞으로(사용자 지시 2026-12-15) */
+.lst em{flex:0 0 auto;min-width:44px;text-align:center;box-sizing:border-box}
 
 /* 장바구니 */
 #sian-cart-head,#sian-cart-head *{box-sizing:border-box}
