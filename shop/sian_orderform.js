@@ -120,7 +120,7 @@
     if (R.purpose) pick('[name=s_purpose][value="' + R.purpose + '"]');
     var A = document.getElementById('s-auth');
     if (A && R.adult) A.sianAdult(R.adult);
-    if (A && R.biz) { A.querySelector('[data-bf=name]').value = R.biz.name || ''; A.querySelector('[data-bf=no]').value = R.biz.no || ''; pick('[name=s_bwhen][value="' + R.when + '"]'); }
+    if (A && R.biz) { A.querySelector('[data-bf=name]').value = R.biz.name || ''; A.querySelector('[data-bf=no]').value = R.biz.no || ''; if (R.up) A.sianUp = true; pick('[name=s_bwhen][value="' + R.when + '"]'); }
     if (R.pay) pick('[name=s_pay][value="' + R.pay + '"]');
   }
 
@@ -128,7 +128,7 @@
   function reason() {
     if (!ST.purpose) return ['주문 목적을 선택해야 결제할 수 있습니다', 's-purpose'];
     if ((ST.hz || ST.hal) && !ST.adult) return ['본인인증(성인)을 해야 결제할 수 있습니다', 's-auth'];
-    if ((ST.hz || ST.hal) && ST.biz !== 'ok') return [ST.biz === 'when' ? '사업자등록증 제출 시점을 선택해 주세요' : (ST.bizerr || '상호(성명)를 적어 주세요'), 's-auth'];
+    if ((ST.hz || ST.hal) && ST.biz !== 'ok') return [ST.biz === 'when' ? '사업자등록증 제출 시점을 선택해 주세요' : ST.biz === 'up' ? '사업자등록증을 올려 주세요' : (ST.bizerr || '상호(성명)를 적어 주세요'), 's-auth'];
     if (!ST.pay) return ['결제수단을 선택해 주세요', 's-pay'];
     if (ST.pay === 'np' && !payRadio('np')) return ['네이버페이는 승인이 끝나면 결제할 수 있습니다', 's-pay'];
     if (ST.pay === 'post') {
@@ -149,7 +149,7 @@
         var r = reason();
         if (r) { e.preventDefault(); e.stopImmediatePropagation(); var t = document.getElementById(r[1]); if (t) t.scrollIntoView({ block: 'center' }); return; }
         try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, biz: ST.bizv || null, hz: ST.hz, hal: ST.hal, t: Date.now() }));
-          sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when })); } catch (x) { }
+          sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when, up: !!(document.getElementById('s-auth') || {}).sianUp })); } catch (x) { }
       }, true);
     }
     var r = reason();
@@ -265,18 +265,18 @@
       '<span>유해화학물질은 <strong>사업자만</strong> 구매할 수 있습니다(개인 구매 불가). 본인인증(성인)은 지금, 사업자등록증은 지금 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고됩니다.</span>' +
       '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매담당자 본인 명의 휴대폰으로 인증합니다. 19세 미만은 주문할 수 없습니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
       '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자번호를 적고, 사업자등록증 사진 또는 PDF를 올려 주세요(10MB 이하).</em>' +
-      S.bizForm() + '<div class="s-gr">' + S.bizUp() + '</div><em class="s-gn"></em>' +
-      '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now" disabled> 지금 올렸습니다</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div><em>적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</em></div></div>';
+      S.bizForm() + '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now"> 지금 제출</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div>' +
+      '<div class="s-gr s-bnow" hidden>' + S.bizUp() + '</div><em class="s-gn"></em><em>적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</em></div></div>';
     box.classList.add('s-bizf');
     var at = document.getElementById('sian-osum') && document.getElementById('s-pay') || pay; at.parentNode.insertBefore(box, at);   // 결제 상자가 옆에 있으면 본문의 결제 방식 위에
     var A = box.querySelector('[data-g=adult]'), Z = box.querySelector('[data-g=biz]'), an = A.querySelector('.s-gn'), zn = Z.querySelector('.s-gn'), timer = 0;
     var sync = function () {
       var v = S.bizRead(Z), no = Z.querySelector('[data-bf=no]');
       zn.textContent = no.value.replace(/\D/g, '').length >= 10 && !v.no ? '사업자번호를 확인해 주세요' : '';
-      var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.when = wh; ST.bizv = v.err ? null : { name: v.name, no: v.no }; ST.biz = v.err ? '' : !wh ? 'when' : 'ok'; ST.bizerr = v.err || '';
+      var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.when = wh; ST.bizv = v.err ? null : { name: v.name, no: v.no }; ST.biz = v.err ? '' : !wh ? 'when' : wh === 'now' && !box.sianUp ? 'up' : 'ok'; box.querySelector('.s-bnow').hidden = wh !== 'now'; ST.bizerr = v.err || '';
       A.classList.toggle('ok', !!ST.adult); Z.classList.toggle('ok', ST.biz === 'ok');
       ST.auth = ST.adult && ST.biz === 'ok' ? 'later' : '';   // later = 등록증 확인 뒤 출고
-      msgLine('본인인증', ST.auth ? '대기 — 성인인증 ' + stamp(ST.adult) + ' · 등록증 ' + (wh === 'now' ? '제출함' : '주문완료 후 제출') + ' · 유해화학물질 ' + cnt + '개' : '');
+      msgLine('본인인증', ST.auth ? '대기 — 성인인증 ' + stamp(ST.adult) + ' · 등록증 ' + (wh === 'now' ? '게시판 제출함' : '주문완료 후 제출') + ' · 유해화학물질 ' + cnt + '개' : '');
       msgLine('구매자확인', ST.auth ? [v.name, v.no].join(' | ') : '');   // 상호(성명) | 사업자번호 -> admin_ledger.py가 읽음(주소 = 배송지, 용도 = 주문 목적)
       applyLock();
     };
@@ -293,7 +293,7 @@
       }, 500);
     };
     box.addEventListener('input', sync); box.addEventListener('change', sync);
-    box.addEventListener('sian-bizup', function () { var r = box.querySelector('[name=s_bwhen][value=now]'); r.disabled = false; r.checked = true; sync(); });   // 올리기 성공하면 '지금 올렸습니다'
+    box.addEventListener('sian-bizup', function () { box.sianUp = true; sync(); });   // 올리기 성공하면 '지금 제출' 완료
   }
 
   /* 주문 완료: 단계 03 + 후불·사업자등록증 안내 */
