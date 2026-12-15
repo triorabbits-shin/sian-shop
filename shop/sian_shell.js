@@ -269,29 +269,49 @@
     if (!pdf && !/^image\//.test(f.type)) { inp.value = ''; return say('사진(이미지) 또는 PDF 파일을 골라 주세요.', true); }
     var order = bx.dataset.order || '', name = f.name.replace(/[\\/:*?"<>|]/g, '_');
     var file = pdf ? new File([f], (/\.pdf$/i.test(name) ? name : name + '.pdf') + '.txt', { type: 'text/plain' }) : f;
-    say('올리는 중...');
+    say('올리는 중...'); up.classList.remove('ok');
     var old = document.getElementById('s-bupf'); if (old) old.remove();
-    var fr = document.createElement('iframe'); fr.id = 's-bupf'; fr.name = 's-bupf'; fr.setAttribute('aria-hidden', 'true');
+    /* 숨은 iframe(다른 화면으로 못 넘어가게 sandbox)에 글쓰기 화면을 열고 칸을 채운 뒤, 카페24 등록 함수가 양식을 보낼 때 화면 이동 대신 fetch로 보내
+       응답의 alert 문구로 성공·실패를 가림(2026-12-15: 등록 뒤 카페24가 이전 화면(주문서)으로 돌려보내 화면으로는 판정이 안 됨) */
+    var fr = document.createElement('iframe'); fr.id = 's-bupf'; fr.setAttribute('aria-hidden', 'true'); fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
     fr.style.cssText = 'position:absolute;left:-9999px;top:0;width:900px;height:900px;border:0;visibility:hidden';
-    var stage = 0, done = false, alerts = [];
-    var fail = function (m) { done = true; cap.hidden = true; inp.value = ''; say(m || '등록하지 못했습니다. 다시 올려 주세요.', true); fr.remove(); };
-    var tm = setTimeout(function () { if (!done) fail('응답이 없어 등록하지 못했습니다. 다시 올려 주세요.'); }, 60000);
+    var done = false, busy = false, need = false, w, d, im;
+    var end = function () { done = true; clearTimeout(tm); cap.hidden = true; inp.value = ''; fr.remove(); };
+    var fail = function (m) { end(); say(m || '등록하지 못했습니다. 다시 올려 주세요.', true); };
+    var tm = setTimeout(function () { if (!done) fail('응답이 없어 등록하지 못했습니다. 다시 올려 주세요.'); }, 90000);
+    var draw = function () { try { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); cap.querySelector('img').src = c.toDataURL(); } catch (e) { } };
+    var newCap = function () { if (!im) return; im.onload = draw; w.BOARD.refresh_captcha('Write', ''); cap.querySelector('input').value = ''; };
+    var showCap = function (m) {
+      cap.hidden = false; var ci = cap.querySelector('input'); ci.focus();
+      cap.onclick = function (e) {
+        var k = e.target.dataset && e.target.dataset.cap; if (!k) return; e.preventDefault();
+        if (k === 're') return newCap();
+        if (!ci.value.trim()) return ci.focus();
+        d.getElementById('captcha').value = ci.value.trim(); submit();
+      };
+      ci.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); cap.querySelector('[data-cap=go]').click(); } };
+      say(m || '그림의 글자를 입력하고 등록을 눌러 주세요.', !!m);
+    };
+    var submit = function () { if (busy) return; say('올리는 중...'); w.BOARD_WRITE.form_submit('boardWriteForm'); };
     fr.onload = function () {
-      var w = fr.contentWindow, d; try { d = fr.contentDocument; } catch (e) { return fail(); }
-      if (stage === 1) {   // 등록 뒤 넘어온 화면: 목록·글 화면이면 성공, 글쓰기 화면으로 돌아오면 실패, 그 밖(카페24 처리 화면 /exec/…)은 다음 화면을 기다림
-        var pth = ''; try { pth = w.location.pathname; w.alert = function (m) { alerts.push(String(m)); }; } catch (e) { }
-        window.SIAN._bupLog = (window.SIAN._bupLog || []).concat([pth + ' ' + alerts.join('/')]);
-        if (!/\/board\/[^/]+\/(list|read|write)\.html/.test(pth)) return;
-        if (/\/board\/[^/]+\/(list|read)\.html/.test(pth)) {
-          done = true; clearTimeout(tm); cap.hidden = true; inp.value = '';
-          say('✓ 등록했습니다 (' + f.name + ')'); up.classList.add('ok'); fr.remove();
-          bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name } }));
-        } else fail(alerts[0]);
-        return;
-      }
+      if (w) return;   // 첫 화면만 씀
+      try { w = fr.contentWindow; d = fr.contentDocument; } catch (e) { return fail(); }
       var form = d.getElementById('boardWriteForm');
-      if (!form) return fail(/login/.test(w.location.pathname) ? '게시판 쓰기 권한이 없습니다. 관리자에게 알려 주세요.' : '');
-      w.alert = function (m) { alerts.push(String(m)); }; w.confirm = function () { return false; };
+      if (!form) return fail('게시판 쓰기 권한이 없습니다. 관리자에게 알려 주세요.');
+      w.alert = function (m) { if (!done) { say(String(m), true); if (need) showCap(String(m)); } }; w.confirm = function () { return false; };
+      w.HTMLFormElement.prototype.submit = function () {   // 등록: 화면 이동 대신 fetch
+        if (this.id !== 'boardWriteForm' || busy) return; busy = true;
+        fetch(this.action, { method: 'POST', body: new w.FormData(this), credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
+          busy = false; if (done) return;
+          var al = (t.match(/alert\(\s*["']([^"']*)["']\s*\)/) || [])[1] || '';
+          if (al && /일치|입력|실패|오류|권한|없습니다|않습니다|확인|초과|허용|금지|제한/.test(al)) {
+            if (need) { newCap(); showCap(al); } else fail(al);
+            return;
+          }
+          end(); say('✓ 등록했습니다 (' + f.name + ')'); up.classList.add('ok');
+          bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name } }));
+        }).catch(function () { busy = false; fail('연결이 끊겨 등록하지 못했습니다. 다시 올려 주세요.'); });
+      };
       var go = function () {
         var ed = w.FroalaEditor && w.FroalaEditor.INSTANCES && w.FroalaEditor.INSTANCES[0];
         if (!ed) return setTimeout(go, 150);
@@ -300,28 +320,14 @@
         set('writer', v.name.slice(0, 50));
         var pw = form.querySelector('[name=password]');
         if (pw) { var cs = 'abcdefghjkmnpqrstuvwxyz', r = ''; for (var i = 0; i < 10; i++) r += cs[Math.floor(Math.random() * cs.length)]; pw.value = r + Math.floor(100 + Math.random() * 900); }
-        ed.html.set('<p>' + S.esc(S.bizText(order, v)).replace(/\n/g, '</p><p>') + '</p><p>파일: ' + S.esc(f.name) + '</p>');
+        var body = '<p>' + S.esc(S.bizText(order, v)).replace(/\n/g, '</p><p>') + '</p><p>파일: ' + S.esc(f.name) + '</p>';
+        ed.html.set(body); set('content', body);
         var s1 = d.getElementById('secure1'); if (s1) s1.checked = true;
         var ag = form.querySelector('[name="privacy_agreement_radio[]"]'); if (ag) ag.checked = true;   // 이 상자의 '구매자 확인·5년 보관' 안내에 동의하고 올림
         var fi = form.querySelector('input[type=file][name="attach_file[]"]'), dt = new DataTransfer(); dt.items.add(file); fi.files = dt.files;
-        var crow = d.querySelector('tr.captcha'), need = crow && !crow.classList.contains('displaynone') && getComputedStyle(crow).display !== 'none';
-        var submit = function () { stage = 1; alerts = []; say('올리는 중...'); w.BOARD_WRITE.form_submit('boardWriteForm');
-          setTimeout(function () { if (stage === 1 && alerts.length && !done && /write\.html/.test(w.location.pathname)) { stage = 0; if (need) { say(alerts[0], true); showCap(); } else fail(alerts[0]); } }, 1500); };
-        var showCap = function () {
-          var im = d.getElementById('captcha_Write'), ci = cap.querySelector('img');
-          var draw = function () { try { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); ci.src = c.toDataURL(); } catch (e) { } };
-          if (im.complete && im.naturalWidth) draw(); else im.onload = draw;
-          cap.hidden = false; var ci2 = cap.querySelector('input'); ci2.value = ''; ci2.focus();
-          cap.onclick = function (e) {
-            var k = e.target.dataset && e.target.dataset.cap; if (!k) return; e.preventDefault();
-            if (k === 're') { im.onload = draw; w.BOARD.refresh_captcha('Write', ''); ci2.value = ''; return; }
-            if (!ci2.value.trim()) return ci2.focus();
-            d.getElementById('captcha').value = ci2.value.trim(); submit();
-          };
-          ci2.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); cap.querySelector('[data-cap=go]').click(); } };
-          say('그림의 글자를 입력하고 등록을 눌러 주세요.');
-        };
-        if (need) showCap(); else submit();
+        var crow = d.querySelector('tr.captcha'); im = d.getElementById('captcha_Write');
+        need = !!(crow && im && !crow.classList.contains('displaynone') && w.getComputedStyle(crow).display !== 'none');
+        if (need) { if (im.complete && im.naturalWidth) draw(); else im.onload = draw; cap.querySelector('input').value = ''; showCap(); } else submit();
       };
       go();
     };
