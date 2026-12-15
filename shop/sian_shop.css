@@ -409,6 +409,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .hb .w0 em.kw{font-style:normal;font-size:.62em;color:var(--sky);margin-left:.2em;letter-spacing:-.02em}
 /* 유해 판정 표시를 이름 앞으로(사용자 지시 2026-12-15) */
 .lst em{flex:0 0 auto;min-width:44px;text-align:center;box-sizing:border-box}
+.lst div{gap:13.2px}
 
 /* 장바구니 */
 #sian-cart-head,#sian-cart-head *{box-sizing:border-box}
