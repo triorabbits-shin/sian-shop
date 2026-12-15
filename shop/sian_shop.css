@@ -676,7 +676,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #s-pay .s-pdt #ec-order-payment-directpay-card-form th{padding-top:12px!important;padding-bottom:4px!important;vertical-align:top}
 #s-pay .s-pdt #ec-order-payment-directpay-card-form td{padding-top:4px!important;padding-bottom:4px!important}
 #s-pay .s-pdt #ec-order-payment-directpay-card-form .cardMethod:not(:has(*)){display:none!important}
-#s-pay .s-pdt #ec-order-payment-directpay-card-form .ec-base-help{display:block;margin-top:4px!important;line-height:1.4}
+#s-pay .s-pdt #ec-order-payment-directpay-card-form .ec-base-help{display:block;margin-top:4px!important;padding:0 0 0 2px!important;font-size:12px;line-height:1.4}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
