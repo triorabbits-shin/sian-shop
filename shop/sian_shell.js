@@ -329,7 +329,7 @@
     };
     var info = function () { return CI ? Promise.resolve(CI) : J('shop/cartinfo.json').then(function (j) { return (CI = j); }).catch(function () { return (CI = {}); }); };
     var paint = function (d) {
-      var L = parse(d), ship = num((d.querySelector('.total_delv_price_front') || {}).textContent), goods = L.reduce(function (a, x) { return a + x.sum; }, 0);
+      var L0 = parse(d), L = L0.filter(function (x) { return !(GONE && GONE[x.no]); }); Object.keys(GONE || {}).forEach(function (k) { if (!L0.some(function (x) { return x.no === k; })) delete GONE[k]; }); var ship = num((d.querySelector('.total_delv_price_front') || {}).textContent), goods = L.reduce(function (a, x) { return a + x.sum; }, 0);
       var map = {}; L.forEach(function (x) { if (x.no) map[x.no] = (map[x.no] || 0) + x.qty; }); window.SIAN.cart = map;
       h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = L.length; });
       try { window.dispatchEvent(new Event('sian-cart')); } catch (e) { }
@@ -375,7 +375,7 @@
       return true;
     };
     // 수량 -+ (2026-12-11 사용자 지시 '너무 오래 걸림'): 화면 숫자·금액을 바로 바꾸고, 0.5초 동안 더 누르지 않으면 모아서 한 번에 카페24에 반영
-    var PEND = {}, PT = null;
+    var PEND = {}, PT = null, GONE = {};
     var commit = function () {
       PT = null; var ks = Object.keys(PEND); if (!ks.length) return;
       var ch = PEND; 
@@ -392,7 +392,7 @@
         x.qty = v; x.sum = x.unit * v; PEND[x.qid] = v;
         var c = t.closest('.s-cpc'); c.querySelector('.s-cpq b').textContent = v; c.querySelector('.s-cpm').textContent = won(x.sum); c.querySelector('[data-cq="-1"]').disabled = v <= 1;
         clearTimeout(PT); PT = setTimeout(commit, 500); return; }
-      if (t.dataset.cd) { var y = L[+t.dataset.cd]; if (!y) return; t.closest('.s-cpc').style.opacity = '.4'; var del = function () { if (!act(function (w, d) { [].slice.call(d.querySelectorAll('.xans-order-list input[type="checkbox"]')).forEach(function (c) { c.checked = c.id === y.cid; }); w.Basket.deleteBasket(); })) setTimeout(del, 400); }; clearTimeout(PT); PT = null; if (Object.keys(PEND).length) { commit(); setTimeout(del, 400); } else del(); }
+      if (t.dataset.cd) { var y = L[+t.dataset.cd]; if (!y || y.gone) return; y.gone = true; GONE[y.no] = 1; var rc = t.closest('.s-cpc'); rc.style.cssText = 'transition:opacity .15s,max-height .2s,padding .2s,margin .2s;overflow:hidden;max-height:' + rc.offsetHeight + 'px'; rc.getBoundingClientRect(); rc.style.opacity = '0'; rc.style.maxHeight = '0'; rc.style.paddingTop = rc.style.paddingBottom = '0'; rc.style.borderWidth = '0'; setTimeout(function () { rc.remove(); }, 220); var left = L.filter(function (z) { return !z.gone; }), tot = left.reduce(function (s, z) { return s + z.sum; }, 0), sm = POP.querySelector('.s-cph small'), tb = POP.querySelector('.s-cptot b'); if (sm) sm.textContent = left.length + '개'; if (tb) tb.textContent = won(tot); h.querySelectorAll('[data-sian-cnt]').forEach(function (e) { e.textContent = left.length; }); if (!left.length) { var cl = POP.querySelector('.s-cpl'); if (cl) cl.outerHTML = '<div class="s-cpe">장바구니가 비어 있습니다.</div>'; } var del = function () { if (!act(function (w, d) { var hit = 0; [].slice.call(d.querySelectorAll('.xans-order-list .prdBox')).forEach(function (bx) { var c = bx.querySelector('input[type="checkbox"]'), a = bx.querySelector('.prdName a'), m = ((a && a.getAttribute('href')) || '').match(/product_no=(\d+)|\/(\d+)\/category\//), on = !!m && (m[1] || m[2]) === y.no; if (c) c.checked = on; if (on) hit++; }); if (!hit) { delete GONE[y.no]; throw 0; } w.Basket.deleteBasket(); })) setTimeout(del, 400); }; clearTimeout(PT); PT = null; if (Object.keys(PEND).length) { commit(); setTimeout(del, 400); } else del(); }
     });
     window.SIAN.cartLoad = function () { return load(); };
     window.SIAN.cartOpen = function (show) { if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; load(); if (!FR) frame(); } };
