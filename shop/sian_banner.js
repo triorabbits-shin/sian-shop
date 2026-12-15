@@ -6,7 +6,7 @@ var N0=function(k){var v=(H.stats.filter(function(x){return x[0]===k})[0]||['','
 var bimg=function(n){return '<img src="'+window.SIAN.U('shop/banner/'+n+'.webp')+'" alt="" draggable="false">'};
 var B=box,$=function(s,e){return (e||B).querySelector(s)},$$=function(s,e){return [].slice.call((e||B).querySelectorAll(s))},TM=[],at=function(ms,f){TM.push(setTimeout(f,ms))};
 /* 화면 구성: t = 아래 이름, ms = 머무는 시간 */
-var S=[{t:[['등록 시약',2000],['취급 메이커',3700],['MSDS 원문',1900],['유해 판정',2200]]},{t:[['국문 이름',1350],['영문 이름',1350],['CAS No.',1350],['동의어',1400],['다른 이름',1450],['복합검색',4300]]},{t:[['학교·기관 후불',2300],['연구비카드',1600],['법인카드',1600],['무통장입금',1500]]}];
+var S=[{t:[['등록 시약',2000],['취급 메이커',3700],['MSDS 원문',1900],['유해 판정',2200]]},{t:[['국문 이름',1350],['영문 이름',1350],['CAS No.',1350],['동의어',1400],['다른 이름',1450],['복합검색',5000]]},{t:[['학교·기관 후불',2300],['연구비카드',1600],['법인카드',1600],['무통장입금',1500]]}];
 var c,j,h='';var one=[['등록 시약',N0('등록 시약'),'찾는 시약을 한 번에'],['취급 메이커',N0('메이커'),'국내부터 일본·미국·유럽까지'],['MSDS 원문',N0('MSDS 원문'),'주문 전에 바로 확인'],['유해화학물질 판정',N0('유해화학물질 판정'),'법정 기준으로 미리 표시']];
 var art=[];var row=function(cl,k,st,n,two){var s='';for(var j=0;j<n;j++){var m=bimg(k+[0,4,1,6,3,5,2,7][(j*st+(cl==='r1'?0:cl==='r2'?2:1))%8]);s+=two?'<div>'+m+m+'</div>':m}return '<div class="br '+cl+'">'+s+s+'</div>'};
 art[0]='<div class="art shelf"><div class="fl"></div>'+row('r3','s',3,16)+row('r2','m',5,8)+row('r1','b',1,8,1)+'</div>';
