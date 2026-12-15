@@ -67,7 +67,7 @@
       var c = document.getElementById('contents') || document.body; c.insertBefore(box, c.firstChild); if (hold) hold.style.minHeight = '';
       // 왼쪽 판 그림: 화면에 들어오면 한 번 3초 움직이고 멈춤(사용자 지시 2026-12-15)
       var lsd = box.querySelectorAll('.lsd');
-      if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); } }); }, { threshold: 0.5 }); [].forEach.call(lsd, function (x) { io.observe(x); }); }
+      if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); } }); }, { threshold: 0.5 }); [].forEach.call(lsd, function (x) { io.observe(x); }); [].forEach.call(document.querySelectorAll('#sian-home .lfl'), function (x) { x.classList.add('an'); io.observe(x); }); }
       BN.then(function () { S.banner(document.getElementById('sian-hb'), H); }).catch(function (e) { console.error('sian banner', e); document.getElementById('sian-hb').style.display = 'none'; });
     }).catch(function (e) { console.error('sian home', e); document.documentElement.classList.remove('sian-home'); });
   }
