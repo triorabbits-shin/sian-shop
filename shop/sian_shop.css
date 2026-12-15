@@ -686,6 +686,10 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-bcap button{height:38px;padding:0 14px;border-radius:8px;border:0;background:var(--s-red,#d93a3a);color:#fff;font-weight:700;cursor:pointer}
 .s-bupm{font-style:normal;font-size:12.5px;color:#1f8a4c;font-weight:700}.s-bupm.bad{color:var(--s-red,#d93a3a)}
 .s-bup .s-bupb,.s-gs .s-bup label.s-bupb{color:#fff!important;margin-top:0;opacity:1}.s-bup.ok .s-bupb{color:var(--s-navy,#1f2d4d)!important}
+.s-bup label.s-bupb,#mCafe24Order .s-bup label.s-bupb{color:#fff!important;line-height:38px;min-height:0;vertical-align:middle}
+#mCafe24Order .s-bup.ok label.s-bupb{color:var(--s-navy,#1f2d4d)!important}
+.s-bcap a.s-bcre{display:inline-flex;align-items:center;justify-content:center;width:34px;height:38px;border:1px solid #c9d2de;border-radius:8px;background:#fff;color:#4a5566}
+.s-bcap a.s-bcre:hover{color:var(--s-navy,#1f2d4d);border-color:#8296b3}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}

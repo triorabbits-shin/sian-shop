@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"beba54d6bf","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"662236c39d","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"beba54d6bf","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"0cf13fe089","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -254,7 +254,7 @@
   window.SIAN.BIZBOARD = 3001;
   window.SIAN.bizUp = function () {
     return '<div class="s-bup"><label class="s-bupb"><input type="file" accept="image/*,.pdf,application/pdf" hidden>사업자등록증 올리기</label>' +
-      '<span class="s-bcap" hidden><img alt="보안문자"><a href="#" data-cap="re">새 그림</a><input placeholder="보안문자 입력" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" data-cap="go">등록</button></span>' +
+      '<span class="s-bcap" hidden><img alt="보안문자"><a href="#" data-cap="re" class="s-bcre" title="새로고침" aria-label="보안문자 새로고침"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="pointer-events:none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><input placeholder="보안문자 입력" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" data-cap="go">등록</button></span>' +
       '<em class="s-bupm"></em></div>';
   };
   function bizSend(bx) {
