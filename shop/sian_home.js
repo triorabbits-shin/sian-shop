@@ -15,7 +15,27 @@
       var won = function (n) { return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; };
       var why = [['CAS·동의어 통합검색', '국문·영문 이름, 동의어, CAS No., 상품코드 어느 것으로 찾아도 같은 물질이 나옵니다.'], ['한 화면에서 비교', '함량·포장·가격을 한 목록에서 나란히 비교합니다.'],
         ['"오늘발송" 발송정보 표시', '오늘발송 표기된 상품은 구매시 오늘 발송됩니다.'], ['정확한 실시간 재고수량', '상품별 철저한 재고수량관리로 품절걱정없이 구매할 수 있습니다.'], ['MSDS 정보제공', '공급사 MSDS 원문과 유해화학물질 여부를 주문 전에 확인합니다.']];   // 사용자 지시 2026-12-07
-      var pays = [['법인·연구비카드', '카드결제(할부 불가)'], ['무통장입금', '국민은행 계좌'], ['학교·기관 후불', '출고 후 30일 결제'], ['거래명세서', '주문내역에서 PDF'], ['견적서', '장바구니·주문내역에서 PDF'], ['구매안전 서비스', '토스페이먼츠 에스크로']];
+      // 결제 방법: 마우스를 올리면(휴대폰은 누르면) 강조 + 그림 3칸 설명(사용자 결정 2026-12-15, 시안 테스트사이트\\시안_결제방법_그림설명.html 수정 4)
+      var pays = [['법인·연구비카드', '카드결제(할부 불가)', [['card', '카드결제'], ['ok', '즉시 승인'], ['doc', '거래명세서']]], ['무통장입금', '국민은행 계좌', [['bank', '국민은행 입금'], ['ok', '즉시 확인'], ['truck', '바로 발송']]],
+        ['학교·기관 후불', '출고 후 30일 결제', [['school', '학교·기관 주문'], ['truck', '먼저 출고'], ['cal', '30일 후 결제']]], ['견적서', '주문 전 장바구니에서 PDF', [['list', '주문 전'], ['cart', '장바구니'], ['pdf', 'PDF 다운']]],
+        ['거래명세서', '주문내역에서 PDF', [['list', '주문내역'], ['pdf', 'PDF 다운'], ['doc', '거래명세서']]], ['구매안전 서비스', '토스페이먼츠 에스크로', [['card', '결제'], ['shield', '에스크로 보관'], ['box', '받은 뒤 정산']]]];
+      // 그림 = 두 색(진한 선 + 중간 면 .f) + 흰 면(.w), 그림마다 색 한 벌 [판, 선, 면]
+      var PI = { card: '<rect class="f" x="2.5" y="5.5" width="19" height="13" rx="2.5"/><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 9.5h19" stroke-width="2.5"/><rect class="w" x="5.5" y="13" width="5" height="3" rx=".8"/>',
+        ok: '<circle class="f" cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16.3 9.6" stroke-width="2.2"/>',
+        doc: '<path class="f" d="M6 3h8l4 4v14H6z"/><path d="M6 3h8l4 4v14H6z"/><path class="w" d="M14 3v4h4z"/><path d="M14 3v4h4M9 12h6M9 15.5h6M9 19h3"/>',
+        bank: '<path class="f" d="M3 9l9-5 9 5z"/><path d="M3 9l9-5 9 5zM3 20h18"/><rect class="f" x="5" y="11" width="2.5" height="7"/><rect class="f" x="10.75" y="11" width="2.5" height="7"/><rect class="f" x="16.5" y="11" width="2.5" height="7"/><path d="M5 11h2.5v7H5zM10.75 11h2.5v7h-2.5zM16.5 11H19v7h-2.5z"/>',
+        truck: '<path class="f" d="M2.5 6.5h11v9.5h-11z"/><path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4.5l3.5 3.5v3h-8"/><circle class="w" cx="6.5" cy="17.5" r="2"/><circle cx="6.5" cy="17.5" r="2"/><circle class="w" cx="17" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+        school: '<path class="f" d="M3 10l9-6 9 6z"/><path d="M3 10l9-6 9 6zM4.5 10v10.5h15V10"/><rect class="w" x="10" y="15" width="4" height="5.5"/><path d="M10 20.5V15h4v5.5"/><rect class="f" x="6.5" y="12.5" width="2.5" height="2.5"/><rect class="f" x="15" y="12.5" width="2.5" height="2.5"/><circle class="w" cx="12" cy="8.6" r="1.4"/>',
+        cal: '<rect class="f" x="4" y="4.5" width="16" height="6" rx="2"/><rect x="4" y="4.5" width="16" height="16.5" rx="2"/><path d="M4 10.5h16M8.5 3v3M15.5 3v3"/><text x="12" y="18.8" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">30</text>',
+        list: '<rect class="f" x="5" y="3.5" width="14" height="17.5" rx="2"/><rect x="5" y="3.5" width="14" height="17.5" rx="2"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
+        pdf: '<rect class="f" x="4" y="15" width="16" height="5" rx="1.5"/><path d="M12 3.5v11M7.5 10L12 14.5 16.5 10" stroke-width="2"/><rect x="4" y="15" width="16" height="5" rx="1.5"/>',
+        cart: '<path class="f" d="M6 7h14.5l-2 8H7.5z"/><path d="M2.5 4h2.5l2.5 11h11l2-8H6"/><circle class="w" cx="9" cy="19" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle class="w" cx="17" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>',
+        shield: '<path class="f" d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.8 12l2.2 2.2 4.2-4.2" stroke-width="2"/>',
+        box: '<path class="f" d="M12 3l8 4-8 4-8-4z"/><path class="f" d="M4 7l8 4v10l-8-4z" opacity=".55"/><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>' };
+      var PC = { card: ['#e6efff', '#2f5fb3', '#a9c3f2'], ok: ['#e8f6ee', '#23864f', '#a8dfbf'], doc: ['#ecebfb', '#4b47a6', '#c3c0f0'], bank: ['#e0f4f1', '#1f7a6d', '#9ad8cd'], truck: ['#e2f3fb', '#1d7aa3', '#9fd4ec'],
+        school: ['#eef0fb', '#3e4ba3', '#bfc6ef'], cal: ['#f3e9fb', '#7d3fa8', '#d6b6ee'], list: ['#eceff4', '#46566e', '#c3ccda'], pdf: ['#fdebf2', '#b8366e', '#f3b3cd'], cart: ['#fff7d9', '#a07a00', '#f2d779'],
+        shield: ['#e3f4e8', '#2c7a4b', '#a6dbb8'], box: ['#f6ede3', '#8a5a2b', '#e2c3a0'] };
+      var payItem = function (x) { return '<div tabindex="0"><b>' + x[0] + '</b><p>' + x[1] + '</p><div class="pfl">' + x[2].map(function (s) { var c = PC[s[0]]; return '<span class="pst"><i style="--bg:' + c[0] + ';--c:' + c[1] + ';--f:' + c[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + PI[s[0]] + '</svg></i>' + s[1] + '</span>'; }).join('<span class="par" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 7h8M8 4l3 3-3 3"/></svg></span>') + '</div></div>'; };
       var GEN = [['검색·담기', '목록에서 바로 장바구니에 담습니다.', ['비회원 주문'], 'search'], ['서류 받기', '결제 전에는 견적서를, 주문 후에는 주문내역에서 거래명세서를 받습니다.', ['거래명세서', '견적서'], 'doc'], ['주문 목적 선택', '시험용·연구용·검사용 중 목적을 고릅니다.', ['모든 주문 필수'], 'check'],
         ['결제', '편한 방법으로 결제합니다.', ['법인·연구비카드', '무통장', '학교·기관 후불'], 'card'], ['배송', '재고 확인 후 포장해 보내 드립니다.', ['구매안전(에스크로)'], 'truck']];
       var HZ = [['검색·담기', '목록에서 <span class="s-tag hz">유해</span> 태그 확인 후 장바구니에 담습니다.', ['유해 태그'], 'search'], ['서류 받기', '결제 전에는 견적서를, 주문 후에는 주문내역에서 거래명세서를 받습니다.', ['거래명세서', '견적서'], 'doc'], ['주문 목적 선택', '주문 목적과 사용 용도·기관 정보를 적습니다.', ['화학물질관리법 고지'], 'check'],   // 순서·문구: 사용자 지시 2026-12-12
@@ -36,7 +56,7 @@
         '<div class="hb" id="sian-hb"></div>' +
         '<div class="in low">' +
         '<div class="lr">' + side('w', '쉽고 빠르고 명쾌한 검색', '학교·연구소·기업 실험실을 위한 시약 전문 쇼핑몰입니다.') + '<div class="lwh">' + why.map(pair).join('') + '</div></div>' +
-        '<div class="lr">' + side('p', '기관 구매에 맞춘 결제 방법', '편한 방법으로 결제하고 필요한 서류를 바로 받습니다.', 'gr') + '<div class="lpy">' + pays.map(pair).join('') + '</div></div>' +
+        '<div class="lr">' + side('p', '기관 구매에 맞춘 결제 방법', '편한 방법으로 결제하고 필요한 서류를 바로 받습니다.', 'gr') + '<div class="lpy">' + pays.map(payItem).join('') + '</div></div>' +
         '<div class="lr">' + side('o', '주문 과정', '일반 시약과 유해화학물질은 주문 단계가 다릅니다.') + '<div>' +
         ord('g', '일반 시약', '<mark>개인 및 사업자 모두 구매가능</mark>하며 개인은 본인인증을 사업자는 사업장을 배송지로 주문하셔야 합니다.', GEN) + ord('h', '유해화학물질', '<mark>사업자만 구매가능</mark>하며 구매담당자 본인인증(성인)과 사업자등록증을 제시합니다.', HZ) + '</div></div>' +
         '<div class="lpp">' + head('인기 시약', '최근 30일 많이 본 시약입니다.') + '<div class="pg">' + H.featured.slice(0, 8).map(pcard).join('') + '</div></div>' +
