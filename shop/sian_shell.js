@@ -624,6 +624,16 @@
     }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', askForm); else askForm();
+  /* 사업자등록증 제출 게시판(3001): 무조건 비밀글(사용자 지시 2026-12-15) — 비밀글 고정, 공개글 고르는 줄·공지·게시안함 숨김 */
+  function bizBoard() {
+    if (!/\/board\/[^/]+\/write\.html/.test(location.pathname) || !/board_no=3001\b/.test(location.search)) return;
+    var s1 = document.getElementById('secure1'), s0 = document.getElementById('secure0');
+    if (!s1) return setTimeout(bizBoard, 150);
+    s1.checked = true; if (s0) s0.disabled = true;
+    var tr = s1.closest('tr'); if (tr) tr.style.display = 'none';
+    ['notice0', 'is_post0'].forEach(function (id) { var e = document.getElementById(id); if (e) (e.closest('.ec-base-label') || e.parentNode).style.display = 'none'; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bizBoard); else bizBoard();
   /* 홈페이지 고지 (화학물질관리법 시행규칙 제31조의2제2호: 통신판매는 인터넷 홈페이지에 게재, 2026-11-26) — 이용안내 화면 맨 위 */
   function notice() {
     if (!/\/shopinfo\/guide\.html/.test(location.pathname) || document.getElementById('sian-notice')) return;
