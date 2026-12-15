@@ -10,6 +10,14 @@
 (function () {
   if (window.SIAN_ORDER) return; window.SIAN_ORDER = 1;
   var ST = { purpose: '', pay: '', consent: false, hz: 0, hal: 0, auth: '', adult: 0, biz: '', member: false, post: {} }, PAYLABEL = null;
+  /* 등록증 게시판 글에 넣을 구매 정보(사용자 지시 2026-12-15): 구매자 = 받는사람 칸(주문자와 같음), 연락처 = 휴대전화, 상품 = 주문상품 목록(수량·금액) */
+  window.SIAN.bizInfo = function () {
+    var g = function (i) { var e = document.getElementById(i); return e ? String(e.value || '').trim() : ''; };
+    var ph = [g('rphone2_1'), g('rphone2_2'), g('rphone2_3')].filter(Boolean).join('-');
+    var items = (ST.L || []).map(function (x) { return { d: x.d, name: (x.d && x.d.nm) || x.name, qty: x.qty, sum: x.sum }; });
+    if (!items.length) [].forEach.call(document.querySelectorAll('#frm_order_act a[href*="product_no="]'), function () { });
+    return { buyer: g('rname'), phone: ph.length > 9 ? ph : '', purpose: ST.purpose || '', items: items };
+  };
   var MSGMAX = 255;   // 카페24 주문 메시지 칸 한도(maxlength 255, 2026-12-14 확인). 넘으면 뒤가 잘리므로 결제를 막고 줄이게 함
   var PERIOD = 30;   // 후불 입금 기한(출고일 기준, 사용자 결정 2026-11-25)
 
@@ -259,14 +267,6 @@
      ① 본인인증: 카페24 성인인증 화면을 작은 창(#sian-auth, sian_shell.js)으로 열고 통과하면 localStorage에 시각이 남음(비회원도 가능, 주문할 때마다)
      ② 사업자등록증: 상호(성명)·사업자번호(2026-12-14)를 적고 제출 시점(지금 | 주문완료 후)을 고름. 문자·카카오톡·메일로 받음(메일은 등록증 파일의 사업자번호와 맞춰 확인, admin_bizdoc.py)
      주문 메시지 줄 이름 [본인인증] 대기 는 admin_notify.py가 읽으므로 그대로 둠 */
-  /* 등록증 게시판 글에 넣을 구매 정보(사용자 지시 2026-12-15): 구매자 = 받는사람 칸(주문자와 같음), 연락처 = 휴대전화, 상품 = 주문상품 목록(수량·금액) */
-  window.SIAN.bizInfo = function () {
-    var g = function (i) { var e = document.getElementById(i); return e ? String(e.value || '').trim() : ''; };
-    var ph = [g('rphone2_1'), g('rphone2_2'), g('rphone2_3')].filter(Boolean).join('-');
-    var items = (ST.L || []).map(function (x) { return { d: x.d, name: (x.d && x.d.nm) || x.name, qty: x.qty, sum: x.sum }; });
-    if (!items.length) [].forEach.call(document.querySelectorAll('#frm_order_act a[href*="product_no="]'), function () { });
-    return { buyer: g('rname'), phone: ph.length > 9 ? ph : '', purpose: ST.purpose || '', items: items };
-  };
   function authGate() {
     var pay = document.getElementById('btn_payment'); if (!pay || document.getElementById('s-auth')) return;
     var S = window.SIAN, hal = ST.hal > 0, cnt = ST.hz || ST.hal, box = document.createElement('div'); box.id = 's-auth'; box.className = 's-auth';
