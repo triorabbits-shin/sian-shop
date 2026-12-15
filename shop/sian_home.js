@@ -26,7 +26,7 @@
         p: '<g transform="translate(5 -3)"><rect x="66" y="22" width="92" height="118" rx="7" fill="#fff" stroke="#7fae93" stroke-width="4"/><path d="M84 48h56M84 66h56M84 84h34" stroke="#b5d3c1" stroke-width="5" stroke-linecap="round"/><rect x="22" y="88" width="104" height="66" rx="9" fill="#cfe5d7" stroke="#7fae93" stroke-width="4"/><path d="M22 108h104" stroke="#7fae93" stroke-width="9"/><path d="M36 136h26" stroke="#7fae93" stroke-width="5" stroke-linecap="round"/></g>',
         o: '<g transform="translate(-5 -6)"><path d="M100 26l66 32v66l-66 32-66-32V58z" fill="#fff" stroke="#7f9cc4" stroke-width="4" stroke-linejoin="round"/><path d="M34 58l66 32 66-32M100 90v66" fill="none" stroke="#7f9cc4" stroke-width="4" stroke-linejoin="round"/><path d="M67 42l66 32v24" fill="none" stroke="#c3d6ee" stroke-width="9"/></g>' };   // 각 그림을 틀 가운데로(사용자 지시 2026-12-15)
       var head = function (t, d) { return '<h2>' + t + '</h2><p class="sub">' + d + '</p>'; };
-      var side = function (k, t, d, c) { return '<div class="lsd ' + (c || '') + '">' + head(t, d) + '<svg viewBox="0 0 190 170" aria-hidden="true">' + ART[k] + '</svg></div>'; };
+      var side = function (k, t, d, c) { return '<div class="lsd ' + (c || '') + '">' + head(t, d) + '<svg viewBox="0 0 190 170" aria-hidden="true"><g class="an an-' + k + '">' + ART[k] + '</g></svg></div>'; };
       var pair = function (x) { return '<div><b>' + x[0] + '</b><p>' + x[1] + '</p></div>'; };
       var ord = function (c, t, d, L) { return '<div class="lod ' + c + '"><h3>' + t + '</h3><p>' + d + '</p><ol class="lfl">' + L.map(function (x) { return '<li><b>' + x[0] + '</b><p>' + x[1] + '</p></li>'; }).join('') + '</ol></div>'; };
       var html = '<div class="hm3 hm2">' +
@@ -40,6 +40,9 @@
         '</div></div>';
       var box = document.createElement('div'); box.id = 'sian-home'; box.innerHTML = html;
       var c = document.getElementById('contents') || document.body; c.insertBefore(box, c.firstChild); if (hold) hold.style.minHeight = '';
+      // 왼쪽 판 그림: 화면에 들어오면 한 번 3초 움직이고 멈춤(사용자 지시 2026-12-15)
+      var lsd = box.querySelectorAll('.lsd');
+      if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); } }); }, { threshold: 0.5 }); [].forEach.call(lsd, function (x) { io.observe(x); }); }
       BN.then(function () { S.banner(document.getElementById('sian-hb'), H); }).catch(function (e) { console.error('sian banner', e); document.getElementById('sian-hb').style.display = 'none'; });
     }).catch(function (e) { console.error('sian home', e); document.documentElement.classList.remove('sian-home'); });
   }
