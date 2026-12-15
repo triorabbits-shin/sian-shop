@@ -371,6 +371,7 @@
     };
     var info = null;
     bizInfo().then(function (x) { info = x; }, function () { info = { items: [] }; }).then(function () {
+      if (S.bizInfo && !info.buyer) { clearTimeout(tm); done = true; inp.value = ''; var rn = document.getElementById('rname'); if (rn) rn.focus(); return say('받는사람(구매자) 이름을 먼저 적어 주세요.', true); }   // 주문서: 제목에 구매자명이 들어가므로
       fr.src = S.P + '/board/free/write.html?board_no=' + S.BIZBOARD;
       document.body.appendChild(fr);
     });
