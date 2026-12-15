@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"0254bcad18","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"6baa912712","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"beba54d6bf","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"7d55810bb4","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -245,30 +245,94 @@
   };
   window.SIAN.bizText = function (order, v) { return ['[사업자등록증] ' + (order ? '주문번호 ' + order : '주문 전'), '상호(성명): ' + v.name, '사업자번호(생년월일): ' + v.no].join('\n'); };
   window.SIAN.bizdoc = function (order, v) {
-    return '<div class="s-bizdoc s-bizf" id="s-bizdoc" data-order="' + esc(order || '') + '"><div><b>사업자등록증(고유번호증) 제출</b><span>' + (order ? '주문번호 <b>' + esc(order) + '</b> · ' : '') + '아래 내용을 확인하고 문자 · 카카오톡 · 메일 중 하나를 누르면 적은 내용이 함께 들어갑니다. 등록증 사진 또는 PDF를 첨부해 보내 주세요.</span></div>' +
-      window.SIAN.bizForm(v) + '<div class="s-bfb">' + window.SIAN.bizWays('') + '<em class="s-bfe"></em></div><small class="s-bfp">적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</small></div>';
+    return '<div class="s-bizdoc s-bizf" id="s-bizdoc" data-order="' + esc(order || '') + '"><div><b>사업자등록증(고유번호증) 제출</b><span>' + (order ? '주문번호 <b>' + esc(order) + '</b> · ' : '') + '상호와 사업자번호를 적고 <b>사업자등록증 올리기</b>로 사진 또는 PDF를 올려 주세요(10MB 이하).</span></div>' +
+      window.SIAN.bizForm(v) + '<div class="s-bfb">' + window.SIAN.bizUp() + '<em class="s-bfe"></em></div><small class="s-bfp">적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</small></div>';
   };
-  /* 제출 방법 단추: 문자 | 카카오톡 | 메일(사용자 지시 2026-12-12). t = 누구 것인지 알 수 있는 한 줄(주문번호 또는 상호·사업자등록번호), 카카오톡은 보낼 글을 복사해 둠. 번호·오픈채팅 주소는 사이트 바닥글에 공개된 것 */
-  window.SIAN.SMS = '010-2135-5533'; window.SIAN.KAKAO = 'https://open.kakao.com/o/sG74W9kg';
-  window.SIAN.bizWays = function (t) {
-    return '<span class="s-bw"><a data-w="sms" href="sms:' + window.SIAN.SMS.replace(/-/g, '') + '?&body=' + encodeURIComponent(t) + '">문자</a>' +
-      '<a data-w="kakao" target="_blank" rel="noopener" href="' + window.SIAN.KAKAO + '" data-t="' + esc(t) + '">카카오톡</a>' +
-      '<a data-w="mail" href="mailto:' + window.SIAN.MAIL + '">메일</a></span>';
+  /* 사업자등록증 올리기(사용자 지시 2026-12-15, 예전 문자·카카오톡·메일 단추 대신): 단추 하나로 파일을 고르면 그 자리에서 카페24 게시판 '사업자등록증 제출'(3001, 비밀글)에
+     바로 등록함(게시판 글쓰기 화면으로 가지 않음, 회원·비회원 모두). 숨은 iframe에 글쓰기 화면을 열어 칸을 채우고 등록.
+     비회원은 카페24가 보안문자를 요구하므로 그림을 보여 주고 입력받음. PDF는 게시판이 받도록 이름 끝에 .txt를 붙임(관리자가 내려받을 때 .pdf로, 2026-12-14 사용자 지시) */
+  window.SIAN.BIZBOARD = 3001;
+  window.SIAN.bizUp = function () {
+    return '<div class="s-bup"><label class="s-bupb"><input type="file" accept="image/*,.pdf,application/pdf" hidden>사업자등록증 올리기</label>' +
+      '<span class="s-bcap" hidden><img alt="보안문자"><a href="#" data-cap="re">새 그림</a><input placeholder="보안문자 입력" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" data-cap="go">등록</button></span>' +
+      '<em class="s-bupm"></em></div>';
   };
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('.s-bw a[data-w]'); if (!a) return;
-    // 누를 때 적은 칸을 확인하고 보낼 글에 넣음(주문서 #s-auth, 주문 완료·주문상세 .s-bizf)
-    var bx = a.closest('.s-bizf'), v = bx && window.SIAN.bizRead(bx);
-    if (v) {
-      var er = bx.querySelector('.s-bfe, [data-g=biz] .s-gn'); if (er) er.textContent = v.err || '';
-      if (v.err) { e.preventDefault(); v.el.focus(); return; }
-      var t = window.SIAN.bizText(bx.dataset.order, v), q = encodeURIComponent(t);
-      if (a.dataset.w === 'kakao') a.dataset.t = t;
-      if (a.dataset.w === 'sms') a.href = 'sms:' + window.SIAN.SMS.replace(/-/g, '') + '?&body=' + q;
-      if (a.dataset.w === 'mail') a.href = 'mailto:' + window.SIAN.MAIL + '?subject=' + encodeURIComponent('[사업자등록증] ' + (bx.dataset.order ? bx.dataset.order + ' ' : '') + v.name) + '&body=' + q + encodeURIComponent('\n\n사업자등록증(고유번호증) 파일을 이 메일에 첨부해 보내 주세요.');
-    }
-    if (a.dataset.w === 'kakao' && navigator.clipboard) navigator.clipboard.writeText(a.dataset.t || '').then(function () { window.SIAN.toast('보낼 글을 복사했습니다. 채팅창에 붙여넣고 등록증을 보내 주세요.'); }).catch(function () { });
-    if (a.dataset.w === 'sms' && !window.matchMedia('(pointer: coarse)').matches) { e.preventDefault(); window.SIAN.toast('휴대폰에서 ' + window.SIAN.SMS + ' 로 등록증 사진을 보내 주세요.'); }
+  function bizSend(bx) {
+    var S = window.SIAN, up = bx.querySelector('.s-bup'), msg = up.querySelector('.s-bupm'), cap = up.querySelector('.s-bcap'), inp = up.querySelector('input[type=file]');
+    var say = function (m, bad) { msg.textContent = m; msg.classList.toggle('bad', !!bad); };
+    var v = S.bizRead(bx), er = bx.querySelector('.s-bfe, [data-g=biz] .s-gn');
+    if (er) er.textContent = v.err || '';
+    if (v.err) { inp.value = ''; v.el.focus(); return; }
+    var f = inp.files && inp.files[0]; if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { inp.value = ''; return say('10MB 이하 파일만 올릴 수 있습니다.', true); }
+    var pdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+    if (!pdf && !/^image\//.test(f.type)) { inp.value = ''; return say('사진(이미지) 또는 PDF 파일을 골라 주세요.', true); }
+    var order = bx.dataset.order || '', name = f.name.replace(/[\\/:*?"<>|]/g, '_');
+    var file = pdf ? new File([f], (/\.pdf$/i.test(name) ? name : name + '.pdf') + '.txt', { type: 'text/plain' }) : f;
+    say('올리는 중...');
+    var old = document.getElementById('s-bupf'); if (old) old.remove();
+    var fr = document.createElement('iframe'); fr.id = 's-bupf'; fr.name = 's-bupf'; fr.setAttribute('aria-hidden', 'true');
+    fr.style.cssText = 'position:absolute;left:-9999px;top:0;width:900px;height:900px;border:0;visibility:hidden';
+    var stage = 0, done = false, alerts = [];
+    var fail = function (m) { done = true; cap.hidden = true; inp.value = ''; say(m || '등록하지 못했습니다. 다시 올려 주세요.', true); fr.remove(); };
+    var tm = setTimeout(function () { if (!done) fail('응답이 없어 등록하지 못했습니다. 다시 올려 주세요.'); }, 60000);
+    fr.onload = function () {
+      var w = fr.contentWindow, d; try { d = fr.contentDocument; } catch (e) { return fail(); }
+      if (stage === 1) {   // 등록 뒤 넘어온 화면: 목록·글 화면이면 성공
+        if (/\/board\/[^/]+\/(list|read)\.html/.test(w.location.pathname)) {
+          done = true; clearTimeout(tm); cap.hidden = true; inp.value = '';
+          say('✓ 등록했습니다 (' + f.name + ')'); up.classList.add('ok'); fr.remove();
+          bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name } }));
+        } else fail(alerts[0]);
+        return;
+      }
+      var form = d.getElementById('boardWriteForm');
+      if (!form) return fail(/login/.test(w.location.pathname) ? '게시판 쓰기 권한이 없습니다. 관리자에게 알려 주세요.' : '');
+      w.alert = function (m) { alerts.push(String(m)); }; w.confirm = function () { return false; };
+      var go = function () {
+        var ed = w.FroalaEditor && w.FroalaEditor.INSTANCES && w.FroalaEditor.INSTANCES[0];
+        if (!ed) return setTimeout(go, 150);
+        var set = function (n, val) { var e = form.querySelector('[name="' + n + '"]'); if (e) e.value = val; };
+        set('subject', '[사업자등록증] ' + (order ? '주문번호 ' + order : '주문 전') + ' · ' + v.name + ' · ' + v.no);
+        set('writer', v.name.slice(0, 50));
+        var pw = form.querySelector('[name=password]');
+        if (pw) { var cs = 'abcdefghjkmnpqrstuvwxyz', r = ''; for (var i = 0; i < 10; i++) r += cs[Math.floor(Math.random() * cs.length)]; pw.value = r + Math.floor(100 + Math.random() * 900); }
+        ed.html.set('<p>' + S.esc(S.bizText(order, v)).replace(/\n/g, '</p><p>') + '</p><p>파일: ' + S.esc(f.name) + '</p>');
+        var s1 = d.getElementById('secure1'); if (s1) s1.checked = true;
+        var ag = form.querySelector('[name="privacy_agreement_radio[]"]'); if (ag) ag.checked = true;   // 이 상자의 '구매자 확인·5년 보관' 안내에 동의하고 올림
+        var fi = form.querySelector('input[type=file][name="attach_file[]"]'), dt = new DataTransfer(); dt.items.add(file); fi.files = dt.files;
+        var crow = d.querySelector('tr.captcha'), need = crow && !crow.classList.contains('displaynone') && getComputedStyle(crow).display !== 'none';
+        var submit = function () { stage = 1; alerts = []; say('올리는 중...'); w.BOARD_WRITE.form_submit('boardWriteForm');
+          setTimeout(function () { if (stage === 1 && alerts.length && !done) { stage = 0; if (need) { say(alerts[0], true); showCap(); } else fail(alerts[0]); } }, 1500); };
+        var showCap = function () {
+          var im = d.getElementById('captcha_Write'), ci = cap.querySelector('img');
+          var draw = function () { try { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); ci.src = c.toDataURL(); } catch (e) { } };
+          if (im.complete && im.naturalWidth) draw(); else im.onload = draw;
+          cap.hidden = false; var ci2 = cap.querySelector('input'); ci2.value = ''; ci2.focus();
+          cap.onclick = function (e) {
+            var k = e.target.dataset && e.target.dataset.cap; if (!k) return; e.preventDefault();
+            if (k === 're') { im.onload = draw; w.BOARD.refresh_captcha('Write', ''); ci2.value = ''; return; }
+            if (!ci2.value.trim()) return ci2.focus();
+            d.getElementById('captcha').value = ci2.value.trim(); submit();
+          };
+          ci2.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); cap.querySelector('[data-cap=go]').click(); } };
+          say('그림의 글자를 입력하고 등록을 눌러 주세요.');
+        };
+        if (need) showCap(); else submit();
+      };
+      go();
+    };
+    fr.src = S.P + '/board/free/write.html?board_no=' + S.BIZBOARD;
+    document.body.appendChild(fr);
+  }
+  document.addEventListener('change', function (e) {
+    var i = e.target; if (!(i.matches && i.matches('.s-bup input[type=file]'))) return;
+    var bx = i.closest('.s-bizf'); if (bx) bizSend(bx);
+  });
+  document.addEventListener('click', function (e) {   // 칸을 덜 채웠으면 파일 고르기 전에 알림
+    var l = e.target.closest && e.target.closest('.s-bupb'); if (!l) return;
+    var bx = l.closest('.s-bizf'), v = bx && window.SIAN.bizRead(bx); if (!v || !v.err) return;
+    e.preventDefault(); var er = bx.querySelector('.s-bfe, [data-g=biz] .s-gn'); if (er) er.textContent = v.err; v.el.focus();
   });
   window.SIAN.toast = function (msg, link) {
     var t = document.createElement('div'); t.className = 's-toast';

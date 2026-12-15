@@ -264,9 +264,9 @@
     box.innerHTML = '<b>사업자 구매 확인 · 유해화학물질 ' + cnt + '개' + (hal ? ' (19세 미만 구매 불가 상품 포함)' : '') + '</b>' +
       '<span>유해화학물질은 <strong>사업자만</strong> 구매할 수 있습니다(개인 구매 불가). 본인인증(성인)은 지금, 사업자등록증은 지금 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고됩니다.</span>' +
       '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매담당자 본인 명의 휴대폰으로 인증합니다. 19세 미만은 주문할 수 없습니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
-      '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자번호를 적고, 사업자등록증 사진 또는 PDF를 보내 주세요. 문자 ' + S.SMS + ' · 카카오톡 1:1 오픈채팅 · 메일 ' + S.esc(S.MAIL) + '</em>' +
-      S.bizForm() + '<div class="s-gr"><span class="s-bwh">' + S.bizWays('') + '</span></div><em class="s-gn"></em>' +
-      '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now"> 지금 보냈습니다</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div><em>적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</em></div></div>';
+      '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자번호를 적고, 사업자등록증 사진 또는 PDF를 올려 주세요(10MB 이하).</em>' +
+      S.bizForm() + '<div class="s-gr">' + S.bizUp() + '</div><em class="s-gn"></em>' +
+      '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now" disabled> 지금 올렸습니다</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div><em>적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</em></div></div>';
     box.classList.add('s-bizf');
     var at = document.getElementById('sian-osum') && document.getElementById('s-pay') || pay; at.parentNode.insertBefore(box, at);   // 결제 상자가 옆에 있으면 본문의 결제 방식 위에
     var A = box.querySelector('[data-g=adult]'), Z = box.querySelector('[data-g=biz]'), an = A.querySelector('.s-gn'), zn = Z.querySelector('.s-gn'), timer = 0;
@@ -293,6 +293,7 @@
       }, 500);
     };
     box.addEventListener('input', sync); box.addEventListener('change', sync);
+    box.addEventListener('sian-bizup', function () { var r = box.querySelector('[name=s_bwhen][value=now]'); r.disabled = false; r.checked = true; sync(); });   // 올리기 성공하면 '지금 올렸습니다'
   }
 
   /* 주문 완료: 단계 03 + 후불·사업자등록증 안내 */
