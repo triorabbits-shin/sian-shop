@@ -479,9 +479,14 @@
         if (POP.querySelector('.s-cpl') && ((POP._opt && POP._opt === sigL(L)) || sigL(cur) === sigL(L))) { POP._opt = null; POP._L = L; window.SIAN._just = null;
           L.forEach(function (x, i) { var c = POP.querySelector('.s-cpc[data-no="' + x.no + '"]'); if (!c) return; c.querySelector('.s-cpu').textContent = won(x.unit) + ' / 개'; c.querySelector('.s-cpm').textContent = won(x.sum);
             [].forEach.call(c.querySelectorAll('[data-cq]'), function (b) { b.dataset.i = i; }); var d = c.querySelector('[data-cd]'); if (d) d.dataset.cd = i; });   // 단추 순번을 서버 목록 순서로
+          pkDraw(L, I); peek();
           var tb = POP.querySelector('.s-cptot b'); if (tb) tb.textContent = won(goods); return; }
         POP._opt = null; draw(L, ship, I);
       });
+    };
+    var pkDraw = function (L, I) {   // 닫힌 상태의 상품 카드 줄
+        PK.innerHTML = '<div class="w"><div class="t">' + L.map(function (x) { var o = I[x.no] || {};
+          return '<div class="c"><span><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(o.nm || x.name) + '</b></span><span class="q">' + x.qty + '개</span></div>'; }).join('') + '</div></div><span class="h"><i>▾</i>펼쳐서 장바구니 상품 확인</span>';
     };
     var sigL = function (L) { return L.map(function (x) { return x.no + ':' + x.qty; }).sort().join(','); };   // 순서와 무관(카페24 목록 순서는 화면 순서와 다름)
     var draw = function (L, ship, I) {
@@ -505,8 +510,7 @@
         POP._L = L; if (!POP.hidden) place();
         var j1 = POP.querySelector('.s-cpc.just'); if (j1) { var cl = POP.querySelector('.s-cpl'); if (cl) cl.scrollTop = Math.max(0, j1.offsetTop - cl.offsetTop - 10); }
         if (j1 && AUTO) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); }   // 닫혀 있다가 담기로 펼친 경우: 강조(3초)가 끝나면 다시 접음(사용자 지시 2026-12-16)
-        PK.innerHTML = '<div class="w"><div class="t">' + L.map(function (x) { var o = I[x.no] || {};
-          return '<div class="c"><span><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(o.nm || x.name) + '</b></span><span class="q">' + x.qty + '개</span></div>'; }).join('') + '</div></div><span class="h"><i>▾</i>펼쳐서 장바구니 상품 확인</span>';
+        pkDraw(L, I);
         peek();
     };
     var load = function () { if (PT || Object.keys(PEND).length) return Promise.resolve(); return fetch(P + '/order/basket.html', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) { return paint(new DOMParser().parseFromString(t, 'text/html')); }); };
