@@ -514,11 +514,14 @@
     /* 담기 뒤(사용자 지시 2026-12-16): 미리보기가 닫혀 있었으면 펼쳐 담은 상품을 강조하고 끝나면 다시 접음, 열려 있었으면 계속 열어 둠. 안을 누르거나 마우스를 올려 두면 접지 않음 */
     var AUTO = false, AUTOT = null, autoShut = function () { if (!AUTO || POP.hidden) return; if (POP.matches(':hover')) { AUTOT = setTimeout(autoShut, 600); return; } AUTO = false; POP.classList.add('fold'); AUTOT = setTimeout(function () { POP.classList.remove('fold'); window.SIAN.cartOpen(false); }, 420); };
     POP.addEventListener('pointerdown', function () { AUTO = false; clearTimeout(AUTOT); });
-    window.SIAN.cartAdded = function () { var was = !POP.hidden; window.SIAN.cartOpen(true); AUTO = !was; };
-    window.SIAN.cartOpen = function (show) { AUTO = false; clearTimeout(AUTOT); POP.classList.remove('fold'); if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; load(); if (!FR) frame(); } };
+    var OPENING = false;   // 닫혀 있었으면 새 목록을 다 받은 뒤에 펼침(펼친 뒤 담은 상품이 끼어들며 목록이 밀리지 않게, 2026-12-16)
+    window.SIAN.cartAdded = function () { if (!POP.hidden) { window.SIAN.cartOpen(true); return; } OPENING = true;
+      var go = function () { OPENING = false; window.SIAN.cartOpen(true, true); AUTO = true; if (POP.querySelector('.s-cpc.just')) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 3300); } };
+      load().then(go, go); };
+    window.SIAN.cartOpen = function (show, noload) { AUTO = false; clearTimeout(AUTOT); POP.classList.remove('fold'); if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; if (!noload) load(); if (!FR) frame(); } };
     // 상세 화면에서 담은 뒤: 뒤 화면을 어둡게 하고 장바구니를 펼쳐 보임(사용자 지시 2026-12-14). 어두운 곳을 누르거나 장바구니를 접으면 걷힘
     window.SIAN.cartDim = function () {
-      if (document.getElementById('sian-dim')) return; if (POP.hidden) window.SIAN.cartOpen(true);
+      if (document.getElementById('sian-dim')) return; if (POP.hidden && !OPENING) window.SIAN.cartOpen(true);
       var d = document.createElement('div'); d.id = 'sian-dim'; document.body.appendChild(d); var tp = function () { POP.style.setProperty('--t', Math.max(0, Math.round(POP.getBoundingClientRect().top)) + 'px'); }; tp(); POP.classList.add('unf'); window.addEventListener('resize', function rz() { if (!d.isConnected) return window.removeEventListener('resize', rz); requestAnimationFrame(tp); });
       var esc2 = function (e) { if (e.key === 'Escape') shut(); }, shut = function () { if (!POP.hidden) window.SIAN.cartOpen(false); };
       var ob = new MutationObserver(function () { if (POP.hidden) { ob.disconnect(); d.remove(); POP.classList.remove('unf'); document.removeEventListener('keydown', esc2); } });
