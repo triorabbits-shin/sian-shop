@@ -115,7 +115,7 @@
             '<div class="s-now">' + line(me) + '</div>' + (LIST ? '<div class="s-div"><span>vs. 가격비교</span></div>' +
             '<div class="s-szs">' + sizes.filter(function (x) { return x.pk !== pk; }).sort(function (a, b) { return b.price / vol(b.packing)[1] - a.price / vol(a.packing)[1]; }).map(line).join('') + '</div>' : '') +
             '<div class="s-buy"><div class="s-tot"><span>총 합계금액</span><b id="s-tot"></b></div>' +
-            '<div class="s-bb"><button type="button" class="c">장바구니</button><button type="button" class="b">바로구매</button></div>' +
+            '<div class="s-bb"><button type="button" class="c">장바구니 담기</button><button type="button" class="b">바로구매</button></div>' +
             (LIST && !STRICT && !canBuy(me) ? '<button type="button" class="s-multi">체크한 포장 장바구니에 담기</button>' : '') + '</div></div>';   // 장바구니 단추가 체크한 포장을 담으므로 따로 두지 않음. 지금 상품을 살 수 없어 장바구니 단추가 문의로 바뀔 때만 둠(2026-12-13)
         }
         var box = document.createElement('div'); box.id = 'sian-pd'; box.className = 's-pd';
@@ -170,7 +170,7 @@
         });
         // 휴대폰 아래 고정 줄의 카페24 CART 단추도 같은 담기(장바구니 미리보기 펼침)로(2026-12-14)
         document.addEventListener('click', function (e) {
-          var t = e.target.closest && e.target.closest('.gFixed .actionCart'), c = t && sideEl.querySelector('.s-bb .c'); if (!c || c.disabled || !picks().length || c.textContent !== '장바구니') return;
+          var t = e.target.closest && e.target.closest('.gFixed .actionCart'), c = t && sideEl.querySelector('.s-bb .c'); if (!c || c.disabled || !picks().length || c.textContent !== '장바구니 담기') return;
           e.preventDefault(); e.stopImmediatePropagation(); c.click();
         }, true);
         // 네이버페이는 주문서 결제수단으로만(결제형, 사용자 지시 2026-12-14). 상품 화면의 주문형 단추는 주문 목적·구매자 확인을 건너뛰므로 보이지 않음

@@ -278,9 +278,11 @@
           var mx = +n.max || 999, setN = function (v) { v = Math.max(1, parseInt(v, 10) || 1); if (v > mx) { v = mx; if (S.toast) S.toast('재고 ' + mx + '개까지 주문할 수 있습니다'); } n.value = v; };
           w.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { setN((parseInt(n.value, 10) || 1) + +b.dataset.q); }; });
           n.onchange = function () { setN(n.value); }; });
-        box.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () {
-          var it = items.filter(function (x) { return x.pk === b.dataset.add; })[0]; var ih = b.innerHTML; b.disabled = true; b.textContent = '…';
-          S.addCart([{ no: it.no, variant: it.variant, name: it.name, price: it.price, qty: Math.max(1, parseInt((b.closest('tr').querySelector('[data-qty]') || {}).value, 10) || 1) }]).then(function () { b.disabled = false; b.innerHTML = ih; });
+        // 장바구니 단추 -> 단추에서 오른쪽·아래로 살짝 비켜 겹친 메뉴 2개: 담기(지금처럼) | 바로구매(이 상품만 주문서로, 장바구니와 무관)(사용자 지시 2026-12-16)
+        box.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function (e) {
+          e.stopPropagation(); var it = items.filter(function (x) { return x.pk === b.dataset.add; })[0], tr = b.closest('tr'), qty = Math.max(1, parseInt((tr && tr.querySelector('[data-qty]') || {}).value, 10) || 1);
+          var one = { no: it.no, variant: it.variant, name: it.name, price: it.price, qty: qty };
+          S.cartMenu(b, function () { var ih = b.innerHTML; b.disabled = true; b.textContent = '…'; S.addCart([one]).then(function () { b.disabled = false; b.innerHTML = ih; }, function () { b.disabled = false; b.innerHTML = ih; }); }, function () { S.buyNow(one); });
         }; });
       }
       draw();

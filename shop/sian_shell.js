@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"533e57137d","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"70cae219b2","shop/sian_pdetail.js":"1be71262a5","shop/sian_search.js":"2b78b61ec8","shop/sian_shop.css":"4d88b8dcd7","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"9981dc6fb2","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"70cae219b2","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"61c6369e8e","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -194,6 +194,30 @@
   window.SIAN.eqRow = function (w, d, p, s, m) {
     var won = function (n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }, f = s && s.fee;
     return '<span>상품금액 <b>' + won(w) + '</b></span>' + (d ? '<i>−</i><span>할인 <b class="dc">' + won(d) + '</b></span>' : '') + (m ? '<i>−</i><span>회원 할인 <b class="mb">' + won(m) + '</b></span>' : '') + (s ? '<i>+</i><span>배송비' + (f != null ? ' <b>' + won(f) + '</b>' : '') + (s.note ? ' <small>(' + (m ? s.note.replace(/^.*, /, '') : s.note) + ')</small>' : '') + '</span>' : '') + '<i>=</i><span>주문금액 <b class="z">' + won(p + (f || 0)) + '</b></span>';
+  };
+  /* 장바구니 단추 메뉴(2026-12-16): 담기 | 바로구매. 메뉴 밖을 누르거나 Esc면 닫힘 */
+  window.SIAN.cartMenu = function (btn, onAdd, onBuy) {
+    var old = document.getElementById('sian-cmenu'); if (old) { var same = old._btn === btn; old._close(); if (same) return; }
+    var m = document.createElement('div'); m.id = 'sian-cmenu'; m._btn = btn; m.innerHTML = '<button type="button" class="a">담기</button><button type="button" class="b">바로구매</button>';
+    document.body.appendChild(m); var r = btn.getBoundingClientRect(), w = m.offsetWidth;
+    m.style.left = Math.min(window.innerWidth - w - 8, r.left + window.scrollX + 14) + 'px'; m.style.top = (r.top + window.scrollY + 16) + 'px';
+    var close = function () { m.remove(); document.removeEventListener('click', out, true); document.removeEventListener('keydown', esc); }, out = function (e) { if (!m.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); }, esc = function (e) { if (e.key === 'Escape') close(); };
+    m._close = close; setTimeout(function () { document.addEventListener('click', out, true); }, 0); document.addEventListener('keydown', esc);
+    m.querySelector('.a').onclick = function () { close(); onAdd(); }; m.querySelector('.b').onclick = function () { close(); onBuy(); };
+  };
+  /* 바로구매(2026-12-16): 이 상품만으로 주문서. 카페24 바로구매(is_direct_buy=T)는 주문서에 이 상품만 보임(장바구니 상품은 주문서에 안 들어감, 시험 확인) */
+  window.SIAN.buyNow = function (it) {
+    var f = new URLSearchParams();
+    [['selected_item[]', (it.qty || 1) + '||' + it.variant], ['relation_product', 'yes'], ['is_individual', 'F'], ['product_no', it.no], ['product_name', it.name],
+     ['main_cate_no', '0'], ['display_group', '0'], ['option_type', 'T'], ['product_min', '1'], ['command', 'add'], ['has_option', 'F'], ['product_price', it.price],
+     ['delvType', 'A'], ['redirect', '1'], ['product_max_type', 'F'], ['product_max', '-1'], ['basket_type', 'A0000'], ['prd_detail_ship_type', 'P'],
+     ['quantity', it.qty || 1], ['is_direct_buy', 'T'], ['is_cultural_tax', 'F']].forEach(function (kv) { f.append(kv[0], kv[1]); });
+    return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || j.result < 0) { window.SIAN.toast((j && j.alertMSG) || '바로구매를 하지 못했습니다. 다시 눌러 주세요'); return; }
+        var u = P + '/order/orderform.html?basket_type=A0000&delvtype=' + (j.sDelvType || 'A');
+        location.href = j.isLogin === 'T' || j.useOrderLoginSkip === 'T' ? u : P + '/member/login.html?noMember=1&returnUrl=' + encodeURIComponent(u);
+      }).catch(function () { window.SIAN.toast('바로구매를 하지 못했습니다. 다시 눌러 주세요'); });
   };
   window.SIAN.addCart = function (items) {
     var hasCart = /(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie);
