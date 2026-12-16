@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"0de21a4522","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"1b4dc1bcdc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"65a34ef8f1","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"0de21a4522","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"1b4dc1bcdc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"8560f9e2ec","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -236,6 +236,7 @@
     });
   };
   var addCartRaw = function (items, quiet) {
+    if (window.SIAN.cartAdding) window.SIAN.cartAdding(items);   // 미리보기를 바로 펼침(2026-12-16)
     return items.reduce(function (pr, it) {
       return pr.then(function (okn) {
         var f = new URLSearchParams();
@@ -539,7 +540,18 @@
     var AUTO = false, AUTOT = null, autoShut = function () { if (!AUTO || POP.hidden) return; if (POP.matches(':hover')) { AUTOT = setTimeout(autoShut, 600); return; } AUTO = false; POP.classList.add('fold'); AUTOT = setTimeout(function () { POP.classList.remove('fold'); window.SIAN.cartOpen(false); }, 280); };
     POP.addEventListener('pointerdown', function () { AUTO = false; clearTimeout(AUTOT); });
     var OPENING = false;   // 닫혀 있었으면 새 목록을 다 받은 뒤에 펼침(펼친 뒤 담은 상품이 끼어들며 목록이 밀리지 않게, 2026-12-16)
-    window.SIAN.cartAdded = function () { if (!POP.hidden) { window.SIAN.cartOpen(true); return; } OPENING = true;
+    /* 담기 누르자마자 펼침(2026-12-16 사용자 지적 '열리는 것도 느리다'): 받아 둔 목록에서 그 상품 줄을 빼고 맨 위에 같은 높이의 '담는 중' 줄을 둔 채 펼침 -> 새 목록이 오면 그 자리에 담은 상품이 들어가 줄이 밀리지 않음 */
+    var PRE = false;
+    window.SIAN.cartAdding = function (items) {
+      var cl = POP.querySelector('.s-cpl'); if (!POP.hidden || !cl || !cl.querySelector('.s-cpc')) return;
+      var h = cl.querySelector('.s-cpc').offsetHeight || 0;
+      (items || []).forEach(function (it) { [].forEach.call(cl.querySelectorAll('.s-cpc'), function (c) { if (c.querySelector('a[href*="product_no=' + it.no + '"]') && !c.querySelector('a[href*="product_no=' + it.no + '0"]')) c.remove(); }); });
+      var sk = document.createElement('div'); sk.className = 's-cpc s-cpsk'; sk.innerHTML = '<span class="s-cpn">담는 중…</span>'; cl.insertBefore(sk, cl.firstChild);
+      PRE = true; window.SIAN.cartOpen(true, true); cl.scrollTop = 0; var h2 = cl.querySelector('.s-cpc:not(.s-cpsk)'); sk.style.minHeight = ((h2 && h2.offsetHeight) || h || 70) + 'px';
+    };
+    window.SIAN.cartAdded = function () {
+      if (PRE) { PRE = false; OPENING = true; var go2 = function () { OPENING = false; AUTO = true; if (POP.querySelector('.s-cpc.just')) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); } }; load().then(go2, go2); return; }
+      if (!POP.hidden) { window.SIAN.cartOpen(true); return; } OPENING = true;
       var go = function () { OPENING = false; window.SIAN.cartOpen(true, true); AUTO = true; if (POP.querySelector('.s-cpc.just')) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); } };
       load().then(go, go); };
     window.SIAN.cartOpen = function (show, noload) { AUTO = false; clearTimeout(AUTOT); POP.classList.remove('fold'); if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; if (!noload) load(); if (!FR) frame(); } };
