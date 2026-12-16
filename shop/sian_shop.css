@@ -711,6 +711,8 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-pwbox td{padding-top:8px!important;padding-bottom:8px!important}
 .s-pwbox th{padding-top:16px!important;padding-bottom:8px!important}
 .s-pwbox .ec-base-table.typeWrite{padding-bottom:6px!important}
+/* 주문서 추가입력(주문확인정보)은 skin7이 채우는 숨은 칸(2026-12-16) */
+#ec-jigsaw-area-additionalInput{display:none!important}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}

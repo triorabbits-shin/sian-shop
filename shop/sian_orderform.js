@@ -149,7 +149,8 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)) return ['메일주소를 확인해 주세요', 's-pay'];
       if (!ST.consent) return ['개인정보 수집·이용에 동의해야 결제할 수 있습니다', 's-pay'];
     }
-    var ta = document.getElementById('omessage'); if (ta && ta.value.length > MSGMAX) return ['입력한 내용이 ' + (ta.value.length - MSGMAX) + '자 깁니다. 배송 메시지를 줄여 주세요', ST.hz || ST.hal ? 's-auth' : 's-pay'];
+    var ie = infoEl(); if (ie && ie.value.length > 250) return ['주문 확인 정보가 ' + (ie.value.length - 250) + '자 깁니다. 관리자에게 문의해 주세요', 's-pay'];
+    var ta = document.getElementById('omessage'); if (!ie && ta && ta.value.length > MSGMAX) return ['입력한 내용이 ' + (ta.value.length - MSGMAX) + '자 깁니다. 배송 메시지를 줄여 주세요', ST.hz || ST.hal ? 's-auth' : 's-pay'];
     return null;
   }
   function applyLock() {
@@ -170,7 +171,17 @@
   }
 
   /* 주문 메시지(직접 입력)에 [태그] 줄을 넣거나 바꿈 */
+  /* 2026-12-16 사용자 지시: 배송 메시지는 목적이 다르므로, 카페24 주문서 추가항목 '주문확인정보'(관리자 주문 상세에 보임, 고객 화면에서는 숨김, 250자)에 [태그] 묶음을 한 줄로 넣음. 칸이 없으면 예전처럼 주문 메시지 */
+  function infoEl() { return document.querySelector('input[name^="oa_content[1|"]'); }
   function msgLine(tag, line) {
+    var ie = infoEl();
+    if (ie) {
+      var parts = (ie.value.match(/\[[^\]]+\][^\[]*/g) || []).map(function (s) { return s.trim(); }).filter(function (l) { return l && l.indexOf('[' + tag + ']') !== 0; });
+      if (line) parts.push('[' + tag + '] ' + line);
+      var od = { '[본인인증]': 0, '[구매목적]': 1, '[구매자확인]': 2, '[결제]': 3, '[구매정보]': 4 }, ky = function (l) { var m = l.match(/^\[[^\]]+\]/), x = m ? od[m[0]] : null; return x == null ? 9 : x; };
+      parts.sort(function (a, b) { return ky(a) - ky(b); });
+      ie.value = parts.join(' '); ie.dispatchEvent(new Event('change', { bubbles: true })); return;
+    }
     var sel = document.getElementById('omessage_select'), ta = document.getElementById('omessage'); if (!ta) return;
     if (sel && sel.value !== 'oMessage-input') { sel.value = 'oMessage-input'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     var lines = ta.value.split('\n').filter(function (l) { return l && l.indexOf('[' + tag + ']') !== 0; });
