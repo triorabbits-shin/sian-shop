@@ -475,13 +475,15 @@
       try { window.dispatchEvent(new Event('sian-cart')); } catch (e) { }
       return info().then(function (I) {
         // 바로 그린 목록(담기 직후, cartAdding)과 상품·수량·순서가 같으면 다시 그리지 않고 금액만 맞춤 -> 강조가 끊기거나 줄이 밀리지 않음
-        if (POP._opt && POP._opt === sigL(L) && POP.querySelector('.s-cpl')) { POP._opt = null; POP._L = L; window.SIAN._just = null;
-          L.forEach(function (x) { var c = POP.querySelector('.s-cpc[data-no="' + x.no + '"]'); if (!c) return; c.querySelector('.s-cpu').textContent = won(x.unit) + ' / 개'; c.querySelector('.s-cpm').textContent = won(x.sum); });
+        var cur = (POP._L || []).filter(function (x) { return !x.gone; });
+        if (POP.querySelector('.s-cpl') && ((POP._opt && POP._opt === sigL(L)) || sigL(cur) === sigL(L))) { POP._opt = null; POP._L = L; window.SIAN._just = null;
+          L.forEach(function (x, i) { var c = POP.querySelector('.s-cpc[data-no="' + x.no + '"]'); if (!c) return; c.querySelector('.s-cpu').textContent = won(x.unit) + ' / 개'; c.querySelector('.s-cpm').textContent = won(x.sum);
+            [].forEach.call(c.querySelectorAll('[data-cq]'), function (b) { b.dataset.i = i; }); var d = c.querySelector('[data-cd]'); if (d) d.dataset.cd = i; });   // 단추 순번을 서버 목록 순서로
           var tb = POP.querySelector('.s-cptot b'); if (tb) tb.textContent = won(goods); return; }
         POP._opt = null; draw(L, ship, I);
       });
     };
-    var sigL = function (L) { return L.map(function (x) { return x.no + ':' + x.qty; }).join(','); };
+    var sigL = function (L) { return L.map(function (x) { return x.no + ':' + x.qty; }).sort().join(','); };   // 순서와 무관(카페24 목록 순서는 화면 순서와 다름)
     var draw = function (L, ship, I) {
         var goods = L.reduce(function (a, x) { return a + x.sum; }, 0); POP._ship = ship;
         // 방금 담은 상품 칸은 깜박였다가 강조가 사라짐(사용자 지시 2026-12-15). 담은 뒤 15초 안의 첫 그림에만
