@@ -404,7 +404,7 @@
       '<div class="s-main"><div class="s-in"><a class="s-logo" href="' + P + '/"><i>JS</i><span>지인과학<small>REAGENT STORE</small></span></a>' +
       '<div class="s-sw"><form class="s-search" action="' + P + '/product/search.html"><span class="s-sic">' + I.find + '</span><input name="keyword" value="' + esc(q) + '" placeholder="CAS No. · 시약명 · 동의어 · 상품코드 통합검색" autocomplete="off"><button>검색</button></form>' +
       '</div>' +
-      '<div class="s-icons"><span class="s-state">' + I.shield + '<b>' + (on ? '회원' : '비회원') + '</b><i>' + (on ? '로그인됨' : '미로그인') + '</i></span>' +
+      '<div class="s-icons">' +
       '<a class="s-ic" href="' + P + '/board/free/list.html?board_no=6">' + I.box + '문의함</a>' +
       '<a class="s-ic" href="' + P + '/myshop/order/list.html">' + I.list + '주문조회</a>' +
       (on ? '<a class="s-bx" href="' + P + '/myshop/index.html">' + I.user + '마이페이지</a><a class="s-bx" href="' + P + '/exec/front/Member/logout/">로그아웃</a>'
