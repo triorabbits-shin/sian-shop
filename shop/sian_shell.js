@@ -521,7 +521,7 @@
     window.SIAN.cartOpen = function (show, noload) { AUTO = false; clearTimeout(AUTOT); POP.classList.remove('fold'); if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; if (!noload) load(); if (!FR) frame(); } };
     // 상세 화면에서 담은 뒤: 뒤 화면을 어둡게 하고 장바구니를 펼쳐 보임(사용자 지시 2026-12-14). 어두운 곳을 누르거나 장바구니를 접으면 걷힘
     window.SIAN.cartDim = function () {
-      if (document.getElementById('sian-dim')) return; if (POP.hidden && !OPENING) window.SIAN.cartOpen(true);
+      if (OPENING) return void setTimeout(window.SIAN.cartDim, 120); if (document.getElementById('sian-dim')) return; if (POP.hidden) window.SIAN.cartOpen(true);
       var d = document.createElement('div'); d.id = 'sian-dim'; document.body.appendChild(d); var tp = function () { POP.style.setProperty('--t', Math.max(0, Math.round(POP.getBoundingClientRect().top)) + 'px'); }; tp(); POP.classList.add('unf'); window.addEventListener('resize', function rz() { if (!d.isConnected) return window.removeEventListener('resize', rz); requestAnimationFrame(tp); });
       var esc2 = function (e) { if (e.key === 'Escape') shut(); }, shut = function () { if (!POP.hidden) window.SIAN.cartOpen(false); };
       var ob = new MutationObserver(function () { if (POP.hidden) { ob.disconnect(); d.remove(); POP.classList.remove('unf'); document.removeEventListener('keydown', esc2); } });
