@@ -550,9 +550,9 @@
     POP.addEventListener('pointerdown', function () { AUTO = false; clearTimeout(AUTOT); });
     var OPENING = false;   // 닫혀 있었으면 새 목록을 다 받은 뒤에 펼침(펼친 뒤 담은 상품이 끼어들며 목록이 밀리지 않게, 2026-12-16)
     /* 담기 누르자마자 펼침(2026-12-16 사용자 지적 '열리는 것도 느리다'): 받아 둔 목록에서 그 상품 줄을 빼고 맨 위에 같은 높이의 '담는 중' 줄을 둔 채 펼침 -> 새 목록이 오면 그 자리에 담은 상품이 들어가 줄이 밀리지 않음 */
-    var PRE = false;
+    var PRE = 0;   // 바로 그린 뒤 서버 담기가 아직 안 끝난 수(연속 담기 2026-12-16)
     window.SIAN.cartAdding = function (items) {
-      if (!POP.hidden || !POP._L || !CI) return;
+      if (!POP._L || !CI || (!POP.hidden && !AUTO)) return;   // 닫혀 있거나, 담기로 자동 펼친 상태면 바로 그림(연속 담기도 접힘 타이머를 새로 시작)
       var L = POP._L.filter(function (x) { return !x.gone; }).map(function (x) { return Object.assign({}, x); }), now = Date.now(), AT = {};
       try { AT = JSON.parse(localStorage.getItem('sianAddT') || '{}'); } catch (e) { }
       (items || []).forEach(function (it, k) { var no = String(it.no), q = it.qty || 1, x = L.filter(function (y) { return y.no === no; })[0];
@@ -560,10 +560,10 @@
         AT[no] = now + k; });
       try { localStorage.setItem('sianAddT', JSON.stringify(AT)); } catch (e) { }
       window.SIAN._just = { no: items.map(function (x) { return String(x.no); }), at: now };
-      draw(L, POP._ship || 0, CI); POP._opt = sigL(L); PRE = true; window.SIAN.cartOpen(true, true); AUTO = true; clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900);
+      draw(L, POP._ship || 0, CI); POP._opt = sigL(L); PRE++; if (POP.hidden) window.SIAN.cartOpen(true, true); AUTO = true; clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900);
     };
     window.SIAN.cartAdded = function () {
-      if (PRE) { PRE = false; load(); return; }   // 이미 그려 펼침 -> 서버 목록으로 금액만 맞춤
+      if (PRE > 0) { PRE--; if (!PRE) load(); return; }   // 이미 그려 펼침 -> 마지막 담기가 끝나면 서버 목록으로 금액만 맞춤
       if (!POP.hidden) { window.SIAN.cartOpen(true); return; } OPENING = true;
       var go = function () { OPENING = false; window.SIAN.cartOpen(true, true); AUTO = true; if (POP.querySelector('.s-cpc.just')) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); } };
       load().then(go, go); };
