@@ -192,11 +192,11 @@
     ta.value = lines.join('\n'); ta.dispatchEvent(new Event('change', { bubbles: true }));
   }
   // 결제수단: 우리 이름 | 설명 | 결제 단추 글. 카페24 원래 선택칸은 payRadio가 찾음
-  var PAYS = { card: ['신용카드', '개인, 법인, 연구비카드', '신용카드로 결제하기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '네이버페이로 결제하기'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
+  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '네이버페이로 결제하기'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
   function payRadio(k) {
     return [].filter.call(document.querySelectorAll('input[name=addr_paymethod]'), function (r) {
       if (k === 'np') { var l = r.id && document.querySelector('label[for="' + r.id + '"]'); return /naver|npay/i.test(r.value) || /네이버\s*페이/.test(l && l.textContent || ''); }
-      return r.value === (k === 'post' ? 'cash' : k);
+      return r.value === (k === 'post' || k === 'psys' ? 'cash' : k);   // 연구비카드(PSYS)는 무통장입금으로 접수(2026-12-15 결정)
     })[0] || null;
   }
   function payArea() { return document.getElementById('ec-jigsaw-area-paymethod'); }
@@ -230,12 +230,13 @@
     var bankOpt = [].slice.call(document.querySelectorAll('#bankaccount option')).filter(function (o) { return o.value && !/선택/.test(o.text) && /\d/.test(o.text); });
     var bankTxt = bankOpt.map(function (o) { return o.text; }).join(' / ') || '주문서의 무통장입금 계좌';
     var box = document.createElement('div'); box.id = 's-pay'; box.className = 's-pay';
-    var KS = ['card', 'np', 'tcash', 'cash', 'icash', 'post'].filter(function (k) { return k === 'np' || payRadio(k); });
+    var KS = ['card', 'psys', 'np', 'tcash', 'cash', 'icash', 'post'].filter(function (k) { return k === 'np' || payRadio(k); });
     box.innerHTML = '<h2>결제수단 <em>필수</em></h2>' +
       '<div class="s-pk s-pk3">' + KS.map(function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<i>N</i>' : '') + y[0] + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; }).join('') + '</div>' +
       '<div class="s-pdt" hidden></div><p class="s-bi-n s-npn" hidden>결제하기를 누르면 네이버페이 창이 열립니다. 배송지는 이 주문서에 적은 주소를 그대로 씁니다.</p>' +
       '<div class="s-now">' +
-      '<p class="s-bi-n s-cdo">연구비카드와 법인카드는 할부가 되지 않습니다.</p></div>' +
+      '<p class="s-bi-n s-cdo">법인카드는 할부가 되지 않습니다. 연구비카드는 \'연구비카드\'를 골라 주세요.</p>' +
+      '<div class="s-pinfo s-psys" hidden><b>연구비카드 결제 안내</b><ul><li>주문이 접수되면 주문서에 적은 <b>휴대폰(문자)과 메일</b>로 결제 청구서를 보냅니다.</li><li>청구서의 링크에서 연구비카드로 결제하면 주문이 확정되고 출고합니다.</li><li>연구비 시스템(RCMS 등) 증빙용 카드 매출전표는 결제 후 청구서 화면에서 받을 수 있습니다.</li></ul></div></div>' +
       '<div class="s-post" hidden>' +
       (ST.member ? '' : '<div class="s-postlogin">학교/기관 후불결제는 <b>회원만</b> 이용할 수 있습니다. <a href="' + P + '/member/login.html?returnUrl=' + encodeURIComponent(location.pathname + location.search) + '">로그인</a> · <a href="' + P + '/member/agreement.html">회원가입</a></div>') +
       '<div class="s-bi-r"><span>학교/기관명 <em>*</em></span><div><input id="s_porg" placeholder="예: OO대학교 화학과 / OO연구원"></div></div>' +
@@ -256,16 +257,20 @@
       ST.pay = (box.querySelector('[name=s_pay]:checked') || {}).value || '';
       [].slice.call(box.querySelectorAll('.s-pk label')).forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
       box.querySelector('.s-now').hidden = !ST.pay || ST.pay === 'post'; box.querySelector('.s-post').hidden = ST.pay !== 'post'; box.querySelector('.s-npn').hidden = ST.pay !== 'np';
-      [].forEach.call(box.querySelectorAll('.s-cdo'), function (e) { e.hidden = ST.pay !== 'card'; });
+      [].forEach.call(box.querySelectorAll('.s-cdo'), function (e) { e.hidden = ST.pay !== 'card'; }); box.querySelector('.s-psys').hidden = ST.pay !== 'psys';
       var pr = ST.pay && payRadio(ST.pay); if (pr && !pr.checked) pr.click();
-      dt.hidden = !ST.pay || ST.pay === 'np' || (ST.pay === 'post' && bankOpt.length === 1);
-      if ((ST.pay === 'post' || ST.pay === 'cash') && bankOpt.length === 1) { var bs = document.getElementById('bankaccount'); if (bs && bs.value !== bankOpt[0].value) { bs.value = bankOpt[0].value; bs.dispatchEvent(new Event('change')); } }
+      dt.hidden = !ST.pay || ST.pay === 'np' || ST.pay === 'psys' || (ST.pay === 'post' && bankOpt.length === 1);
+      if (((ST.pay === 'post' || ST.pay === 'cash') && bankOpt.length === 1) || (ST.pay === 'psys' && bankOpt.length)) { var bs = document.getElementById('bankaccount'); if (bs && bs.value !== bankOpt[0].value) { bs.value = bankOpt[0].value; bs.dispatchEvent(new Event('change')); } }
       if (ST.pay === 'post') {
         ST.post = { org: box.querySelector('#s_porg').value.trim(), name: box.querySelector('#s_pname').value.trim(), tel: box.querySelector('#s_ptel').value.trim(), mail: box.querySelector('#s_pmail').value.trim() };
         ST.consent = box.querySelector('#s_pagree').checked;
         var pn = document.getElementById('pname'); if (pn && ST.post.org) pn.value = ST.post.org;
         var p = ST.post;
         msgLine('결제', '학교/기관 후불결제(출고 후 ' + PERIOD + '일)' + [p.org, p.name && '담당 ' + p.name, p.tel, p.mail].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') + (ST.consent ? ' · 동의' : ''));
+        msgLine('구매정보', '');
+      } else if (ST.pay === 'psys') {   // 카페24 무통장입금 칸(입금자명)은 주문자 이름으로 채움. 직원이 PSYS 가맹점 화면에서 청구서 발송
+        var pn2 = document.getElementById('pname'), on2 = document.getElementById('oname') || document.getElementById('rname'); if (pn2 && !pn2.value && on2 && on2.value) pn2.value = on2.value.trim();
+        msgLine('결제', '연구비카드(PSYS) 청구서 결제');
         msgLine('구매정보', '');
       } else {
         msgLine('결제', '');
@@ -332,11 +337,12 @@
       '<div class="s-odone"></div>';
     // 결제수단: 주문서에서 고른 값, 없으면(다른 창에서 돌아옴) 카페24 결과 화면 글자로
     var tx = document.body.innerText || '', pk = L.pay || (/네이버\s*페이/.test(tx) ? 'np' : /무통장/.test(tx) ? 'cash' : /가상계좌/.test(tx) ? 'icash' : /계좌이체/.test(tx) ? 'tcash' : /카드/.test(tx) ? 'card' : ''), wait = pk === 'cash' || pk === 'icash', post = pk === 'post', hz = L.hz || L.hal;
-    var step = [[post || !pk ? '주문 접수' : wait ? '입금 대기' : '결제 완료', wait ? 'w' : 'y']]; if (L.auth === 'later') step.push([L.when === 'now' ? '사업자등록증 확인 중' : '사업자등록증 제출 필요', L.when === 'now' ? '' : 'w']); step.push(['출고', ''], ['배송 완료', '']); if (post) step.push(['출고 후 ' + PERIOD + '일 안에 입금', '']);
-    var done = '<strong>' + (post ? '후불 주문이 접수되었습니다' : wait ? '주문이 접수되었습니다. 입금해 주세요' : pk ? '결제가 완료되었습니다' : '주문이 접수되었습니다') + '</strong>' + (no ? '<span>주문번호 <b>' + esc(no) + '</b></span>' : '') +
+    var psys = pk === 'psys', step = [[post || !pk ? '주문 접수' : psys ? '청구서 결제 대기' : wait ? '입금 대기' : '결제 완료', wait || psys ? 'w' : 'y']]; if (L.auth === 'later') step.push([L.when === 'now' ? '사업자등록증 확인 중' : '사업자등록증 제출 필요', L.when === 'now' ? '' : 'w']); step.push(['출고', ''], ['배송 완료', '']); if (post) step.push(['출고 후 ' + PERIOD + '일 안에 입금', '']);
+    var done = '<strong>' + (post ? '후불 주문이 접수되었습니다' : psys ? '주문이 접수되었습니다. 청구서로 결제해 주세요' : wait ? '주문이 접수되었습니다. 입금해 주세요' : pk ? '결제가 완료되었습니다' : '주문이 접수되었습니다') + '</strong>' + (no ? '<span>주문번호 <b>' + esc(no) + '</b></span>' : '') +
       '<ol>' + step.map(function (x) { return '<li class="' + x[1] + '">' + x[0] + '</li>'; }).join('') + '</ol>' +
       (L.t ? '<dl><div><dt>결제수단</dt><dd>' + ((PAYS[pk] || [''])[0]) + '</dd></div><div><dt>주문 목적</dt><dd>' + esc(L.purpose || '') + '</dd></div>' + (hz ? '<div><dt>본인인증(성인)</dt><dd>' + (L.adult ? '완료 ' + stamp(L.adult) : '') + '</dd></div><div><dt>사업자등록증</dt><dd>' + (L.when === 'now' ? '보냄, 확인 중' : '제출 전') + '</dd></div>' : '') + '</dl>' : '') +
       '<p><a href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문조회') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
+    if (psys) html += '<div class="s-cnote"><b>연구비카드 결제 청구서를 보내 드립니다</b>주문서에 적은 휴대폰(문자)과 메일로 결제 청구서를 보냅니다. 청구서의 링크에서 연구비카드로 결제하면 출고합니다.</div>';
     if (L.pay === 'post') {
       var p = L.post || {};
       html += '<div class="s-cnote hz"><b>학교/기관 후불결제로 접수되었습니다</b>' + esc(p.org || '') + ' · 담당 ' + esc(p.name || '') +

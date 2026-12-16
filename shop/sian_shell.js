@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"0de21a4522","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"1b4dc1bcdc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"daed943367","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"0de21a4522","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"c077a66a03","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"79b52ed325","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -512,7 +512,7 @@
           '<div class="s-cpf"><button type="button" class="s-cpfold"><i>▲</i>장바구니 상품보기 접기</button></div>';   // 2026-12-10 사용자 지시
         POP._L = L; if (!POP.hidden) place();
         var j1 = POP.querySelector('.s-cpc.just'); if (j1) { var cl = POP.querySelector('.s-cpl'); if (cl) cl.scrollTop = Math.max(0, j1.offsetTop - cl.offsetTop - 10); }
-        if (j1 && AUTO) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); }   // 닫혀 있다가 담기로 펼친 경우: 강조(3초)가 끝나면 다시 접음(사용자 지시 2026-12-16)
+        if (j1 && AUTO) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1500); }   // 닫혀 있다가 담기로 펼친 경우: 강조(3초)가 끝나면 다시 접음(사용자 지시 2026-12-16)
         pkDraw(L, I);
         peek();
     };
@@ -569,12 +569,12 @@
         AT[no] = now + k; });
       try { localStorage.setItem('sianAddT', JSON.stringify(AT)); } catch (e) { }
       window.SIAN._just = { no: items.map(function (x) { return String(x.no); }), at: now };
-      draw(L, POP._ship || 0, CI); POP._opt = sigL(L); PRE++; if (POP.hidden) window.SIAN.cartOpen(true, true); AUTO = true; clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900);
+      draw(L, POP._ship || 0, CI); POP._opt = sigL(L); PRE++; if (POP.hidden) window.SIAN.cartOpen(true, true); AUTO = true; clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1500);
     };
     window.SIAN.cartAdded = function () {
       if (PRE > 0) { PRE--; if (!PRE) load(); return; }   // 이미 그려 펼침 -> 마지막 담기가 끝나면 서버 목록으로 금액만 맞춤
       if (!POP.hidden) { window.SIAN.cartOpen(true); return; } OPENING = true;
-      var go = function () { OPENING = false; window.SIAN.cartOpen(true, true); AUTO = true; if (POP.querySelector('.s-cpc.just')) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); } };
+      var go = function () { OPENING = false; window.SIAN.cartOpen(true, true); AUTO = true; if (POP.querySelector('.s-cpc.just')) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1500); } };
       load().then(go, go); };
     window.SIAN.cartOpen = function (show, noload) { AUTO = false; clearTimeout(AUTOT); POP.classList.remove('fold'); if (show === undefined) show = POP.hidden; POP.hidden = !show; CB.classList.toggle('on', show); peek(); if (show) { place(); if (!POP.innerHTML) POP.innerHTML = '<div class="s-cpe">불러오는 중…</div>'; if (!noload) load(); if (!FR) frame(); } };
     // 상세 화면에서 담은 뒤: 뒤 화면을 어둡게 하고 장바구니를 펼쳐 보임(사용자 지시 2026-12-14). 어두운 곳을 누르거나 장바구니를 접으면 걷힘
@@ -586,6 +586,12 @@
       ob.observe(POP, { attributes: true, attributeFilter: ['hidden'] }); d.onclick = shut; document.addEventListener('keydown', esc2);
     };
     // 장바구니 단추는 장바구니 화면으로 이동(2026-12-16 사용자 지시). 미리보기는 아래 '펼쳐서 장바구니 상품 확인'으로 엶
+    (function () {   // 마우스 왼쪽 아래에 '장바구니 이동' 표시(2026-12-16 사용자 지시)
+      var tip = null;
+      CB.addEventListener('mousemove', function (e) { if (!tip) { tip = document.createElement('div'); tip.id = 'sian-cbtip'; tip.textContent = '장바구니 이동'; document.body.appendChild(tip); }
+        tip.hidden = false; tip.style.left = Math.max(4, e.clientX - tip.offsetWidth - 2) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+      CB.addEventListener('mouseleave', function () { if (tip) tip.hidden = true; });
+    })();
     window.addEventListener('resize', function () { if (!POP.hidden) place(); else peek(); });
     if (/(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie)) load();   // 담긴 게 있으면 목록 '담김' 표시용으로 미리 읽음
     var adm = function () {   // 관리자메뉴는 하단 정보로(관리자 PC에서만 열림)
