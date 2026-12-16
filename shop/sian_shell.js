@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"0de21a4522","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"1b4dc1bcdc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"8560f9e2ec","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"0de21a4522","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"1b4dc1bcdc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"65a34ef8f1","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -247,7 +247,7 @@
         return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
           .then(function (r) { return okn + (r.ok ? 1 : 0); });
       });
-    }, Promise.resolve(0)).then(function (n) { window.SIAN._just = { no: items.map(function (x) { return String(x.no); }), at: Date.now() }; try { var AT = JSON.parse(localStorage.getItem('sianAddT') || '{}'), now = Date.now(); items.forEach(function (x, k) { AT[x.no] = now + k; }); localStorage.setItem('sianAddT', JSON.stringify(AT)); } catch (e) { } window.SIAN._cartDirty = true; window.SIAN.cart = null; if (!quiet) window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); if (window.SIAN.cartAdded) window.SIAN.cartAdded(); else if (window.SIAN.cartOpen) window.SIAN.cartOpen(true); return n; });
+    }, Promise.resolve(0)).then(function (n) { window.SIAN._just = { no: items.map(function (x) { return String(x.no); }), at: Date.now() }; try { var AT = JSON.parse(localStorage.getItem('sianAddT') || '{}'), now = Date.now(); items.forEach(function (x, k) { AT[x.no] = now + k; }); localStorage.setItem('sianAddT', JSON.stringify(AT)); } catch (e) { } window.SIAN._cartDirty = true; if (window.SIAN.cart) items.forEach(function (x) { window.SIAN.cart[String(x.no)] = (window.SIAN.cart[String(x.no)] || 0) + (x.qty || 1); }); /* 2026-12-16: 버리면(null) 다음 담기 때 장바구니를 다시 받느라 0.45초 늦음 */ if (!quiet) window.SIAN.toast(n + '개 상품을 장바구니에 담았습니다', P + '/order/basket.html'); if (window.SIAN.cartAdded) window.SIAN.cartAdded(); else if (window.SIAN.cartOpen) window.SIAN.cartOpen(true); return n; });
   };
   window.SIAN.MAIL = 'triorabbits@naver.com';
   // 견적서·거래명세서 프로그램(sian_docs.js)은 단추를 누를 때만 받음(2026-12-12)
@@ -474,6 +474,16 @@
       h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = L.length; });
       try { window.dispatchEvent(new Event('sian-cart')); } catch (e) { }
       return info().then(function (I) {
+        // 바로 그린 목록(담기 직후, cartAdding)과 상품·수량·순서가 같으면 다시 그리지 않고 금액만 맞춤 -> 강조가 끊기거나 줄이 밀리지 않음
+        if (POP._opt && POP._opt === sigL(L) && POP.querySelector('.s-cpl')) { POP._opt = null; POP._L = L; window.SIAN._just = null;
+          L.forEach(function (x) { var c = POP.querySelector('.s-cpc[data-no="' + x.no + '"]'); if (!c) return; c.querySelector('.s-cpu').textContent = won(x.unit) + ' / 개'; c.querySelector('.s-cpm').textContent = won(x.sum); });
+          var tb = POP.querySelector('.s-cptot b'); if (tb) tb.textContent = won(goods); return; }
+        POP._opt = null; draw(L, ship, I);
+      });
+    };
+    var sigL = function (L) { return L.map(function (x) { return x.no + ':' + x.qty; }).join(','); };
+    var draw = function (L, ship, I) {
+        var goods = L.reduce(function (a, x) { return a + x.sum; }, 0); POP._ship = ship;
         // 방금 담은 상품 칸은 깜박였다가 강조가 사라짐(사용자 지시 2026-12-15). 담은 뒤 15초 안의 첫 그림에만
         // 최근 담은 상품이 맨 위(사용자 지시 2026-12-15): 이 브라우저에서 담은 시각(sianAddT) 내림차순, 기록 없으면 카페24 순서로 그 아래
         var AT = {}; try { AT = JSON.parse(localStorage.getItem('sianAddT') || '{}'); } catch (e) { }
@@ -482,7 +492,7 @@
         POP.innerHTML = '<div class="s-cph"><span>🛒 장바구니 요약보기 <small>' + L.length + '개</small></span><button type="button" class="s-cpx" title="닫기">✕</button></div>' +
           (!L.length ? '<div class="s-cpe">장바구니가 비어 있습니다.</div>' :
           '<div class="s-cpl">' + ORD(L).map(function (xi) { var x = xi[0], i = xi[1], o = I[x.no] || {};
-            return '<div class="s-cpc' + (JU && JU.indexOf(String(x.no)) >= 0 ? ' just' : '') + (o.hz === 'Y' ? ' hz' : '') + '"><span class="s-cpn"><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><a href="' + P + '/product/detail.html?product_no=' + x.no + '">' + esc(o.nm || x.name) + '</a>' + (o.pk ? '<small class="s-cpk">' + esc(o.pk) + '</small>' : '') + '</span>' +
+            return '<div data-no="' + x.no + '" class="s-cpc' + (JU && JU.indexOf(String(x.no)) >= 0 ? ' just' : '') + (o.hz === 'Y' ? ' hz' : '') + '"><span class="s-cpn"><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><a href="' + P + '/product/detail.html?product_no=' + x.no + '">' + esc(o.nm || x.name) + '</a>' + (o.pk ? '<small class="s-cpk">' + esc(o.pk) + '</small>' : '') + '</span>' +
               '<span class="s-cpu">' + won(x.unit) + ' / 개</span>' +
               '<span><span class="s-cpq"><button type="button" data-cq="-1" data-i="' + i + '"' + (x.qty <= 1 ? ' disabled' : '') + '>−</button><b>' + x.qty + '</b><button type="button" data-cq="1" data-i="' + i + '">+</button></span><button type="button" class="s-cpd" data-cd="' + i + '">삭제</button></span>' +
               '<b class="s-cpm">' + won(x.sum) + '</b></div>'; }).join('') + '</div>' +
@@ -496,7 +506,6 @@
         PK.innerHTML = '<div class="w"><div class="t">' + L.map(function (x) { var o = I[x.no] || {};
           return '<div class="c"><span><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(o.nm || x.name) + '</b></span><span class="q">' + x.qty + '개</span></div>'; }).join('') + '</div></div><span class="h"><i>▾</i>펼쳐서 장바구니 상품 확인</span>';
         peek();
-      });
     };
     var load = function () { if (PT || Object.keys(PEND).length) return Promise.resolve(); return fetch(P + '/order/basket.html', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) { return paint(new DOMParser().parseFromString(t, 'text/html')); }); };
     var FRREADY = false;
@@ -543,14 +552,18 @@
     /* 담기 누르자마자 펼침(2026-12-16 사용자 지적 '열리는 것도 느리다'): 받아 둔 목록에서 그 상품 줄을 빼고 맨 위에 같은 높이의 '담는 중' 줄을 둔 채 펼침 -> 새 목록이 오면 그 자리에 담은 상품이 들어가 줄이 밀리지 않음 */
     var PRE = false;
     window.SIAN.cartAdding = function (items) {
-      var cl = POP.querySelector('.s-cpl'); if (!POP.hidden || !cl || !cl.querySelector('.s-cpc')) return;
-      var h = cl.querySelector('.s-cpc').offsetHeight || 0;
-      (items || []).forEach(function (it) { [].forEach.call(cl.querySelectorAll('.s-cpc'), function (c) { if (c.querySelector('a[href*="product_no=' + it.no + '"]') && !c.querySelector('a[href*="product_no=' + it.no + '0"]')) c.remove(); }); });
-      var sk = document.createElement('div'); sk.className = 's-cpc s-cpsk'; sk.innerHTML = '<span class="s-cpn">담는 중…</span>'; cl.insertBefore(sk, cl.firstChild);
-      PRE = true; window.SIAN.cartOpen(true, true); cl.scrollTop = 0; var h2 = cl.querySelector('.s-cpc:not(.s-cpsk)'); sk.style.minHeight = ((h2 && h2.offsetHeight) || h || 70) + 'px';
+      if (!POP.hidden || !POP._L || !CI) return;
+      var L = POP._L.filter(function (x) { return !x.gone; }).map(function (x) { return Object.assign({}, x); }), now = Date.now(), AT = {};
+      try { AT = JSON.parse(localStorage.getItem('sianAddT') || '{}'); } catch (e) { }
+      (items || []).forEach(function (it, k) { var no = String(it.no), q = it.qty || 1, x = L.filter(function (y) { return y.no === no; })[0];
+        if (x) { x.qty += q; x.sum = x.unit * x.qty; } else L.push({ no: no, name: it.name, qty: q, unit: +it.price || 0, sum: (+it.price || 0) * q });
+        AT[no] = now + k; });
+      try { localStorage.setItem('sianAddT', JSON.stringify(AT)); } catch (e) { }
+      window.SIAN._just = { no: items.map(function (x) { return String(x.no); }), at: now };
+      draw(L, POP._ship || 0, CI); POP._opt = sigL(L); PRE = true; window.SIAN.cartOpen(true, true); AUTO = true; clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900);
     };
     window.SIAN.cartAdded = function () {
-      if (PRE) { PRE = false; OPENING = true; var go2 = function () { OPENING = false; AUTO = true; if (POP.querySelector('.s-cpc.just')) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); } }; load().then(go2, go2); return; }
+      if (PRE) { PRE = false; load(); return; }   // 이미 그려 펼침 -> 서버 목록으로 금액만 맞춤
       if (!POP.hidden) { window.SIAN.cartOpen(true); return; } OPENING = true;
       var go = function () { OPENING = false; window.SIAN.cartOpen(true, true); AUTO = true; if (POP.querySelector('.s-cpc.just')) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); } };
       load().then(go, go); };
