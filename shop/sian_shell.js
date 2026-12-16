@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"0de21a4522","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"1b4dc1bcdc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"720e98e87d","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"18442f9de2","shop/sian_docs.js":"49dabd30a8","shop/sian_home.js":"0de21a4522","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"1b4dc1bcdc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"91abd35710","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -434,7 +434,7 @@
       '<a class="s-ic" href="' + P + '/myshop/order/list.html">' + I.list + '주문조회</a>' +
       (on ? '<a class="s-bx" href="' + P + '/myshop/index.html">' + I.user + '마이페이지</a><a class="s-bx" href="' + P + '/exec/front/Member/logout/">로그아웃</a>'
           : '<a class="s-bx" href="' + P + '/member/login.html">' + I.user + '로그인</a><a class="s-bx s-strong" href="' + P + '/member/agreement.html">회원가입</a>') +
-      '<a class="s-cartb" href="' + P + '/order/basket.html" title="장바구니">' + I.cart + '<b data-sian-cnt>0</b></a></div></div></div>';
+      '<a class="s-cartb" href="' + P + '/order/basket.html" aria-label="장바구니 이동">' + I.cart + '<b data-sian-cnt>0</b></a></div></div></div>';
     window.SIAN.cartCount = function () {
       var m = document.cookie.match(/(?:^|;\s*)basketcount_1=(\d+)/), el = document.querySelector('.EC-Layout-Basket-count');
       var n = m ? m[1] : (el ? el.textContent.trim() : '0'); h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = n || '0'; });
@@ -585,7 +585,7 @@
       var ob = new MutationObserver(function () { if (POP.hidden) { ob.disconnect(); d.remove(); POP.classList.remove('unf'); document.removeEventListener('keydown', esc2); } });
       ob.observe(POP, { attributes: true, attributeFilter: ['hidden'] }); d.onclick = shut; document.addEventListener('keydown', esc2);
     };
-    CB.addEventListener('click', function (e) { e.preventDefault(); window.SIAN.cartOpen(); });
+    // 장바구니 단추는 장바구니 화면으로 이동(2026-12-16 사용자 지시). 미리보기는 아래 '펼쳐서 장바구니 상품 확인'으로 엶
     window.addEventListener('resize', function () { if (!POP.hidden) place(); else peek(); });
     if (/(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie)) load();   // 담긴 게 있으면 목록 '담김' 표시용으로 미리 읽음
     var adm = function () {   // 관리자메뉴는 하단 정보로(관리자 PC에서만 열림)

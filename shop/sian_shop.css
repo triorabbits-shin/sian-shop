@@ -51,6 +51,9 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cpk .h i{font-style:normal;display:inline-block;margin-right:6px;font-size:14px;line-height:1;vertical-align:-1px;animation:sianbob 1.4s ease-in-out infinite}
 #sian-cpop .s-cpf{position:absolute;left:0;right:0;bottom:-13px;text-align:center;padding:0;pointer-events:none}#sian-cpop .s-cpfold{pointer-events:auto}#sian-cpop .s-cpfold{background:#fff;color:var(--s-red);border:1px solid #f0b4b4;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.4;border-radius:999px;padding:3px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(28,36,48,.10)}#sian-cpop .s-cpfold i{font-style:normal;display:inline-block;margin-right:6px;font-size:14px;line-height:1;vertical-align:-1px}
 @keyframes sianbob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
+#sian-head .s-cartb::after{content:'장바구니 이동';position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-3px);background:#1c2430;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;padding:5px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(28,36,48,.25);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:10002}
+#sian-head .s-cartb:hover::after{opacity:1;transform:translate(-50%,0)}
+#sian-head .s-cartb{position:relative}
 #sian-head .s-cartb.pk{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
 #sian-head .s-cartb.on{border-radius:8px 8px 0 0;border-color:var(--s-red);border-bottom-color:#fff;background:#fff;padding-bottom:14px;margin-bottom:-7px;position:relative}
 .s-cph{border-radius:11px 0 0 0}
