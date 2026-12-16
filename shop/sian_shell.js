@@ -198,7 +198,7 @@
   /* 장바구니 단추 메뉴(2026-12-16): 담기 | 바로구매. 메뉴 밖을 누르거나 Esc면 닫힘 */
   window.SIAN.cartMenu = function (btn, onAdd, onBuy) {
     var old = document.getElementById('sian-cmenu'); if (old) { var same = old._btn === btn; old._close(); if (same) return; }
-    var m = document.createElement('div'); m.id = 'sian-cmenu'; m._btn = btn; m.innerHTML = '<button type="button" class="a">담기</button><button type="button" class="b">바로구매</button>';
+    var m = document.createElement('div'); m.id = 'sian-cmenu'; m._btn = btn; m.innerHTML = '<button type="button" class="a">장바구니 담기</button><button type="button" class="b">바로구매</button>';
     document.body.appendChild(m); var r = btn.getBoundingClientRect(), w = m.offsetWidth;
     m.style.left = Math.min(window.innerWidth - w - 8, r.left + window.scrollX + 14) + 'px'; m.style.top = (r.top + window.scrollY + 16) + 'px';
     var close = function () { m.remove(); document.removeEventListener('click', out, true); document.removeEventListener('keydown', esc); }, out = function (e) { if (!m.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); }, esc = function (e) { if (e.key === 'Escape') close(); };
