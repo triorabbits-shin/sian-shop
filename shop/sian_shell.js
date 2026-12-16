@@ -491,7 +491,7 @@
           '<div class="s-cpf"><button type="button" class="s-cpfold"><i>▴</i>장바구니 상품보기 접기</button></div>';   // 2026-12-10 사용자 지시
         POP._L = L; if (!POP.hidden) place();
         var j1 = POP.querySelector('.s-cpc.just'); if (j1) { var cl = POP.querySelector('.s-cpl'); if (cl) cl.scrollTop = Math.max(0, j1.offsetTop - cl.offsetTop - 10); }
-        if (j1 && AUTO) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 3300); }   // 닫혀 있다가 담기로 펼친 경우: 강조(3초)가 끝나면 다시 접음(사용자 지시 2026-12-16)
+        if (j1 && AUTO) { clearTimeout(AUTOT); AUTOT = setTimeout(autoShut, 1900); }   // 닫혀 있다가 담기로 펼친 경우: 강조(3초)가 끝나면 다시 접음(사용자 지시 2026-12-16)
         PK.innerHTML = '<div class="w"><div class="t">' + L.map(function (x) { var o = I[x.no] || {};
           return '<div class="c"><span><span class="s-cpt ' + (o.hz === 'Y' ? 'h' : 'g') + '">' + (o.hz === 'Y' ? '유해' : '일반') + '</span><b>' + esc(o.nm || x.name) + '</b></span><span class="q">' + x.qty + '개</span></div>'; }).join('') + '</div></div><span class="h"><i>▾</i>펼쳐서 장바구니 상품 확인</span>';
         peek();
