@@ -87,6 +87,9 @@
     ord.innerHTML = K.map(function (g) { return '<section class="sc-g ' + g.k + '"><h2>' + g.t + ' ' + g.X.length + (g.k === 'hz' ? '<small>사업자만 구매 가능</small>' : '') + '</h2><ul>' + g.X.map(row).join('') + '</ul><div class="sc-eq"></div></section>'; }).join('');
     ord.addEventListener('click', function (e) { var t = e.target.closest('[data-del]'); if (t) L[+t.dataset.del].del.click(); });
     var fold = $('ec-jigsaw-area-orderProduct') || areas[0]; fold.parentNode.insertBefore(ord, fold);
+    // 주문서 순서(사용자 지시 2026-12-16): 상품 목록 맨 위 -> 비회원 주문조회 비밀번호 -> 배송지 …
+    var bns = document.querySelector('.billingNshipping'); if (bns && bns.parentNode === ord.parentNode) bns.parentNode.insertBefore(ord, bns);
+    var pwr = document.querySelector('.ec-orderform-NoMemberPasswdRow'); if (pwr && bns && document.getElementById('order_password')) { var pwb = document.createElement('div'); pwb.className = 'ec-base-fold selected s-pwbox'; pwb.appendChild(pwr); ord.parentNode.insertBefore(pwb, ord.nextSibling); }
     var side = document.createElement('aside'); side.id = 'sian-osum'; side.innerHTML = '<div class="sc-s"><div class="sc-b"><div class="sc-sum"></div></div></div>'; form.parentNode.insertBefore(side, form.nextSibling);
     side.querySelector('.sc-b').appendChild(btn);
     document.documentElement.classList.add('sian-o2');

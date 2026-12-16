@@ -704,6 +704,13 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 /* 주문서 ① 휴대폰 본인인증 · ② 사업자등록증 올리기 단추 모양 같게(사용자 지시 2026-12-15): 사이트 글꼴 · 14px · 800 · 높이 38 · 유해 빨강 */
 .s-auth [data-g=adult] .s-gr button,.s-bup label.s-bupb,#mCafe24Order .s-bup label.s-bupb{font-family:inherit!important;font-size:14px!important;font-weight:800!important;letter-spacing:-.2px;height:38px;line-height:38px;padding:0 16px!important;border-radius:8px;border:0;background:var(--s-red,#d93a3a)!important;color:#fff!important;box-sizing:border-box;display:inline-flex;align-items:center;margin-top:0}
 #mCafe24Order .s-bup.ok label.s-bupb,.s-bup.ok label.s-bupb{background:#fff!important;color:var(--s-red,#d93a3a)!important;border:1px solid var(--s-red,#d93a3a)}
+/* 비회원 주문조회 비밀번호(2026-12-16): 상품 목록 바로 아래로 옮김, 비밀번호·확인 사이 간격 줄임(빈 경고 칸 숨김) */
+.s-pwbox{margin:16px 0}
+.s-pwbox .ec-base-help:empty{display:none!important}
+.s-pwbox .ec-base-help{padding:4px 0 0!important;margin:0!important;display:block}
+.s-pwbox td{padding-top:8px!important;padding-bottom:8px!important}
+.s-pwbox th{padding-top:16px!important;padding-bottom:8px!important}
+.s-pwbox .ec-base-table.typeWrite{padding-bottom:6px!important}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
