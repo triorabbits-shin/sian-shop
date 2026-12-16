@@ -481,6 +481,9 @@
             [].forEach.call(c.querySelectorAll('[data-cq]'), function (b) { b.dataset.i = i; }); var d = c.querySelector('[data-cd]'); if (d) d.dataset.cd = i; });   // 단추 순번을 서버 목록 순서로
           pkDraw(L, I); peek();
           var tb = POP.querySelector('.s-cptot b'); if (tb) tb.textContent = won(goods); return; }
+        if (PRE > 0) return;   // 연속 담기 중 먼저 끝난 담기의 목록(나중 담기 빠짐)은 버림
+        var jk = AUTO ? [].map.call(POP.querySelectorAll('.s-cpc.just'), function (c) { return c.dataset.no; }) : [];
+        if (jk.length) window.SIAN._just = { no: jk, at: Date.now() };   // 다시 그려도 강조 유지
         POP._opt = null; draw(L, ship, I);
       });
     };
