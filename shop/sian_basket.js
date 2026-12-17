@@ -40,7 +40,7 @@
       L.forEach(function (x) { x.was = x.sum ? Math.max(x.sum, (x.d && +x.d.was || 0) * x.qty) : 0; });
       L.forEach(function (x) { x.on = !off[x.id] && !off['p' + x.no] && !x.ban && !x.ask; });
       // 주문목적 옵션(네이버페이 주문형, 2026-12-17): 카페24가 줄에 '[주문목적:주문목적 : 연구용]'으로 붙여 보여 줌 -> 값만 따로(x.pur), 원래 옵션 글자는 숨김. addOk = 상품에 옵션이 달려 있음(purpose_option.py)
-      L.forEach(function (x) { var m = /\[주문목적:([^\]]*)\]/.exec(x.b.textContent || ''); x.pur = m ? m[1].replace(/\s+/g, ' ').trim() : ''; if (m) x.opt = ''; x.B = D[x.ix] || {}; x.addOk = x.B.has_option_add === 'T'; });
+      L.forEach(function (x) { var m = /\[주문목적\s*:\s*([^\]]*)\]/.exec(x.b.textContent || ''); x.pur = m ? m[1].replace(/\s+/g, ' ').trim() : ''; if (m) x.opt = ''; x.B = D[x.ix] || {}; x.addOk = x.B.has_option_add === 'T'; });
 
       // 수량: 재고 한도(사용자 지시 2026-12-11, SIAN.qmax: 50+ 무제한, 10- = 9, 숫자 = 그 수) 안에서 바꾸고 잠시 뒤 카페24에 저장(화면이 새로 열림)
       var tm = 0, dirty = false, busy = false;
@@ -144,12 +144,19 @@
          v ? [['option_add[]', v], ['add_option_name', '주문목적'], ['item_add_option_name', '주문목적']] : [], [['quantity_override_flag', 'F'], ['is_cultural_tax', 'F']]).forEach(function (kv) { f.append(kv[0], kv[1]); });
         return bpost(f);
       };
-      var cartRows = function () {   // 서버의 지금 장바구니 줄(장바구니 화면 HTML의 aBasketProductData[i] = {...})
+      var updPur = function (x, v) {   // 장바구니 줄의 추가입력옵션만 바꿈(카페24 BasketNew.modify가 보내는 값과 같게)
+        var B = x.B, f = new URLSearchParams();
+        [['command', 'update'], ['product_no', B.product_no], ['item_code', B.item_code], ['opt_id', B.opt_id], ['quantity', B.quantity], ['item_code_before', B.item_code], ['opt_id_before', B.opt_id],
+         ['set_product_no', B.set_product_no], ['option_add[0]', v], ['add_option_name', '주문목적'], ['option_change', 'T'], ['is_new_product', 'T'], ['delvtype', B.delvtype || window.sBasketDelvType || 'A'],
+         ['selected_item[]', B.quantity + '||' + B.item_code], ['num_of_prod', 1], ['call_from', 'option_modify'], ['is_cultural_tax', B.is_product_culture || 'F']].forEach(function (kv) { f.append(kv[0], kv[1]); });
+        return bpost(f);
+      };
+      var cartRows = function (withHtml) {   // 서버의 지금 장바구니 줄(장바구니 화면 HTML의 aBasketProductData[i] = {...})
         return fetch(P + '/order/basket.html', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
           var R = [], re = /aBasketProductData\[(\d+)\]\s*=\s*(\{[^\n]*\});/g, m;
           while ((m = re.exec(h))) R.push(JSON.parse(m[2]));
           if (!R.length && !/aBasketProductData\s*=\s*\[\]/.test(h)) throw new Error('장바구니 읽기 실패');
-          return R;
+          return withHtml ? { rows: R, html: h } : R;
         });
       };
       var purOf = function (b) { var s = ((b.custom_data || {}).option_str || []).join(' '), m = /\[주문목적:([^\]]*)\]/.exec(s); return m ? m[1].replace(/\s+/g, ' ').trim() : ''; };
@@ -197,16 +204,15 @@
         busy = true; main.classList.add('busy');
         ST('sian-np-pending', { items: X.map(function (x) { return { no: x.no, variant: x.variant, qty: x.qty, name: x.name, unit: x.unit }; }) });
         var want = {}; X.forEach(function (x) { want[String(x.no)] = (want[String(x.no)] || 0) + x.qty; });
-        X.reduce(function (pr, x) {
-          return pr.then(function () { return delKeys([keyOf(x.B)]); })
-            .then(function () { return addPur(x, v).catch(function (e) { return addPur(x, '').then(function () { throw e; }); }); });
-        }, Promise.resolve())
-          .then(cartRows)
-          .then(function (R) {
-            var bad = Object.keys(want).filter(function (n) {
+        // 기존 줄에 옵션만 바꿔 붙임(사용자 지시 2026-12-17 '갈아 끼우기 대신 기존 장바구니에 옵션 추가', 카페24 옵션변경 명령 update: 줄·수량 그대로, Chrome 시험 확인)
+        X.reduce(function (pr, x) { return pr.then(function () { return updPur(x, v); }); }, Promise.resolve())
+          .then(function () { return cartRows(true); })
+          .then(function (r) {
+            var R = r.rows, bad = Object.keys(want).filter(function (n) {
               var M = R.filter(function (b) { return String(b.product_no) === n; });
-              return M.length !== 1 || purOf(M[0]) !== v || +M[0].quantity !== want[n] || !qtyOk(M[0]);
+              return M.length !== 1 || +M[0].quantity !== want[n] || !qtyOk(M[0]);
             });
+            if (r.html.split('[주문목적 : ' + v + ']').length - 1 < X.length) bad.push('목적');
             if (bad.length) throw new Error('확인 실패 ' + bad.join(','));
             if (w && w.closed) throw new Error('네이버 창 닫힘');
           })
