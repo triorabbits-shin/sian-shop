@@ -156,17 +156,24 @@
       var delKeys = function (keys) { if (!keys.length) return Promise.resolve(); var f = new URLSearchParams(); f.append('command', 'select_delete'); f.append('checked_product', keys.join(',')); f.append('delvtype', window.sBasketDelvType || 'A'); return bpost(f); };
       var LOCK = 'sian-np-lock', lockOn = function () { try { var t = +localStorage.getItem(LOCK) || 0; if (Date.now() - t < 30000) return false; localStorage.setItem(LOCK, String(Date.now())); return true; } catch (e) { return true; } }, lockOff = function () { try { localStorage.removeItem(LOCK); } catch (e) { } };
       var ST = function (k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || 'null'); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-      // 다시 열렸을 때: 하다 만 작업(pending)이 남아 있으면 되돌림 = 같은 상품에 원래 줄과 목적 줄이 함께 있으면 목적 줄을 지움(수량이 두 배가 되지 않게)
+      // 빠진 상품 되살리기(백업): 지운 뒤 담기 전에 끊기거나 담기가 모두 실패해 장바구니에서 사라진 상품을 원래 수량대로 옵션 없이 다시 담음
+      var restore = function (items) {
+        return cartRows().then(function (R) {
+          var miss = items.filter(function (x) { return !R.some(function (b) { return String(b.product_no) === String(x.no); }); });
+          return miss.reduce(function (pr, x) { return pr.then(function () { return addPur(x, '').catch(function (e) { console.error('sian np restore', e); }); }); }, Promise.resolve()).then(function () { return miss.length; });
+        }).catch(function (e) { console.error('sian np restore', e); return 0; });
+      };
+      // 다시 열렸을 때 하다 만 작업(창을 닫는 등)이 남아 있으면 빠진 상품을 되살림
       var pend = ST('sian-np-pending');
       if (pend) {
         ST('sian-np-pending', null);
-        if (!pend.done) npFail('네이버페이 준비에 실패했습니다. 장바구니 상품·수량을 확인한 뒤 [구매하기]로 주문해 주세요');
+        if (pend.items && pend.items.length) { restore(pend.items).then(function (n) { if (n) location.reload(); }); }
       }
       var qtyOk = function (b) { var u = (+b.product_price || 0) + (+b.opt_price || 0), s = +b.sum_price_org; return !u || !s || s === u * (+b.quantity || 0); };   // 숨은 수량 없음(금액 = 단가 × 수량)
       var npReady = function () { var X = L.filter(function (x) { return x.on; }); return X.length > 0 && X.every(function (x) { return PV.indexOf(x.pur) >= 0 && x.pur === X[0].pur && qtyOk(x.B); }); };
       // 상품마다 '원래 줄 지우기 -> 목적 붙여 같은 수량 담기'(2026-12-17 Chrome 시험으로 바꿈: 카페24는 옵션 없는 수량을 같은 줄 번호 안에 숨겨 두어,
       // 먼저 담으면 화면은 1개인데 값은 2개가 되고, 원래 줄 키로 지우면 같은 상품 줄이 모두 지워짐). 담기가 실패하면 같은 수량을 옵션 없이 다시 담아 원래대로.
-      // 마지막에 장바구니를 다시 읽어 상품마다 목적 줄 하나·수량·금액(단가×수량)이 맞는지 확인, 하나라도 다르면 네이버로 넘기지 않음
+      // 마지막에 장바구니를 다시 읽어 상품마다 목적 줄 하나·수량·금액(단가×수량)이 맞는지 확인. 어디서 실패해도 빠진 상품을 되살린 뒤 목적 없이라도 네이버로 진행(주문 우선)
       // 네이버로 보내기(사용자 지시 2026-12-17 '팝업에서 누르면 바로 네이버로'): PC는 카페24가 새 창을 열어 주문서를 보내는데, 목적 붙이기(서버 왕복) 뒤에는 브라우저가 새 창을 막음
       // -> 확인 단추를 누른 순간 빈 창(w)을 먼저 열고, 카페24가 새 창을 열려 할 때 그 창을 내줌. 휴대폰 폭(또는 시험용 sian-np-same)은 같은 화면으로 넘어감
       var sameWin = function () { return window.innerWidth < 760 || localStorage.getItem('sian-np-same') === '1'; };
@@ -179,12 +186,16 @@
         setTimeout(function () { location.reload(); }, 1500);   // 장바구니에 붙은 목적이 보이게
       };
       var npApply = function (v, w) {
-        var fail = function (e) { console.error('sian np', e); if (w && !w.closed) w.close(); lockOff(); location.reload(); };   // pending이 남아 다시 열릴 때 안내
+        // 실패해도 주문은 무조건 진행(사용자 지시 2026-12-17): 목적 없이(또는 일부만) 그대로 네이버로. 목적 없는 주문은 관리자메뉴 '주문목적 확인 필요'로 잡힘. 손님이 네이버 창을 닫았으면 그때만 멈춤
+        var fail = function (e) {
+          console.error('sian np', e);
+          restore(X).then(function () { ST('sian-np-pending', null); lockOff(); busy = false; if (w && w.closed) { location.reload(); return; } naver(w); });
+        };
         var X = L.filter(function (x) { return x.on && !(x.pur === v && qtyOk(x.B)); });
         if (!X.length) { naver(w); return; }
-        if (!lockOn()) { if (w) w.close(); S.toast('다른 창에서 처리 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
+        if (!lockOn()) { naver(w); return; }   // 다른 창에서 붙이는 중 -> 그대로 진행(주문 우선)
         busy = true; main.classList.add('busy');
-        ST('sian-np-pending', { nos: X.map(function (x) { return x.no; }) });
+        ST('sian-np-pending', { items: X.map(function (x) { return { no: x.no, variant: x.variant, qty: x.qty, name: x.name, unit: x.unit }; }) });
         var want = {}; X.forEach(function (x) { want[String(x.no)] = (want[String(x.no)] || 0) + x.qty; });
         X.reduce(function (pr, x) {
           return pr.then(function () { return delKeys([keyOf(x.B)]); })
