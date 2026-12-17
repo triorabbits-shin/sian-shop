@@ -188,7 +188,7 @@
         if (busy) { S.toast('처리 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
         if (dirty) { S.toast('수량을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요'); save(); return; }
         if (!npOk()) { npFail('네이버페이로 주문할 수 없는 상태입니다. [구매하기]로 주문해 주세요'); return; }
-        if (npReady()) { ST('sian-np-ready', null); window.bIsMobile = window.innerWidth < 760; window.is_order_page = 'N'; Basket.orderNaverCheckout(); return; }
+        if (npReady()) { ST('sian-np-ready', null); window.bIsMobile = window.innerWidth < 760 || localStorage.getItem('sian-np-same') === '1';   // sian-np-same: 시험용, 새 창 대신 같은 화면(Claude 브라우저 창은 새 창을 막음) window.is_order_page = 'N'; Basket.orderNaverCheckout(); return; }
         npPurpose(npApply);
       };
       window.SIAN_NPAY = npGo;
