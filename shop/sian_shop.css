@@ -676,7 +676,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-osum #btn_payment.s-np{background:#03a94d!important;border-color:#03a94d!important}
 #sian-osum .sc-ck2{margin:14px 0 0;padding:6px 12px;border-radius:10px;background:#f6f8fc}
 #sian-osum .sc-ck2 button{display:flex;justify-content:space-between;width:100%;padding:4px 0;border:0;background:none;font-size:13px;color:#4a5566;text-align:left}#sian-osum .sc-ck2 b{color:var(--s-red)}#sian-osum .sc-ck2 .y b{color:var(--s-green)}
-#sian-cart .sc-mt b{color:var(--s-text)}
+#sian-cart .sc-mt b,#sian-cart-head .sc-if .hzb b{font-weight:700;color:var(--s-red)}   /* 유해화학물질 안내의 중요 문구(2026-12-17) */
 .s-odone{border:1px solid #dfe4ea;border-radius:14px;background:#fff;padding:28px 24px 22px;margin-bottom:16px;text-align:center;letter-spacing:-.015em;word-break:keep-all}
 .s-odone>strong{display:block;font-size:24px;font-weight:800;color:var(--s-navy)}.s-odone>span{color:var(--s-sub)}.s-odone>span b{color:var(--s-text)}
 .s-odone ol{display:flex;list-style:none;margin:24px 0 20px;padding:0}.s-odone li{flex:1;position:relative;font-size:13px;color:var(--s-sub);padding:0 4px}

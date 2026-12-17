@@ -94,6 +94,7 @@
       // 2026-12-17 사용자 결정: 유해·19세·용도제한·일반시약 줄은 체크한 상품 기준(선택을 바꾸면 다시 그림). 판매불가·재고납기문의는 주문에서 빠지므로 담긴 상품 기준(삭제 안내)
       // 문구는 장바구니에서 필요한 것만 짧게. 주문서에서 할 일(주문 목적·구매 정보 등)은 주문서에서 안내(사용자 지시 2026-12-14)
       var info = document.createElement('div'); head.appendChild(info);
+      var HZ_NOTE = '유해화학물질 구매시 <b>사업자만</b> 구매 가능합니다.<br>주문서에서 <b>본인인증(성인)</b>과 <b>사업자등록증</b>을 확인합니다.';   // 위쪽 '구매' 줄과 [구매하기] 아래에 같은 문구(사용자 지시 2026-12-17)
       var notes = function (c) {
         var N = function (X, f) { return X.filter(f).length; }, X = c.X, nBan = N(L, function (x) { return x.ban; }), nAsk = N(L, function (x) { return x.ask; }), nHz = N(X, function (x) { return x.hz && !x.ban; }), nHal = N(X, function (x) { return x.hal; }), nLim = N(X, function (x) { return x.lim; }), R = [], B = [], k = c.ns || ns;
         if (nBan) R.push(['판매불가 ' + nBan + '개', '주문할 수 없는 상품입니다. 삭제해 주세요.']);
@@ -102,7 +103,7 @@
         if (nLim) R.push(['용도제한 ' + nLim + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
         var nOk = N(X, function (x) { return x.d && !x.hz && !x.ask; });
         // 유해화학물질은 따로 빨간 줄로 빼지 않고 '구매' 줄에 적음(사용자 지시 2026-12-17)
-        if (nHz) B.push(['구매', '유해화학물질 포함 구매할 경우 사업자만 구매 가능합니다.<br>본인인증(성인)과 사업자등록증(고유번호증)을 요청할 수 있습니다.']);
+        if (nHz) B.push(['구매', '<span class="hzb">' + HZ_NOTE + '</span>']);
         else if (nOk) B.push(['구매', '개인 및 사업자 구매 가능, 비회원도 모두 구매 가능합니다.']);
         B.push(['결제', '신용카드(연구비, 법인카드 포함), 네이버페이, 계좌이체, 무통장입금, 학교/기관 후불 결제(회원 전용)를 주문서에서 고를 수 있습니다.']);
         B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
@@ -113,7 +114,7 @@
       main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button><button type="button" class="sc-est" data-a="est">견적서 PDF 받기</button></div>' +
         group('hz', '유해화학물질') +
         group('ok', '일반시약') + group('etc', '기타 상품') + '</div>' +
-        '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><p class="sc-mt" hidden>유해화학물질은 주문서에서 <b>본인인증(성인)</b>과 <b>사업자등록증</b>을 확인합니다.</p><div class="sc-np" hidden></div></div></aside>';
+        '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><p class="sc-mt" hidden>' + HZ_NOTE + '</p><div class="sc-np" hidden></div></div></aside>';
 
       var member = !!document.querySelector('.xans-layout-statelogon');
       // 네이버페이 주문형(사용자 지시 2026-12-17, 12-14에 뺐던 것을 다시): 장바구니에 일반시약만 있고 모두 선택했을 때만 카페24 네이버페이 단추를 보임.
