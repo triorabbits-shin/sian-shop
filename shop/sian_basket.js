@@ -162,16 +162,27 @@
         ST('sian-np-pending', null);
         if (!pend.done) npFail('네이버페이 준비에 실패했습니다. 장바구니 상품·수량을 확인한 뒤 [구매하기]로 주문해 주세요');
       }
-      var ready = ST('sian-np-ready');   // 목적을 붙이고 다시 열림 -> 확인되면 안내만(네이버 새 창은 손님이 단추를 눌러야 열림)
       var qtyOk = function (b) { var u = (+b.product_price || 0) + (+b.opt_price || 0), s = +b.sum_price_org; return !u || !s || s === u * (+b.quantity || 0); };   // 숨은 수량 없음(금액 = 단가 × 수량)
       var npReady = function () { var X = L.filter(function (x) { return x.on; }); return X.length > 0 && X.every(function (x) { return PV.indexOf(x.pur) >= 0 && x.pur === X[0].pur && qtyOk(x.B); }); };
       // 상품마다 '원래 줄 지우기 -> 목적 붙여 같은 수량 담기'(2026-12-17 Chrome 시험으로 바꿈: 카페24는 옵션 없는 수량을 같은 줄 번호 안에 숨겨 두어,
       // 먼저 담으면 화면은 1개인데 값은 2개가 되고, 원래 줄 키로 지우면 같은 상품 줄이 모두 지워짐). 담기가 실패하면 같은 수량을 옵션 없이 다시 담아 원래대로.
       // 마지막에 장바구니를 다시 읽어 상품마다 목적 줄 하나·수량·금액(단가×수량)이 맞는지 확인, 하나라도 다르면 네이버로 넘기지 않음
-      var npApply = function (v) {
+      // 네이버로 보내기(사용자 지시 2026-12-17 '팝업에서 누르면 바로 네이버로'): PC는 카페24가 새 창을 열어 주문서를 보내는데, 목적 붙이기(서버 왕복) 뒤에는 브라우저가 새 창을 막음
+      // -> 확인 단추를 누른 순간 빈 창(w)을 먼저 열고, 카페24가 새 창을 열려 할 때 그 창을 내줌. 휴대폰 폭(또는 시험용 sian-np-same)은 같은 화면으로 넘어감
+      var sameWin = function () { return window.innerWidth < 760 || localStorage.getItem('sian-np-same') === '1'; };
+      var naver = function (w) {
+        window.is_order_page = 'N'; window.bIsMobile = !w;
+        if (!w) { Basket.orderNaverCheckout(); return; }
+        var o = window.open;
+        window.open = function (u, n) { if (!u && /^navercheckout_/.test(n || '') && !w.closed) { w.name = n; return w; } return o.apply(window, arguments); };
+        try { Basket.orderNaverCheckout(); } finally { window.open = o; }
+        setTimeout(function () { location.reload(); }, 1500);   // 장바구니에 붙은 목적이 보이게
+      };
+      var npApply = function (v, w) {
+        var fail = function (e) { console.error('sian np', e); if (w && !w.closed) w.close(); lockOff(); location.reload(); };   // pending이 남아 다시 열릴 때 안내
         var X = L.filter(function (x) { return x.on && !(x.pur === v && qtyOk(x.B)); });
-        if (!X.length) { ST('sian-np-ready', { v: v }); location.reload(); return; }
-        if (!lockOn()) { S.toast('다른 창에서 처리 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
+        if (!X.length) { naver(w); return; }
+        if (!lockOn()) { if (w) w.close(); S.toast('다른 창에서 처리 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
         busy = true; main.classList.add('busy');
         ST('sian-np-pending', { nos: X.map(function (x) { return x.no; }) });
         var want = {}; X.forEach(function (x) { want[String(x.no)] = (want[String(x.no)] || 0) + x.qty; });
@@ -186,9 +197,9 @@
               return M.length !== 1 || purOf(M[0]) !== v || +M[0].quantity !== want[n] || !qtyOk(M[0]);
             });
             if (bad.length) throw new Error('확인 실패 ' + bad.join(','));
+            if (w && w.closed) throw new Error('네이버 창 닫힘');
           })
-          .then(function () { ST('sian-np-pending', { nos: [], done: 1 }); ST('sian-np-ready', { v: v }); lockOff(); location.reload(); },
-            function (e) { console.error('sian np', e); lockOff(); location.reload(); });   // pending이 남아 다시 열릴 때 되돌림
+          .then(function () { ST('sian-np-pending', null); lockOff(); naver(w); }, fail);
       };
       var npPurpose = function (go) {   // 주문 목적 창. 고르고 확인하면 go(값)
         var m = document.createElement('div'); m.className = 'sc-pm';
@@ -196,21 +207,22 @@
           '<div class="sc-pmn"><b>NOTICE · 「화학물질관리법」 제29조의2제1항 및 같은 법 시행규칙 제31조의2에 따른 고지</b><ol><li>시험용·연구용·검사용 시약은 <b>해당 용도로만</b> 사용하여야 합니다.</li><li>취급 시 유해화학물질 취급기준을 준수하여야 합니다.</li>' +
           '<li>판매하는 화학물질이 유해화학물질등에 해당하는지는 상품마다 표시합니다.</li><li>용도제한이 있는 물질은 그 용도로 취급하지 말거나 그 용도로만 취급하여야 합니다.</li></ol></div>' +
           '<p>네이버페이로 주문하기 전에 주문 목적을 하나 선택해 주세요.</p><div class="sc-pmc">' + ['시험용', '연구용', '검사용'].map(function (v) { return '<label><input type="radio" name="sc_purpose" value="' + v + '"> <b>' + v + '</b></label>'; }).join('') + '</div>' +
-          '<p class="sc-pmh">고른 목적은 상품마다 \'주문목적\' 옵션으로 붙어 네이버페이 주문에 함께 남습니다. 붙인 뒤 화면이 다시 열리면 네이버페이 단추를 한 번 더 눌러 주세요.</p>' +
-          '<div class="sc-pma"><button type="button" data-x="0">취소</button><button type="button" data-x="1" disabled>주문목적 붙이기</button></div></div>';
+          '<p class="sc-pmh">고른 목적은 상품마다 \'주문목적\' 옵션으로 붙어 네이버페이 주문에 함께 남습니다.</p>' +
+          '<div class="sc-pma"><button type="button" data-x="0">취소</button><button type="button" data-x="1" disabled>네이버페이로 주문</button></div></div>';
         document.body.appendChild(m);
         var ok = m.querySelector('[data-x="1"]'), close = function () { m.remove(); };
         m.addEventListener('change', function () { ok.disabled = !m.querySelector('input:checked'); });
         m.addEventListener('click', function (e) {
           var b = e.target.closest('[data-x]'); if (e.target === m || (b && b.dataset.x === '0')) return close(); if (!b || ok.disabled) return;
-          var v = '주문목적 : ' + m.querySelector('input:checked').value; close(); go(v);
+          var v = '주문목적 : ' + m.querySelector('input:checked').value, w = null;
+          if (!sameWin()) { w = window.open('', 'sian_npay'); if (w) try { w.document.title = '네이버페이'; w.document.body.innerHTML = '<p style="font:15px sans-serif;padding:40px;text-align:center">주문목적을 붙이고 네이버페이로 이동합니다…</p>'; } catch (er) { } }
+          close(); go(v, w);
         });
       };
       var npGo = function () {   // 우리 틀의 단추 또는 카페24 단추를 누름: 목적이 모두 붙어 있으면 네이버로, 아니면 목적 창 -> 붙이기
         if (busy) { S.toast('처리 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
         if (dirty) { S.toast('수량을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요'); save(); return; }
         if (!npOk()) { npFail('네이버페이로 주문할 수 없는 상태입니다. [구매하기]로 주문해 주세요'); return; }
-        if (npReady()) { ST('sian-np-ready', null); window.bIsMobile = window.innerWidth < 760 || localStorage.getItem('sian-np-same') === '1'; window.is_order_page = 'N'; Basket.orderNaverCheckout(); return; }   // sian-np-same: 시험용, 새 창 대신 같은 화면(Claude 브라우저 창은 새 창을 막음)
         npPurpose(npApply);
       };
       window.SIAN_NPAY = npGo;
@@ -225,7 +237,7 @@
           npBox.appendChild(npf);
         }
         npBox.hidden = !ok; npHint.hidden = ok || member || !X.length || !X.every(npSafe) || !L.some(function (x) { return !x.on && !npCut(x) && npSafe(x); });
-        var rd = ok && npReady(); npRdy.hidden = !rd; if (rd) npRdy.innerHTML = '<b>' + esc(X[0].pur) + '</b> 적용됨 · 아래 네이버페이 단추를 눌러 주문해 주세요';
+        npRdy.hidden = true;   // (예전 '적용됨' 안내 자리, 지금은 목적 창에서 바로 네이버로)
         npb.hidden = npBox.hidden && npHint.hidden;
       };
 
