@@ -117,12 +117,48 @@
         '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><p class="sc-mt" hidden>' + HZ_NOTE + '</p><div class="sc-np" hidden></div></div></aside>';
 
       var member = !!document.querySelector('.xans-layout-statelogon');
-      // 네이버페이 주문형(사용자 지시 2026-12-17, 12-14에 뺐던 것을 다시): 장바구니에 일반시약만 있고 모두 선택했을 때만 카페24 네이버페이 단추를 보임.
-      // 주문형은 우리 주문서(본인인증·사업자 확인)를 거치지 않고, 카페24가 선택칸을 보지 않고 장바구니 전체를 넘기므로 이 경우로 한정(고른 상품만 넘기던 예전 방식은 Git 92db53e)
-      var NP = document.getElementById('NaverChk_Button'), npb = main.querySelector('.sc-np');
-      var npNative = !!NP && [].some.call(document.scripts, function (e) { return !e.src && /CheckoutButton\.apply/.test(e.textContent); });
-      var npSafe = function (x) { return !!x.d && !(x.hz || x.hal || x.ban || x.lim || x.ask || x.d.lim) && x.sum > 0; };
-      if (npNative) { npb.appendChild(NP); npb.addEventListener('click', function (e) { if ((dirty || busy) && e.target.closest('a,button,input')) { e.preventDefault(); e.stopImmediatePropagation(); S.toast('수량을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요'); save(); } }, true); }
+      // 네이버페이 주문형(사용자 지시 2026-12-17, 12-14에 뺐던 것을 다시, 예전 코드 Git 6f2812b): 고른 상품이 모두 일반시약이고, 고르지 않은 상품이 유해화학물질(분류 159)뿐일 때만 보임.
+      // 카페24는 선택칸을 보지 않고 장바구니 전체를 넘기되 분류 159만 빼 줌 -> 이 조건이어야 고른 것 = 넘어가는 것. 159가 담기면 카페24가 단추를 안 만들어 네이버 단추를 작은 틀(iframe)에 직접 만듦
+      // 주문형은 우리 주문서를 거치지 않으므로 단추를 누르면 먼저 주문 목적(시험용·연구용·검사용)과 화학물질관리법 고지 확인을 받음(사용자 지시 2026-12-17). 고른 목적은 이 브라우저에만 남음(카페24 주문에 붙일 수 없음)
+      var NP = document.getElementById('NaverChk_Button'), npb = main.querySelector('.sc-np'), npf = null;
+      var native = !!NP && [].some.call(document.scripts, function (e) { return !e.src && /CheckoutButton\.apply/.test(e.textContent); });
+      var npSafe = function (x) { return !!x.d && !(x.hz || x.hal || x.ban || x.lim || x.ask || x.d.lim) && x.sum > 0; }, npCut = function (x) { return x.cat === 159 && !native; };
+      var npOk = function () { var X = L.filter(function (x) { return x.on; }); return !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x); }); };
+      var npPurpose = function (go) {   // 주문 목적 창. 고르고 확인하면 go()
+        var m = document.createElement('div'); m.className = 'sc-pm';
+        m.innerHTML = '<div class="sc-pmb" role="dialog" aria-modal="true" aria-label="주문 목적"><h3>주문 목적 <em>필수</em></h3>' +
+          '<div class="sc-pmn"><b>NOTICE · 「화학물질관리법」 제29조의2제1항 및 같은 법 시행규칙 제31조의2에 따른 고지</b><ol><li>시험용·연구용·검사용 시약은 <b>해당 용도로만</b> 사용하여야 합니다.</li><li>취급 시 유해화학물질 취급기준을 준수하여야 합니다.</li>' +
+          '<li>판매하는 화학물질이 유해화학물질등에 해당하는지는 상품마다 표시합니다.</li><li>용도제한이 있는 물질은 그 용도로 취급하지 말거나 그 용도로만 취급하여야 합니다.</li></ol></div>' +
+          '<p>네이버페이로 주문하기 전에 주문 목적을 하나 선택해 주세요.</p><div class="sc-pmc">' + ['시험용', '연구용', '검사용'].map(function (v) { return '<label><input type="radio" name="sc_purpose" value="' + v + '"> <b>' + v + '</b></label>'; }).join('') + '</div>' +
+          '<div class="sc-pma"><button type="button" data-x="0">취소</button><button type="button" data-x="1" disabled>네이버페이로 주문</button></div></div>';
+        document.body.appendChild(m);
+        var ok = m.querySelector('[data-x="1"]'), close = function () { m.remove(); };
+        m.addEventListener('change', function () { ok.disabled = !m.querySelector('input:checked'); });
+        m.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-x]'); if (e.target === m || (b && b.dataset.x === '0')) return close(); if (!b || ok.disabled) return;
+          try { localStorage.setItem('sian-np-purpose', JSON.stringify({ t: Date.now(), v: m.querySelector('input:checked').value, items: L.filter(function (x) { return x.on; }).map(function (x) { return x.d && x.d.pk; }) })); } catch (er) { }
+          close(); go();
+        });
+      };
+      var npGo = function () {   // 우리 틀의 단추 또는 카페24 단추를 누름 -> 목적 받고 네이버로
+        if (dirty || busy) { S.toast('수량을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요'); save(); return; }
+        if (!npOk()) return;
+        npPurpose(function () { window.bIsMobile = window.innerWidth < 760; window.is_order_page = 'N'; Basket.orderNaverCheckout(); });
+      };
+      window.SIAN_NPAY = npGo;
+      npb.innerHTML = '<div class="sc-npb"></div><p class="sc-nph" hidden>네이버페이는 일반시약을 모두 선택하면 쓸 수 있습니다.</p>';
+      var npBox = npb.firstChild, npHint = npb.lastChild;
+      if (native) { npBox.appendChild(NP); npBox.addEventListener('click', function (e) { if (e.target.closest('a,button,input,img')) { e.preventDefault(); e.stopImmediatePropagation(); npGo(); } }, true); }
+      var npShow = function () {
+        var ok = npOk(), X = L.filter(function (x) { return x.on; });
+        if (ok && !native && !npf) {
+          npf = document.createElement('iframe'); npf.title = '네이버페이 구매'; npf.setAttribute('scrolling', 'no');
+          npf.srcdoc = '<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;display:flex;justify-content:center;overflow:hidden}#NaverChk_Button{zoom:1.16}@media(min-width:297px){#NaverChk_Button{zoom:1.26}}</style><div id="NaverChk_Button"></div><script src="https://checkout.naver.com/customer/js/checkoutButton.js"><\/script><script>nhn.CheckoutButton.apply({EMBED_ID:"NaverChk_Button",BUTTON_KEY:"5C4CBD72-B483-406D-B8AF-4BD378D89F35",TYPE:"A",COLOR:"1",COUNT:"1",ENABLE:"Y",BUY_BUTTON_HANDLER:function(){parent.SIAN_NPAY();return false},"":""})<\/script>';
+          npBox.appendChild(npf);
+        }
+        npBox.hidden = !ok; npHint.hidden = ok || member || !X.length || !X.every(npSafe) || !L.some(function (x) { return !x.on && !npCut(x) && npSafe(x); });
+        npb.hidden = npBox.hidden && npHint.hidden;
+      };
 
       function sync() {   // 우리 선택칸 -> 카페24 선택칸(선택주문·선택삭제가 이 칸을 읽음. 네이버페이는 안 읽고 장바구니 전체를 넘김)
         var n = 0, o = {}; L.forEach(function (x, i) { if (x.ck) x.ck.checked = x.on; if (x.on) n++; else o[x.id] = 1; main.querySelector('.sc-i[data-i="' + i + '"] .sc-ck').checked = x.on; });
@@ -130,7 +166,7 @@
         var A = main.querySelector('#sc-all'); A.checked = n === L.length; A.indeterminate = n > 0 && n < L.length; main.querySelector('#sc-cnt').textContent = n + ' / ' + L.length;
         main.querySelectorAll('.sc-g').forEach(function (g) { var k = [].slice.call(g.querySelectorAll('.sc-ck')), m = k.filter(function (e) { return e.checked; }).length, h = g.querySelector('.sc-gk'); h.checked = m === k.length; h.indeterminate = m > 0 && m < k.length; });
         var c = calc(), bt = main.querySelector('.sc-o');
-        notes(c); bands(c); npb.hidden = !(npNative && c.all && L.every(npSafe)); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
+        notes(c); bands(c); npShow(); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
         main.querySelector('.sc-sum').innerHTML = '<div class="sc-hd">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut > 0 ? '<div class="sc-r">할인금액<b class="dc">' + Math.floor(c.cut / (c.prod + c.cut) * 100) + '% 할인 -' + won(c.cut) + '</b></div>' : '') +
           (c.dc > 0 ? '<div class="sc-r">회원 추가 할인<b class="mb">' + S.rateOf(c.dc, c.prod) + '% 할인 -' + won(c.dc) + '</b></div>' : '<p class="sc-mr">회원 ' + S.MEMBER_RATE + '% 추가할인</p>') +   // 할인이 안 붙었으면(비회원) 작은 글씨 안내만(사용자 지시 2026-12-17)
           '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>' + (c.dc > 0 ? '<p class="sc-sv">총 ' + won(c.cut + c.dc) + ' 할인받았습니다</p>' : '');

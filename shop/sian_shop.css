@@ -660,7 +660,17 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart .sc-mt{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--s-sub)}
 /* 네이버페이 주문형 단추(일반시약만 담겼을 때, 2026-12-17): 상자 폭에 맞게 같은 비율로 키움(원래 236px) */
 #sian-cart .sc-np{margin-top:14px;padding-top:14px;border-top:1px solid #e3e7ec;display:flex;justify-content:center}
-#sian-cart .sc-np>#NaverChk_Button{float:none!important;margin:0!important;padding:0!important;zoom:1.26}@media (max-width:760px){#sian-cart .sc-np>#NaverChk_Button{zoom:1.16}}
+#sian-cart .sc-np{flex-direction:column;align-items:center}#sian-cart .sc-npb{width:100%;display:flex;justify-content:center}#sian-cart .sc-npb iframe{border:0;width:100%;height:114px;display:block}
+#sian-cart .sc-nph{margin:0;font-size:12.5px;color:var(--s-sub);text-align:center}
+#sian-cart .sc-npb>#NaverChk_Button{float:none!important;margin:0!important;padding:0!important;zoom:1.26}@media (max-width:760px){#sian-cart .sc-npb>#NaverChk_Button{zoom:1.16}}
+/* 네이버페이 주문형 전 주문 목적 창(2026-12-17) */
+.sc-pm{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text,#1f2937);letter-spacing:-.015em;word-break:keep-all}
+.sc-pmb{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:22px 22px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.sc-pmb h3{margin:0 0 12px;font-size:18px;font-weight:800;color:var(--s-navy,#14213d)}.sc-pmb h3 em{font-style:normal;font-size:12px;color:var(--s-red,#d32f2f);margin-left:6px}
+.sc-pmn{padding:12px 14px;border-radius:10px;background:#f6f8fc;font-size:12.5px;color:#4a5566}.sc-pmn ol{margin:6px 0 0;padding-left:18px}.sc-pmn li b{color:var(--s-red,#d32f2f)}
+.sc-pmb>p{margin:14px 0 8px;font-weight:700}
+.sc-pmc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sc-pmc label{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border:1.5px solid #d5dce6;border-radius:10px;cursor:pointer}.sc-pmc label:has(input:checked){border-color:var(--s-blue,#1d5fd1);background:#f2f7ff}
+.sc-pma{display:flex;gap:8px;margin-top:16px}.sc-pma button{flex:1;padding:12px;border-radius:10px;border:1px solid #cfd6e0;background:#fff;font-weight:700;cursor:pointer}.sc-pma [data-x="1"]{flex:2;border-color:#03a94d;background:#03a94d;color:#fff}.sc-pma [data-x="1"]:disabled{opacity:.45;cursor:default}
 /* 견적서 단추: 목록 위 오른쪽 끝(2026-12-14) */
 #sian-cart .sc-bar .sc-est{display:inline-block;margin:0 0 0 auto;padding:6px 14px;border:1px solid var(--s-blue);border-radius:8px;background:#fff;color:var(--s-blue);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 #sian-cart .sc-bar *{white-space:nowrap}@media (max-width:760px){#sian-cart .sc-bar{gap:10px}#sian-cart .sc-bar .sc-est{padding:6px 10px;font-size:13px}}
