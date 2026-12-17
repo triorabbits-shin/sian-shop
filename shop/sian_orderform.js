@@ -31,7 +31,7 @@
     head.innerHTML = '<div class="s-ct"><h1>주문서 작성</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li class="on"><b>02</b>주문서 작성</li><li><b>03</b>주문 완료</li></ol></div>';
     f.parentNode.insertBefore(head, f);
     applyLock();   // 정보를 읽기 전에도 결제부터 막음
-    S.J('shop/cartinfo.json').catch(function () { return {}; }).then(function (I) {
+    S.J('shop/cartinfo.json').catch(function (e) { console.error('sian order', e); failNote('상품정보 읽기 실패'); return {}; }).then(function (I) {
       var seen = {}, lims = [];
       [].slice.call(f.querySelectorAll('a[href*="product_no="]')).forEach(function (a) {
         var m = (a.getAttribute('href') || '').match(/product_no=(\d+)/), no = m && m[1], d = no && I[no];
@@ -53,7 +53,7 @@
       if (ST.hal) R.push(['19세 이상 ' + ST.hal + '개', '19세 미만은 구매할 수 없습니다.']);
       if (lims.length) R.push(['용도제한 ' + lims.length + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
       var n = document.createElement('div'); n.innerHTML = box('r', R) + box('b', [['주문 목적', '시험용, 연구용, 검사용 중 하나를 선택해야 결제할 수 있습니다.']]); head.appendChild(n);
-      try { goods(I); } catch (e) { console.error('sian order', e); }
+      try { goods(I); } catch (e) { console.error('sian order', e); failNote('상품 표시 오류'); }
       purpose(lims);
       payKind();
       if (ST.hz || ST.hal) authGate();
@@ -161,6 +161,10 @@
         if (ST.pay === 'psys') { var pn3 = document.getElementById('pname'), on3 = document.getElementById('oname') || document.getElementById('rname'); if (pn3 && !pn3.value && on3 && on3.value) pn3.value = on3.value.trim(); }   // 연구비카드를 먼저 고르고 이름을 나중에 적은 경우 입금자명 채움
         var r = reason();
         if (r) { e.preventDefault(); e.stopImmediatePropagation(); var t = document.getElementById(r[1]); if (t) t.scrollIntoView({ block: 'center' }); return; }
+        try {   // 결제 직전 기록 확인(2026-12-17): 목적·본인인증 줄이 주문확인정보에 실제로 들어갔는지, 아니면 한 번 다시 쓰고 그래도 없으면 [점검]에 남김(주문은 막지 않음)
+          var ie2 = infoEl(), need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1]] : []);
+          if (ie2) need.forEach(function (n) { if (n[1] && ie2.value.indexOf('[' + n[0] + ']') < 0) { if (n[0] === '구매목적') msgLine('구매목적', ST.purpose + ' (고지 확인)'); if (ie2.value.indexOf('[' + n[0] + ']') < 0) failNote(n[0] + ' 기록 실패'); } });
+        } catch (x) { console.error('sian order', x); }
         try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, biz: ST.bizv || null, hz: ST.hz, hal: ST.hal, t: Date.now() }));
           sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when, up: !!(document.getElementById('s-auth') || {}).sianUp })); } catch (x) { }
       }, true);
@@ -173,6 +177,9 @@
 
   /* 주문 메시지(직접 입력)에 [태그] 줄을 넣거나 바꿈 */
   /* 2026-12-16 사용자 지시: 배송 메시지는 목적이 다르므로, 카페24 주문서 추가항목 '주문확인정보'(관리자 주문 상세에 보임, 고객 화면에서는 숨김, 250자)에 [태그] 묶음을 한 줄로 넣음. 칸이 없으면 예전처럼 주문 메시지 */
+  // 수집 정보 처리 실패를 주문확인정보 [점검] 줄에 남김(2026-12-17 사용자 지시) -> 관리자메뉴 '주문 확인 필요'에 보임. 주문은 막지 않음
+  var FAILS = [];
+  function failNote(x) { try { if (FAILS.indexOf(x) < 0) FAILS.push(x); msgLine('점검', FAILS.join(', ')); } catch (e) { console.error('sian order', e); } }
   function infoEl() { return document.querySelector('input[name^="oa_content[1|"]'); }
   function msgLine(tag, line) {
     var ie = infoEl();

@@ -129,9 +129,7 @@
       var native = !!NP && [].some.call(document.scripts, function (e) { return !e.src && /CheckoutButton\.apply/.test(e.textContent); });
       var npSafe = function (x) { return !!x.d && !(x.hz || x.hal || x.ban || x.lim || x.ask || x.d.lim) && x.sum > 0 && x.addOk; }, npCut = function (x) { return x.cat === 159 && !native; };
       var npOk = function () { var X = L.filter(function (x) { return x.on; }); return S.NPAY !== 0 && !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x); }); };
-      var PV = ['시험용', '연구용', '검사용'].map(function (v) { return '주문목적 : ' + v; });
       var npFail = function (msg) { S.toast(msg || '네이버페이 준비에 실패했습니다. [구매하기]로 주문해 주세요'); };
-      var keyOf = function (B) { return B.product_no + ':' + B.opt_id + ':' + (+B.set_product_no > 0 ? 'T' : 'F') + ':' + B.basket_prd_no + ':' + B.custom_data_idx + ':' + B.delvtype; };   // 카페24 Basket._getCheckedProduct 와 똑같이(빈 값도 'null' 그대로)
       var bpost = function (f) {   // 카페24 장바구니 서버 호출 -> 결과 JSON(result < 0 이면 실패)
         return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
           .then(function (r) { return r.json(); }).then(function (d) { if (!d || d.result < 0) throw new Error((d && (d.alertMSG || d.result)) || 'basket'); return d; });
@@ -159,8 +157,6 @@
           return withHtml ? { rows: R, html: h } : R;
         });
       };
-      var purOf = function (b) { var s = ((b.custom_data || {}).option_str || []).join(' '), m = /\[주문목적:([^\]]*)\]/.exec(s); return m ? m[1].replace(/\s+/g, ' ').trim() : ''; };
-      var delKeys = function (keys) { if (!keys.length) return Promise.resolve(); var f = new URLSearchParams(); f.append('command', 'select_delete'); f.append('checked_product', keys.join(',')); f.append('delvtype', window.sBasketDelvType || 'A'); return bpost(f); };
       var LOCK = 'sian-np-lock', lockOn = function () { try { var t = +localStorage.getItem(LOCK) || 0; if (Date.now() - t < 30000) return false; localStorage.setItem(LOCK, String(Date.now())); return true; } catch (e) { return true; } }, lockOff = function () { try { localStorage.removeItem(LOCK); } catch (e) { } };
       var ST = function (k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || 'null'); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
       // 빠진 상품 되살리기(백업): 지운 뒤 담기 전에 끊기거나 담기가 모두 실패해 장바구니에서 사라진 상품을 원래 수량대로 옵션 없이 다시 담음
@@ -177,7 +173,6 @@
         if (pend.items && pend.items.length) { restore(pend.items).then(function (n) { if (n) location.reload(); }); }
       }
       var qtyOk = function (b) { var u = (+b.product_price || 0) + (+b.opt_price || 0), s = +b.sum_price_org; return !u || !s || s === u * (+b.quantity || 0); };   // 숨은 수량 없음(금액 = 단가 × 수량)
-      var npReady = function () { var X = L.filter(function (x) { return x.on; }); return X.length > 0 && X.every(function (x) { return PV.indexOf(x.pur) >= 0 && x.pur === X[0].pur && qtyOk(x.B); }); };
       // 상품마다 '원래 줄 지우기 -> 목적 붙여 같은 수량 담기'(2026-12-17 Chrome 시험으로 바꿈: 카페24는 옵션 없는 수량을 같은 줄 번호 안에 숨겨 두어,
       // 먼저 담으면 화면은 1개인데 값은 2개가 되고, 원래 줄 키로 지우면 같은 상품 줄이 모두 지워짐). 담기가 실패하면 같은 수량을 옵션 없이 다시 담아 원래대로.
       // 마지막에 장바구니를 다시 읽어 상품마다 목적 줄 하나·수량·금액(단가×수량)이 맞는지 확인. 어디서 실패해도 빠진 상품을 되살린 뒤 목적 없이라도 네이버로 진행(주문 우선)
@@ -243,8 +238,8 @@
         npPurpose(npApply);
       };
       window.SIAN_NPAY = npGo;
-      npb.innerHTML = '<p class="sc-npr" hidden></p><div class="sc-npb"></div><p class="sc-nph" hidden>네이버페이는 일반시약을 모두 선택하면 쓸 수 있습니다.</p>';
-      var npRdy = npb.firstChild, npBox = npRdy.nextSibling, npHint = npb.lastChild;
+      npb.innerHTML = '<div class="sc-npb"></div><p class="sc-nph" hidden>네이버페이는 일반시약을 모두 선택하면 쓸 수 있습니다.</p>';
+      var npBox = npb.firstChild, npHint = npb.lastChild;
       if (native) { npBox.appendChild(NP); npBox.addEventListener('click', function (e) { if (e.target.closest('a,button,input,img')) { e.preventDefault(); e.stopImmediatePropagation(); npGo(); } }, true); }
       var npShow = function () {
         var ok = npOk(), X = L.filter(function (x) { return x.on; });
@@ -254,7 +249,6 @@
           npBox.appendChild(npf);
         }
         npBox.hidden = !ok; npHint.hidden = ok || member || S.NPAY === 0 || !X.length || !X.every(npSafe) || !L.some(function (x) { return !x.on && !npCut(x) && npSafe(x); });
-        npRdy.hidden = true;   // (예전 '적용됨' 안내 자리, 지금은 목적 창에서 바로 네이버로)
         npb.hidden = npBox.hidden && npHint.hidden;
       };
 
