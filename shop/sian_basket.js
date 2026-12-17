@@ -128,7 +128,7 @@
       var NP = document.getElementById('NaverChk_Button'), npb = main.querySelector('.sc-np'), npf = null;
       var native = !!NP && [].some.call(document.scripts, function (e) { return !e.src && /CheckoutButton\.apply/.test(e.textContent); });
       var npSafe = function (x) { return !!x.d && !(x.hz || x.hal || x.ban || x.lim || x.ask || x.d.lim) && x.sum > 0 && x.addOk; }, npCut = function (x) { return x.cat === 159 && !native; };
-      var npOk = function () { var X = L.filter(function (x) { return x.on; }); return !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x); }); };
+      var npOk = function () { var X = L.filter(function (x) { return x.on; }); return S.NPAY !== 0 && !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x); }); };
       var PV = ['시험용', '연구용', '검사용'].map(function (v) { return '주문목적 : ' + v; });
       var npFail = function (msg) { S.toast(msg || '네이버페이 준비에 실패했습니다. [구매하기]로 주문해 주세요'); };
       var keyOf = function (B) { return B.product_no + ':' + B.opt_id + ':' + (+B.set_product_no > 0 ? 'T' : 'F') + ':' + B.basket_prd_no + ':' + B.custom_data_idx + ':' + B.delvtype; };   // 카페24 Basket._getCheckedProduct 와 똑같이(빈 값도 'null' 그대로)
@@ -236,7 +236,7 @@
           npf.srcdoc = '<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;display:flex;justify-content:center;overflow:hidden}#NaverChk_Button{zoom:1.16}@media(min-width:297px){#NaverChk_Button{zoom:1.26}}</style><div id="NaverChk_Button"></div><script src="https://checkout.naver.com/customer/js/checkoutButton.js"><\/script><script>nhn.CheckoutButton.apply({EMBED_ID:"NaverChk_Button",BUTTON_KEY:"5C4CBD72-B483-406D-B8AF-4BD378D89F35",TYPE:"A",COLOR:"1",COUNT:"1",ENABLE:"Y",BUY_BUTTON_HANDLER:function(){parent.SIAN_NPAY();return false},"":""})<\/script>';
           npBox.appendChild(npf);
         }
-        npBox.hidden = !ok; npHint.hidden = ok || member || !X.length || !X.every(npSafe) || !L.some(function (x) { return !x.on && !npCut(x) && npSafe(x); });
+        npBox.hidden = !ok; npHint.hidden = ok || member || S.NPAY === 0 || !X.length || !X.every(npSafe) || !L.some(function (x) { return !x.on && !npCut(x) && npSafe(x); });
         npRdy.hidden = true;   // (예전 '적용됨' 안내 자리, 지금은 목적 창에서 바로 네이버로)
         npb.hidden = npBox.hidden && npHint.hidden;
       };

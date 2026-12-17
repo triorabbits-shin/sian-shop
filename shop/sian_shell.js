@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"22bae23eb5","shop/sian_docs.js":"49dabd30a8","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"703e4cbab6","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"77a9979d79","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"4c72c5fb42","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"2b4a2af64e","shop/sian_docs.js":"49dabd30a8","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"1081ebef25","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"eefe833993","shop/sian_orderform.js":"77a9979d79","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"4c72c5fb42","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -187,6 +187,7 @@
       return { fee: u * a, note: a && b ? '시약용 포장 ' + a + '개, ' + b + '개는 함께 발송' : a ? '시약용 포장 ' + a + '개' : b ? b + '개는 위 상품과 함께 발송' : '' }; });
   };
   // 회원 추가 할인율(사용자 결정 2026-12-14: 5%). 화면 표시용이고 실제 할인은 카페24 회원등급 설정(관리자 > 고객 > 회원등급)이 함 -> 오픈 때 카페24도 같은 값으로(지금 3%, 최대 5,000원). 10원 미만 버림
+  window.SIAN.NPAY = 1;   // 장바구니 네이버페이 주문형(주문목적 옵션) 켜기 1 | 끄기 0: 문제가 생기면 0으로 바꾸고 export·publish -> 단추가 사라지고 [구매하기](우리 주문서)만 남음(백업, 2026-12-17)
   window.SIAN.MEMBER_RATE = 3;   // 2026-12-17 사용자 지시로 3%(카페24 회원등급 설정과 같음)
   window.SIAN.memberCut = function (p) { return Math.floor(p * window.SIAN.MEMBER_RATE / 1000) * 10; };
   window.SIAN.rateOf = function (d, p) { var v = p ? Math.round(d / p * 1000) / 10 : 0; return v && Math.abs(v - window.SIAN.MEMBER_RATE) < .1 ? window.SIAN.MEMBER_RATE : v; };
