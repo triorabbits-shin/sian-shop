@@ -131,7 +131,7 @@
       var npOk = function () { var X = L.filter(function (x) { return x.on; }); return !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x); }); };
       var PV = ['시험용', '연구용', '검사용'].map(function (v) { return '주문목적 : ' + v; });
       var npFail = function (msg) { S.toast(msg || '네이버페이 준비에 실패했습니다. [구매하기]로 주문해 주세요'); };
-      var keyOf = function (B) { return B.product_no + ':' + B.opt_id + ':F:' + B.basket_prd_no + ':' + (B.custom_data_idx || '') + ':' + (B.delvtype || 'A'); };
+      var keyOf = function (B) { return B.product_no + ':' + B.opt_id + ':' + (+B.set_product_no > 0 ? 'T' : 'F') + ':' + B.basket_prd_no + ':' + B.custom_data_idx + ':' + B.delvtype; };   // 카페24 Basket._getCheckedProduct 와 똑같이(빈 값도 'null' 그대로)
       var bpost = function (f) {   // 카페24 장바구니 서버 호출 -> 결과 JSON(result < 0 이면 실패)
         return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
           .then(function (r) { return r.json(); }).then(function (d) { if (!d || d.result < 0) throw new Error((d && (d.alertMSG || d.result)) || 'basket'); return d; });
