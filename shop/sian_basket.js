@@ -98,11 +98,12 @@
         var N = function (X, f) { return X.filter(f).length; }, X = c.X, nBan = N(L, function (x) { return x.ban; }), nAsk = N(L, function (x) { return x.ask; }), nHz = N(X, function (x) { return x.hz && !x.ban; }), nHal = N(X, function (x) { return x.hal; }), nLim = N(X, function (x) { return x.lim; }), R = [], B = [], k = c.ns || ns;
         if (nBan) R.push(['판매불가 ' + nBan + '개', '주문할 수 없는 상품입니다. 삭제해 주세요.']);
         if (nAsk) R.push(['재고납기문의 ' + nAsk + '개', '바로 주문할 수 없습니다. 상품 화면에서 문의해 주세요.']);
-        if (nHz) R.push(['유해화학물질 ' + nHz + '개', '사업자만 구매 가능합니다. 본인인증(성인)과 사업자등록증(고유번호증)을 확인한 뒤 출고합니다.']);
         if (nHal) R.push(['19세 이상 ' + nHal + '개', '19세 미만은 구매할 수 없습니다.']);
         if (nLim) R.push(['용도제한 ' + nLim + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
         var nOk = N(X, function (x) { return x.d && !x.hz && !x.ask; });
-        if (nOk) B.push([nHz ? '일반시약 ' + nOk + '개' : '구매', '개인 및 사업자 회원 또는 비회원도 구매 가능합니다.' + (nHz ? ' 일반시약만 선택해 먼저 주문할 수도 있습니다.' : '')]);
+        // 유해화학물질은 따로 빨간 줄로 빼지 않고 '구매' 줄에 적음(사용자 지시 2026-12-17)
+        if (nHz) B.push(['구매', (nOk ? '유해화학물질을 함께 구매할 경우 사업자만' : '유해화학물질은 사업자만') + ' 구매 가능합니다. 본인인증(성인)과 사업자등록증(고유번호증) 확인 후 출고합니다.' + (nOk ? '<br>일반시약만 선택해 먼저 주문할 수도 있습니다.' : '')]);
+        else if (nOk) B.push(['구매', '개인 및 사업자 회원 또는 비회원도 구매 가능합니다.']);
         B.push(['결제', '신용카드(연구비, 법인카드 포함), 네이버페이, 계좌이체, 무통장입금, 학교/기관 후불 결제(회원 전용)를 주문서에서 고를 수 있습니다.']);
         B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
         if (k) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량에 따라 ' + k + '개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
@@ -130,7 +131,7 @@
         var c = calc(), bt = main.querySelector('.sc-o');
         notes(c); bands(c); npb.hidden = !(npNative && c.all && L.every(npSafe)); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
         main.querySelector('.sc-sum').innerHTML = '<div class="sc-hd">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut > 0 ? '<div class="sc-r">할인금액<b class="dc">' + Math.floor(c.cut / (c.prod + c.cut) * 100) + '% 할인 -' + won(c.cut) + '</b></div>' : '') +
-          '<div class="sc-r">회원 추가 할인<b class="mb">' + (c.dc > 0 ? S.rateOf(c.dc, c.prod) + '% 할인 -' + won(c.dc) : '0%') + '</b></div>' +   // 비회원도 0%로 표시(사용자 지시 2026-12-17)
+          (c.dc > 0 ? '<div class="sc-r">회원 추가 할인<b class="mb">' + S.rateOf(c.dc, c.prod) + '% 할인 -' + won(c.dc) + '</b></div>' : '<p class="sc-mr">회원 ' + S.MEMBER_RATE + '% 추가할인</p>') +   // 할인이 안 붙었으면(비회원) 작은 글씨 안내만(사용자 지시 2026-12-17)
           '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>' + (c.dc > 0 ? '<p class="sc-sv">총 ' + won(c.cut + c.dc) + ' 할인받았습니다</p>' : '');
 // 구매 단추(사용자 지시 2026-12-17): [구매하기] 하나. 회원 금액 상자·[회원으로 구매하기]는 뺌. 로그인 전이면 로그인 화면 없이 주문서로(유해화학물질도 비회원 구매 가능, 주문서에서 본인인증·사업자등록증 확인)
         bt.disabled = !c.n; bt.dataset.a = member ? 'order' : 'guest'; bt.textContent = '구매하기';
