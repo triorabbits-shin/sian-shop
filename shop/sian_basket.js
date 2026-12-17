@@ -144,6 +144,15 @@
          ['option_add[]', v], ['add_option_name', '주문목적'], ['item_add_option_name', '주문목적'], ['quantity_override_flag', 'F'], ['is_cultural_tax', 'F']].forEach(function (kv) { f.append(kv[0], kv[1]); });
         return bpost(f);
       };
+      var cartRows = function () {   // 서버의 지금 장바구니 줄(장바구니 화면 HTML의 aBasketProductData[i] = {...})
+        return fetch(P + '/order/basket.html', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
+          var R = [], re = /aBasketProductData\[(\d+)\]\s*=\s*(\{[^\n]*\});/g, m;
+          while ((m = re.exec(h))) R.push(JSON.parse(m[2]));
+          if (!R.length && !/aBasketProductData\s*=\s*\[\]/.test(h)) throw new Error('장바구니 읽기 실패');
+          return R;
+        });
+      };
+      var purOf = function (b) { var s = ((b.custom_data || {}).option_str || []).join(' '), m = /\[주문목적:([^\]]*)\]/.exec(s); return m ? m[1].replace(/\s+/g, ' ').trim() : ''; };
       var delKeys = function (keys) { if (!keys.length) return Promise.resolve(); var f = new URLSearchParams(); f.append('command', 'select_delete'); f.append('checked_product', keys.join(',')); f.append('delvtype', window.sBasketDelvType || 'A'); return bpost(f); };
       var LOCK = 'sian-np-lock', lockOn = function () { try { var t = +localStorage.getItem(LOCK) || 0; if (Date.now() - t < 30000) return false; localStorage.setItem(LOCK, String(Date.now())); return true; } catch (e) { return true; } }, lockOff = function () { try { localStorage.removeItem(LOCK); } catch (e) { } };
       var ST = function (k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || 'null'); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
@@ -163,8 +172,17 @@
         if (!lockOn()) { S.toast('다른 창에서 처리 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
         busy = true; main.classList.add('busy');
         ST('sian-np-pending', { nos: X.map(function (x) { return x.no; }) });
+        var nos = X.map(function (x) { return String(x.no); });
         X.reduce(function (pr, x) { return pr.then(function () { return addPur(x, v); }); }, Promise.resolve())
-          .then(function () { return delKeys(X.map(function (x) { return keyOf(x.B); })); })
+          .then(cartRows)
+          .then(function (R) {   // 담은 뒤 장바구니를 다시 읽어 정함(2026-12-17 Chrome 시험: 옵션 없는 줄에 담으면 카페24가 그 줄을 옵션 줄로 바꿈 -> 원래 줄 키로 지우면 같은 상품 줄이 모두 지워졌음)
+            var mine = R.filter(function (b) { return nos.indexOf(String(b.product_no)) >= 0; });
+            var ok = nos.every(function (n) { return mine.some(function (b) { return String(b.product_no) === n && purOf(b) === v; }); });
+            if (!ok) throw new Error('목적 줄이 안 생김');   // 아무것도 안 지움
+            var plain = mine.filter(function (b) { return b.custom_data_idx == null; });
+            if (plain.length) throw new Error('원래 줄이 남음');   // 옵션 없는 줄과 목적 줄이 같이 있음 -> 지우지 않음(그 키는 같은 상품 줄을 모두 지울 수 있음), 다시 열릴 때 안내
+            return delKeys(mine.filter(function (b) { return purOf(b) !== v; }).map(keyOf));   // 다른 목적이 붙은 예전 줄만(각자 custom_data_idx가 있어 그 줄만 지워짐)
+          })
           .then(function () { ST('sian-np-pending', { nos: [], done: 1 }); ST('sian-np-ready', { v: v }); lockOff(); location.reload(); },
             function (e) { console.error('sian np', e); lockOff(); location.reload(); });   // pending이 남아 다시 열릴 때 되돌림
       };
