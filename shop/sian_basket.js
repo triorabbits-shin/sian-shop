@@ -136,12 +136,12 @@
         return fetch(P + '/exec/front/order/basket/', { method: 'POST', body: f, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } })
           .then(function (r) { return r.json(); }).then(function (d) { if (!d || d.result < 0) throw new Error((d && (d.alertMSG || d.result)) || 'basket'); return d; });
       };
-      var addPur = function (x, v) {   // 같은 상품을 목적 옵션을 붙여 같은 수량으로 담음(카페24 상품 화면이 보내는 값과 같게, 2026-12-17 확인)
+      var addPur = function (x, v) {   // 같은 상품을 목적 옵션을 붙여 같은 수량으로 담음(카페24 상품 화면이 보내는 값과 같게, 2026-12-17 확인). v 없으면 옵션 없이(실패 때 원래대로 되돌리기)
         var f = new URLSearchParams();
-        [['custom_data', JSON.stringify([{ item_code: x.variant, custom_option: [{ key: 'item_option_add', type: 'text', value: v, info: '주문목적' }] }])], ['selected_item[]', x.qty + '||' + x.variant], ['relation_product', 'yes'], ['is_individual', 'F'],
+        (v ? [['custom_data', JSON.stringify([{ item_code: x.variant, custom_option: [{ key: 'item_option_add', type: 'text', value: v, info: '주문목적' }] }])]] : []).concat([['selected_item[]', x.qty + '||' + x.variant], ['relation_product', 'yes'], ['is_individual', 'F'],
          ['product_no', x.no], ['product_name', x.name], ['main_cate_no', '0'], ['display_group', '0'], ['option_type', 'T'], ['product_min', '1'], ['command', 'add'], ['has_option', 'F'], ['product_price', x.unit],
-         ['delvType', 'A'], ['redirect', '2'], ['product_max_type', 'F'], ['product_max', '-1'], ['basket_type', 'A0000'], ['prd_detail_ship_type', 'P'], ['quantity', x.qty], ['is_direct_buy', 'F'],
-         ['option_add[]', v], ['add_option_name', '주문목적'], ['item_add_option_name', '주문목적'], ['quantity_override_flag', 'F'], ['is_cultural_tax', 'F']].forEach(function (kv) { f.append(kv[0], kv[1]); });
+         ['delvType', 'A'], ['redirect', '2'], ['product_max_type', 'F'], ['product_max', '-1'], ['basket_type', 'A0000'], ['prd_detail_ship_type', 'P'], ['quantity', x.qty], ['is_direct_buy', 'F']],
+         v ? [['option_add[]', v], ['add_option_name', '주문목적'], ['item_add_option_name', '주문목적']] : [], [['quantity_override_flag', 'F'], ['is_cultural_tax', 'F']]).forEach(function (kv) { f.append(kv[0], kv[1]); });
         return bpost(f);
       };
       var cartRows = function () {   // 서버의 지금 장바구니 줄(장바구니 화면 HTML의 aBasketProductData[i] = {...})
@@ -160,28 +160,32 @@
       var pend = ST('sian-np-pending');
       if (pend) {
         ST('sian-np-pending', null);
-        var dup = L.filter(function (x) { return x.pur && pend.nos.indexOf(x.no) >= 0 && L.some(function (y) { return y !== x && y.no === x.no && !y.pur; }); });
-        if (dup.length) { delKeys(dup.map(function (x) { return keyOf(x.B); })).then(function () { location.reload(); }, function () { npFail('장바구니를 정리하지 못했습니다. 같은 상품이 두 줄이면 하나를 지워 주세요'); }); return; }
-        if (!pend.done) npFail();
+        if (!pend.done) npFail('네이버페이 준비에 실패했습니다. 장바구니 상품·수량을 확인한 뒤 [구매하기]로 주문해 주세요');
       }
       var ready = ST('sian-np-ready');   // 목적을 붙이고 다시 열림 -> 확인되면 안내만(네이버 새 창은 손님이 단추를 눌러야 열림)
-      var npReady = function () { var X = L.filter(function (x) { return x.on; }); return X.length > 0 && X.every(function (x) { return PV.indexOf(x.pur) >= 0 && x.pur === X[0].pur; }); };
-      var npApply = function (v) {   // 고른 상품에 목적 v를 붙임: 담기(모두) -> 원래 줄 지우기 -> 다시 열기
-        var X = L.filter(function (x) { return x.on && x.pur !== v; });
+      var qtyOk = function (b) { var u = (+b.product_price || 0) + (+b.opt_price || 0), s = +b.sum_price_org; return !u || !s || s === u * (+b.quantity || 0); };   // 숨은 수량 없음(금액 = 단가 × 수량)
+      var npReady = function () { var X = L.filter(function (x) { return x.on; }); return X.length > 0 && X.every(function (x) { return PV.indexOf(x.pur) >= 0 && x.pur === X[0].pur && qtyOk(x.B); }); };
+      // 상품마다 '원래 줄 지우기 -> 목적 붙여 같은 수량 담기'(2026-12-17 Chrome 시험으로 바꿈: 카페24는 옵션 없는 수량을 같은 줄 번호 안에 숨겨 두어,
+      // 먼저 담으면 화면은 1개인데 값은 2개가 되고, 원래 줄 키로 지우면 같은 상품 줄이 모두 지워짐). 담기가 실패하면 같은 수량을 옵션 없이 다시 담아 원래대로.
+      // 마지막에 장바구니를 다시 읽어 상품마다 목적 줄 하나·수량·금액(단가×수량)이 맞는지 확인, 하나라도 다르면 네이버로 넘기지 않음
+      var npApply = function (v) {
+        var X = L.filter(function (x) { return x.on && !(x.pur === v && qtyOk(x.B)); });
         if (!X.length) { ST('sian-np-ready', { v: v }); location.reload(); return; }
         if (!lockOn()) { S.toast('다른 창에서 처리 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
         busy = true; main.classList.add('busy');
         ST('sian-np-pending', { nos: X.map(function (x) { return x.no; }) });
-        var nos = X.map(function (x) { return String(x.no); });
-        X.reduce(function (pr, x) { return pr.then(function () { return addPur(x, v); }); }, Promise.resolve())
+        var want = {}; X.forEach(function (x) { want[String(x.no)] = (want[String(x.no)] || 0) + x.qty; });
+        X.reduce(function (pr, x) {
+          return pr.then(function () { return delKeys([keyOf(x.B)]); })
+            .then(function () { return addPur(x, v).catch(function (e) { return addPur(x, '').then(function () { throw e; }); }); });
+        }, Promise.resolve())
           .then(cartRows)
-          .then(function (R) {   // 담은 뒤 장바구니를 다시 읽어 정함(2026-12-17 Chrome 시험: 옵션 없는 줄에 담으면 카페24가 그 줄을 옵션 줄로 바꿈 -> 원래 줄 키로 지우면 같은 상품 줄이 모두 지워졌음)
-            var mine = R.filter(function (b) { return nos.indexOf(String(b.product_no)) >= 0; });
-            var ok = nos.every(function (n) { return mine.some(function (b) { return String(b.product_no) === n && purOf(b) === v; }); });
-            if (!ok) throw new Error('목적 줄이 안 생김');   // 아무것도 안 지움
-            var plain = mine.filter(function (b) { return b.custom_data_idx == null; });
-            if (plain.length) throw new Error('원래 줄이 남음');   // 옵션 없는 줄과 목적 줄이 같이 있음 -> 지우지 않음(그 키는 같은 상품 줄을 모두 지울 수 있음), 다시 열릴 때 안내
-            return delKeys(mine.filter(function (b) { return purOf(b) !== v; }).map(keyOf));   // 다른 목적이 붙은 예전 줄만(각자 custom_data_idx가 있어 그 줄만 지워짐)
+          .then(function (R) {
+            var bad = Object.keys(want).filter(function (n) {
+              var M = R.filter(function (b) { return String(b.product_no) === n; });
+              return M.length !== 1 || purOf(M[0]) !== v || +M[0].quantity !== want[n] || !qtyOk(M[0]);
+            });
+            if (bad.length) throw new Error('확인 실패 ' + bad.join(','));
           })
           .then(function () { ST('sian-np-pending', { nos: [], done: 1 }); ST('sian-np-ready', { v: v }); lockOff(); location.reload(); },
             function (e) { console.error('sian np', e); lockOff(); location.reload(); });   // pending이 남아 다시 열릴 때 되돌림
