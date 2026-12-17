@@ -158,6 +158,7 @@
     if (PAYLABEL === null) {
       PAYLABEL = pay.innerHTML;
       pay.addEventListener('click', function (e) {
+        if (ST.pay === 'psys') { var pn3 = document.getElementById('pname'), on3 = document.getElementById('oname') || document.getElementById('rname'); if (pn3 && !pn3.value && on3 && on3.value) pn3.value = on3.value.trim(); }   // 연구비카드를 먼저 고르고 이름을 나중에 적은 경우 입금자명 채움
         var r = reason();
         if (r) { e.preventDefault(); e.stopImmediatePropagation(); var t = document.getElementById(r[1]); if (t) t.scrollIntoView({ block: 'center' }); return; }
         try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, biz: ST.bizv || null, hz: ST.hz, hal: ST.hal, t: Date.now() }));
