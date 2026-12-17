@@ -187,7 +187,7 @@
       return { fee: u * a, note: a && b ? '시약용 포장 ' + a + '개, ' + b + '개는 함께 발송' : a ? '시약용 포장 ' + a + '개' : b ? b + '개는 위 상품과 함께 발송' : '' }; });
   };
   // 회원 추가 할인율(사용자 결정 2026-12-14: 5%). 화면 표시용이고 실제 할인은 카페24 회원등급 설정(관리자 > 고객 > 회원등급)이 함 -> 오픈 때 카페24도 같은 값으로(지금 3%, 최대 5,000원). 10원 미만 버림
-  window.SIAN.MEMBER_RATE = 5;
+  window.SIAN.MEMBER_RATE = 3;   // 2026-12-17 사용자 지시로 3%(카페24 회원등급 설정과 같음)
   window.SIAN.memberCut = function (p) { return Math.floor(p * window.SIAN.MEMBER_RATE / 1000) * 10; };
   window.SIAN.rateOf = function (d, p) { var v = p ? Math.round(d / p * 1000) / 10 : 0; return v && Math.abs(v - window.SIAN.MEMBER_RATE) < .1 ? window.SIAN.MEMBER_RATE : v; };
   // 묶음 계산식: 상품금액 − 할인 + 배송비 = 주문금액(사용자 지시 2026-12-14). w 소비자가 합, d 할인, p 할인한 금액, s = shipSplit 한 묶음, m 회원 추가 할인(p에서 이미 뺀 값)
