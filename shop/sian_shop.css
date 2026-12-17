@@ -656,11 +656,10 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-cart [hidden]{display:none!important}
 :is(#sian-cart,#sian-ord,#sian-osum) .mb{color:var(--s-blue)!important}
 :is(#sian-cart,#sian-osum) .sc-sv{margin:0;text-align:right;font-size:13px;font-weight:700;color:var(--s-blue)}
-#sian-cart .sc-go span{margin-left:8px;font-weight:500;color:#c9d3e2}
-#sian-cart .sc-mx{margin-top:12px;padding:14px;border:1.5px solid var(--s-blue);border-radius:12px;background:#f2f7ff}
-#sian-cart .sc-mx>div{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;white-space:nowrap}#sian-cart .sc-mx .a{color:var(--s-blue)}#sian-cart .sc-mx em{font-style:normal}
-#sian-cart .sc-mx strong{font-size:24px;letter-spacing:-.04em;color:var(--s-red)}#sian-cart .sc-mx .sc-o{margin-top:10px;background:var(--s-blue)}
-#sian-cart .sc-mx p,#sian-cart .sc-mt{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--s-sub)}#sian-cart .sc-mx p a{color:var(--s-blue);font-weight:700;text-decoration:underline}
+#sian-cart .sc-mt{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--s-sub)}
+/* 네이버페이 주문형 단추(일반시약만 담겼을 때, 2026-12-17): 상자 폭에 맞게 같은 비율로 키움(원래 236px) */
+#sian-cart .sc-np{margin-top:14px;padding-top:14px;border-top:1px solid #e3e7ec;display:flex;justify-content:center}
+#sian-cart .sc-np>#NaverChk_Button{float:none!important;margin:0!important;padding:0!important;zoom:1.26}@media (max-width:760px){#sian-cart .sc-np>#NaverChk_Button{zoom:1.16}}
 /* 견적서 단추: 목록 위 오른쪽 끝(2026-12-14) */
 #sian-cart .sc-bar .sc-est{display:inline-block;margin:0 0 0 auto;padding:6px 14px;border:1px solid var(--s-blue);border-radius:8px;background:#fff;color:var(--s-blue);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 #sian-cart .sc-bar *{white-space:nowrap}@media (max-width:760px){#sian-cart .sc-bar{gap:10px}#sian-cart .sc-bar .sc-est{padding:6px 10px;font-size:13px}}

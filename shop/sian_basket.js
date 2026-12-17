@@ -90,44 +90,51 @@
           main.querySelector('.sc-g.' + k + ' .sc-eq').innerHTML = S.eqRow(wp, wp - p, p - d, SP[n], d);
         });
       };
-      // 위쪽 안내(사용자 지시 2026-12-14): 담긴 상품에 맞는 줄만. 빨강 = 주문 전에 꼭 볼 것, 파랑 = 결제·서류·배송
-      var N = function (f) { return L.filter(f).length; }, nBan = N(function (x) { return x.ban; }), nAsk = N(function (x) { return x.ask; }), nHz = N(function (x) { return x.hz && !x.ban; }), nHal = N(function (x) { return x.hal; }), nLim = N(function (x) { return x.lim; }), R = [], B = [];
+      // 위쪽 안내(사용자 지시 2026-12-14): 상품에 맞는 줄만. 빨강 = 주문 전에 꼭 볼 것, 파랑 = 결제·서류·배송
+      // 2026-12-17 사용자 결정: 유해·19세·용도제한·일반시약 줄은 체크한 상품 기준(선택을 바꾸면 다시 그림). 판매불가·재고납기문의는 주문에서 빠지므로 담긴 상품 기준(삭제 안내)
       // 문구는 장바구니에서 필요한 것만 짧게. 주문서에서 할 일(주문 목적·구매 정보 등)은 주문서에서 안내(사용자 지시 2026-12-14)
-      if (nBan) R.push(['판매불가 ' + nBan + '개', '주문할 수 없는 상품입니다. 삭제해 주세요.']);
-      if (nAsk) R.push(['재고납기문의 ' + nAsk + '개', '바로 주문할 수 없습니다. 상품 화면에서 문의해 주세요.']);
-      if (nHz) R.push(['유해화학물질 ' + nHz + '개', '사업자만 구매 가능합니다. 본인인증(성인)과 사업자등록증(고유번호증)을 확인한 뒤 출고합니다.']);
-      if (nHal) R.push(['19세 이상 ' + nHal + '개', '19세 미만은 구매할 수 없습니다.']);
-      if (nLim) R.push(['용도제한 ' + nLim + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
-      var nOk = N(function (x) { return x.d && !x.hz && !x.ask; });
-      if (nOk) B.push([nHz ? '일반시약 ' + nOk + '개' : '구매', '개인 및 사업자 회원 또는 비회원도 구매 가능합니다.' + (nHz ? ' 일반시약만 선택해 먼저 주문할 수도 있습니다.' : '')]);
-      B.push(['결제', '신용카드(연구비, 법인카드 포함), 네이버페이, 계좌이체, 무통장입금, 학교/기관 후불 결제(회원 전용)를 주문서에서 고를 수 있습니다.']);
-      B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
-      if (ns) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량에 따라 <span class="sc-nbox">' + ns + '</span>개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
-      var box = function (k, X) { return X.length ? '<dl class="sc-if ' + k + '">' + X.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
-      var info = document.createElement('div'); info.innerHTML = box('r', R) + box('b', B); head.appendChild(info);
+      var info = document.createElement('div'); head.appendChild(info);
+      var notes = function (c) {
+        var N = function (X, f) { return X.filter(f).length; }, X = c.X, nBan = N(L, function (x) { return x.ban; }), nAsk = N(L, function (x) { return x.ask; }), nHz = N(X, function (x) { return x.hz && !x.ban; }), nHal = N(X, function (x) { return x.hal; }), nLim = N(X, function (x) { return x.lim; }), R = [], B = [], k = c.ns || ns;
+        if (nBan) R.push(['판매불가 ' + nBan + '개', '주문할 수 없는 상품입니다. 삭제해 주세요.']);
+        if (nAsk) R.push(['재고납기문의 ' + nAsk + '개', '바로 주문할 수 없습니다. 상품 화면에서 문의해 주세요.']);
+        if (nHz) R.push(['유해화학물질 ' + nHz + '개', '사업자만 구매 가능합니다. 본인인증(성인)과 사업자등록증(고유번호증)을 확인한 뒤 출고합니다.']);
+        if (nHal) R.push(['19세 이상 ' + nHal + '개', '19세 미만은 구매할 수 없습니다.']);
+        if (nLim) R.push(['용도제한 ' + nLim + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
+        var nOk = N(X, function (x) { return x.d && !x.hz && !x.ask; });
+        if (nOk) B.push([nHz ? '일반시약 ' + nOk + '개' : '구매', '개인 및 사업자 회원 또는 비회원도 구매 가능합니다.' + (nHz ? ' 일반시약만 선택해 먼저 주문할 수도 있습니다.' : '')]);
+        B.push(['결제', '신용카드(연구비, 법인카드 포함), 네이버페이, 계좌이체, 무통장입금, 학교/기관 후불 결제(회원 전용)를 주문서에서 고를 수 있습니다.']);
+        B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
+        if (k) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량에 따라 ' + k + '개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
+        var box = function (t, Y) { return Y.length ? '<dl class="sc-if ' + t + '">' + Y.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
+        info.innerHTML = box('r', R) + box('b', B);
+      };
       main.innerHTML = '<div class="sc-l"><div class="sc-bar"><label><input type="checkbox" id="sc-all">전체선택 <span id="sc-cnt"></span></label><button type="button" data-a="dels">선택삭제</button><button type="button" class="sc-est" data-a="est">견적서 PDF 받기</button></div>' +
         group('hz', '유해화학물질') +
         group('ok', '일반시약') + group('etc', '기타 상품') + '</div>' +
-        '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><div class="sc-mx" hidden></div><p class="sc-mt" hidden>유해화학물질은 주문서에서 <b>본인인증(성인)</b>과 <b>사업자등록증</b>을 확인합니다.</p></div></aside>';
+        '<aside class="sc-s"><div class="sc-b"><div class="sc-sum"></div><button type="button" class="sc-o sc-go" data-a="order"></button><p class="sc-mt" hidden>유해화학물질은 주문서에서 <b>본인인증(성인)</b>과 <b>사업자등록증</b>을 확인합니다.</p><div class="sc-np" hidden></div></div></aside>';
 
-      // 네이버페이는 주문서의 결제수단으로만(결제형, 사용자 지시 2026-12-14): 모든 주문이 주문 목적·본인인증·사업자등록증 확인을 거치게 장바구니의 주문형 단추를 뺌(예전 것은 Git 92db53e)
       var member = !!document.querySelector('.xans-layout-statelogon');
+      // 네이버페이 주문형(사용자 지시 2026-12-17, 12-14에 뺐던 것을 다시): 장바구니에 일반시약만 있고 모두 선택했을 때만 카페24 네이버페이 단추를 보임.
+      // 주문형은 우리 주문서(본인인증·사업자 확인)를 거치지 않고, 카페24가 선택칸을 보지 않고 장바구니 전체를 넘기므로 이 경우로 한정(고른 상품만 넘기던 예전 방식은 Git 92db53e)
+      var NP = document.getElementById('NaverChk_Button'), npb = main.querySelector('.sc-np');
+      var npNative = !!NP && [].some.call(document.scripts, function (e) { return !e.src && /CheckoutButton\.apply/.test(e.textContent); });
+      var npSafe = function (x) { return !!x.d && !(x.hz || x.hal || x.ban || x.lim || x.ask || x.d.lim) && x.sum > 0; };
+      if (npNative) { npb.appendChild(NP); npb.addEventListener('click', function (e) { if ((dirty || busy) && e.target.closest('a,button,input')) { e.preventDefault(); e.stopImmediatePropagation(); S.toast('수량을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요'); save(); } }, true); }
 
       function sync() {   // 우리 선택칸 -> 카페24 선택칸(선택주문·선택삭제가 이 칸을 읽음. 네이버페이는 안 읽고 장바구니 전체를 넘김)
         var n = 0, o = {}; L.forEach(function (x, i) { if (x.ck) x.ck.checked = x.on; if (x.on) n++; else o[x.id] = 1; main.querySelector('.sc-i[data-i="' + i + '"] .sc-ck').checked = x.on; });
         try { sessionStorage.setItem('sian-off', JSON.stringify(o)); } catch (e) { }
         var A = main.querySelector('#sc-all'); A.checked = n === L.length; A.indeterminate = n > 0 && n < L.length; main.querySelector('#sc-cnt').textContent = n + ' / ' + L.length;
         main.querySelectorAll('.sc-g').forEach(function (g) { var k = [].slice.call(g.querySelectorAll('.sc-ck')), m = k.filter(function (e) { return e.checked; }).length, h = g.querySelector('.sc-gk'); h.checked = m === k.length; h.indeterminate = m > 0 && m < k.length; });
-        var c = calc(), nb = head.querySelector('.sc-nbox'), bt = main.querySelector('.sc-o'); if (nb) nb.textContent = c.ns || ns;
-        bands(c); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
+        var c = calc(), bt = main.querySelector('.sc-o');
+        notes(c); bands(c); npb.hidden = !(npNative && c.all && L.every(npSafe)); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
         main.querySelector('.sc-sum').innerHTML = '<div class="sc-hd">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut > 0 ? '<div class="sc-r">할인금액<b class="dc">' + Math.floor(c.cut / (c.prod + c.cut) * 100) + '% 할인 -' + won(c.cut) + '</b></div>' : '') +
-          (c.dc > 0 ? '<div class="sc-r">회원 추가 할인<b class="mb">' + S.rateOf(c.dc, c.prod) + '% 할인 -' + won(c.dc) + '</b></div>' : '') +
+          '<div class="sc-r">회원 추가 할인<b class="mb">' + (c.dc > 0 ? S.rateOf(c.dc, c.prod) + '% 할인 -' + won(c.dc) : '0%') + '</b></div>' +   // 비회원도 0%로 표시(사용자 지시 2026-12-17)
           '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 포장 및 수량에 따른 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>' + (c.dc > 0 ? '<p class="sc-sv">총 ' + won(c.cut + c.dc) + ' 할인받았습니다</p>' : '');
-// 구매 단추(사용자 결정 2026-12-14): 로그인 전이면 [비회원으로 구매하기](로그인 화면 없이 주문서로) 위, 회원 금액 상자 아래. 유해화학물질도 비회원 구매 가능(주문서에서 본인인증·사업자등록증 확인, 같은 날 사용자 결정). 로그인 회원은 [구매하기] 하나
-        var two = !member && c.n && c.prod > 0, mx = main.querySelector('.sc-mx'), mc = S.memberCut(c.prod);
-        bt.disabled = !c.n; bt.dataset.a = two ? 'guest' : 'order'; bt.innerHTML = two ? '비회원으로 구매하기<span>' + won(c.pay) + '</span>' : '구매하기';
-        mx.hidden = !two; main.querySelector('.sc-mt').hidden = !c.X.some(function (x) { return x.hz; });
-        mx.innerHTML = two ? '<div class="a">회원 ' + S.MEMBER_RATE + '% 추가 할인<em>-' + won(mc) + '</em></div><div>회원 결제금액<strong>' + won(c.pay - mc) + '</strong></div><button type="button" class="sc-o" data-a="order">회원으로 구매하기</button><p>로그인하면 바로 적용됩니다. <a href="' + S.P + '/member/agreement.html">회원가입</a></p>' : '';
+// 구매 단추(사용자 지시 2026-12-17): [구매하기] 하나. 회원 금액 상자·[회원으로 구매하기]는 뺌. 로그인 전이면 로그인 화면 없이 주문서로(유해화학물질도 비회원 구매 가능, 주문서에서 본인인증·사업자등록증 확인)
+        bt.disabled = !c.n; bt.dataset.a = member ? 'order' : 'guest'; bt.textContent = '구매하기';
+        main.querySelector('.sc-mt').hidden = !c.X.some(function (x) { return x.hz; });
       }
       function order(all, guest) {
         var X = all ? L : L.filter(function (x) { return x.on; }); if (!X.length) { S.toast('주문할 상품을 선택해 주세요'); return; }
