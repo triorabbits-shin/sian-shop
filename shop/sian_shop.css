@@ -427,7 +427,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .hb .br{will-change:transform;backface-visibility:hidden;transform:translateZ(0)}
 .hb .sl{contain:layout paint}
 
-﻿/* 장바구니 */
+/* 장바구니 */
 #sian-cart-head,#sian-cart-head *{box-sizing:border-box}
 #sian-cart-head{font:14px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);max-width:1240px;margin:0 auto;padding:0 20px;text-align:left}
 #sian-cart-head{padding-top:24px}
@@ -562,7 +562,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .sian-myo .s-oact .s-docs{margin:0!important}
 .sian-myo .order .btnDetail{position:absolute;top:16px;right:18px;font-weight:700;color:var(--s-navy)!important}
 .sian-myo .order .ec-base-prdInfo{border:0!important;padding:4px 18px 12px!important;margin:0!important}
-.sian-myo .order .prdBox{padding:12px 0!important;border:0!important}
+.sian-myo .order .prdBox{padding:12px 0!important;border:0!important;display:flex;align-items:flex-start;gap:14px}.sian-myo .order .prdBox .thumbnail{position:static!important;float:none!important}.sian-myo .order .prdBox .description{padding:0!important;min-height:0!important}
 .sian-myo .order .prdBox .thumbnail img{width:72px!important;height:72px!important;object-fit:contain;border:1px solid var(--s-line);border-radius:10px;background:#fff}
 .sian-myo .order .prdName a{font-weight:700;color:var(--s-text)!important}
 .sian-myo .order .prdFoot{border-top:1px dashed var(--s-line)!important;padding:10px 0 0!important}
