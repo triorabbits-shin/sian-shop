@@ -797,7 +797,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 /* 네이버페이 표시(2026-12-18): 네이버가 배포하는 공식 단추 그림(img.pay.naver.net npay_sp_payment.png, 'N pay 구매' 스프라이트)에서 'N pay' 부분만 보이게 잘라 씀(그림·색은 그대로), 단추 색은 네이버 단추 CSS(button2.css)의 btn_green 값 */
 #sian-osum #btn_payment.s-np{background:#00de5a!important;border-color:#00c851!important;color:#000!important;display:flex!important;align-items:center;justify-content:center;gap:7px;font-size:18px!important;font-weight:800!important}
 #btn_payment .s-npb{display:inline-block;flex:none;width:56px;height:20px;background:url(https://img.pay.naver.net/static/images/button/2023_10_diff/npay_sp_payment.png) no-repeat 0 -13px/88px auto}
-#s-pay .s-nlogo{display:inline-block;flex:none;width:52px;min-width:52px;height:22px;box-sizing:content-box;padding:3px 7px;border-radius:6px;background:#00de5a url(https://img.pay.naver.net/static/images/button/2023_10_diff/npay_sp_payment.png) no-repeat 7px -9px/76px auto}
+#s-pay .s-nlogo{display:inline-block;flex:none;width:50px;min-width:50px;height:22px;box-sizing:content-box;padding:3px 0 3px 6px;border-radius:6px;background:#00de5a url(https://img.pay.naver.net/static/images/button/2023_10_diff/npay_sp_payment.png) no-repeat 6px -9px/76px auto}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
