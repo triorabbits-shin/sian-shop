@@ -69,12 +69,15 @@
       [].slice.call(head.querySelectorAll('br')).forEach(function (b) { b.remove(); });
       if (st) { var bd = document.createElement('em'); bd.className = 's-ost' + (/취소|반품|교환/.test(st) ? ' x' : /완료|확정/.test(st) ? ' y' : ''); bd.textContent = st; head.insertBefore(bd, head.firstChild); }
       var row = document.createElement('div'); row.className = 's-oact';
-      if (!/취소/.test(st)) {   // 취소된 주문은 등록증 제출 단추를 빼고 문서 단추만
+      row.appendChild(docBtns(no)); head.appendChild(row);
+      // 등록증 제출 단추는 필요한 주문(유해화학물질 '확인 전' | 후불결제, 예전 [본인인증])에만, 취소된 주문은 뺌 -> 주문상세를 읽어 판단
+      if (!/취소/.test(st)) fetch(S.P + '/myshop/order/detail.html?order_id=' + no, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
+        var d = new DOMParser().parseFromString(h, 'text/html'), t = [].map.call(d.querySelectorAll('.xans-myshop-ordadd td'), function (x) { return x.textContent; }).join(' ');
+        if (!/확인 전|\[본인인증\]|후불결제/.test(t)) return;
         var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
         a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(상호·사업자번호 + 첨부 안내)으로(2026-12-14)
-        row.appendChild(a);
-      }
-      row.appendChild(docBtns(no)); head.appendChild(row);
+        row.insertBefore(a, row.firstChild);
+      }).catch(function () { });
     });
     if (!orders.length) [].slice.call(c.querySelectorAll('a[href*="order_id="]')).forEach(function (el) {   // 목록 모양이 다른 경우(예전 방식): 링크 옆에 단추
       var m = (el.getAttribute('href') || '').match(/order_id=([0-9-]+)/), no = m && m[1]; if (!no || seen[no]) return; seen[no] = 1;
