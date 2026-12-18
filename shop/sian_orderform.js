@@ -379,23 +379,6 @@
         [].slice.call(td.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
         md.innerHTML = '<b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (예금주 주식회사 세마리토끼센츄리)<br>입금 금액 <b class="s-amt">' + esc(amt || '') + '원</b>' + (who ? ' · 입금자명 ' + esc(who.trim()) : '');
         if (!amt) md.innerHTML = md.innerHTML.replace(/<br>입금 금액 <b class="s-amt">원<\/b>( · )?/, '<br>');
-        // 입금 안내 문자 보내기(2026-12-18 사용자 지시): 번호 기본 = 받는사람 휴대폰(바꿀 수 있음). 손님 휴대폰 문자앱을 내용 채워 엶(카페24 자동 문자는 주문자에게만, 발신번호 인증 전이라 못 씀), PC는 내용 복사
-        var dv = [].filter.call(document.querySelectorAll('#mCafe24Order .pannelArea'), function (p) { var t = p.querySelector('.title h2'); return t && /배송지/.test(t.textContent); })[0];
-        var tel = ((dv && dv.innerText || '').match(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/) || [''])[0].replace(/\s/g, '-');
-        var msg = '[지인과학] 입금 안내\n' + (no ? '주문번호 ' + no + '\n' : '') + bank[1] + ' ' + bank[2] + ' (예금주 주식회사 세마리토끼센츄리)\n' + (amt ? '입금 금액 ' + amt + '원\n' : '') + (who ? '입금자명 ' + who.trim() : '');
-        var mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), sm = document.createElement('div'); sm.className = 's-smsbox';
-        sm.innerHTML = '<label>입금 안내 문자 받을 번호</label><input type="tel" inputmode="tel" value="' + esc(tel) + '" placeholder="010-0000-0000"><button type="button">' + (mob ? '문자 보내기' : '내용 복사') + '</button>' +
-          '<small>' + (mob ? '휴대폰 문자 앱이 내용이 채워진 채로 열립니다. 전송을 누르면 보내집니다.' : 'PC에서는 문자를 보낼 수 없어 내용을 복사합니다. 휴대폰에서 이 화면을 열면 문자로 보낼 수 있습니다.') + '</small>';
-        md.parentNode.insertBefore(sm, md.nextSibling);
-        sm.querySelector('button').onclick = function () {
-          var n = sm.querySelector('input').value.replace(/\D/g, '');
-          if (mob) {
-            if (!/^01\d{8,9}$/.test(n)) { S.toast('휴대폰 번호를 확인해 주세요'); return; }
-            location.href = 'sms:' + n + (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(msg);
-          } else {
-            (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { S.toast('입금 안내 내용을 복사했습니다'); }, function () { window.prompt('아래 내용을 복사해 주세요', msg); });
-          }
-        };
       }
     } catch (e) { }
     var fr = document.getElementById('frm_order_result'), sh = document.getElementById('sian-head');   // 주문 완료는 #contents가 없음 -> 주문 결과 양식 앞(머리글 아래)
