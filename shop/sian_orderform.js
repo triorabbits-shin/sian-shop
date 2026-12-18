@@ -351,7 +351,7 @@
     var L = {}; try { L = JSON.parse(sessionStorage.getItem('sian_last_order') || '{}'); } catch (e) { }
     if (L.t && Date.now() - L.t > 3600e3) L = {};
     var no = ((document.body.innerText || '').match(/\b(20\d{6}-\d{7})\b/) || [])[1] || '';
-    document.documentElement.classList.add('sian-order');
+    document.documentElement.classList.add('sian-order', 'sian-ores')   // sian-ores: 아래 카페24 주문 내용도 같은 카드 모양(2026-12-18);
     var h0 = document.createElement('div'); h0.id = 'sian-cart-head';
     var html = '<div class="s-ct"><h1>주문 완료</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li><b>02</b>주문서 작성</li><li class="on"><b>03</b>주문 완료</li></ol></div>' +
       '<div class="s-odone"></div>';

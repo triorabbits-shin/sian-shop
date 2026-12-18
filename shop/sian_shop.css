@@ -770,6 +770,24 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .sc-pur{color:#03a94d;font-weight:700}
 .sc-pmh{margin:8px 0 0;font-size:12.5px;color:#666}
 
+/* 주문완료 아래쪽 카페24 내용(결제수단·배송지·주문상품·결제정보): 2026-12-18 사용자 지시로 장바구니·주문서와 같은 카드 모양. 위 상자와 겹치는 완료 문구·아래 단추는 숨김 */
+.sian-ores #mCafe24Order{max-width:1240px!important;width:auto!important;margin:0 auto!important;padding:0 20px 40px!important;border:0!important;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.015em;word-break:keep-all}
+.sian-ores #mCafe24Order>.resultArea,.sian-ores #mCafe24Order>.ec-base-button.gColumn{display:none!important}
+.sian-ores #mCafe24Order .pannelArea{border:1px solid #dfe4ea!important;border-radius:14px!important;background:#fff!important;margin:0 0 14px!important;overflow:hidden;padding:0!important}
+.sian-ores #mCafe24Order .pannelArea .title{background:#f6f8fc!important;border:0!important;border-bottom:1px solid #e6eaf0!important;padding:13px 20px!important;margin:0!important}
+.sian-ores #mCafe24Order .pannelArea .title h2{font-size:15px!important;font-weight:800!important;color:var(--s-navy)!important;margin:0!important;padding:0!important}
+.sian-ores #mCafe24Order .pannelArea .contents{padding:6px 20px 14px!important;border:0!important}
+.sian-ores #mCafe24Order .ec-base-table table{border:0!important;border-radius:0}.sian-ores #mCafe24Order .ec-base-table th{background:none!important;color:var(--s-sub)!important;font-weight:600;border:0!important;padding:8px 0!important}.sian-ores #mCafe24Order .ec-base-table td{border:0!important;padding:8px 0!important}
+.sian-ores #mCafe24Order .ec-base-prdInfo{border:0!important;border-bottom:1px dashed #e6eaf0!important;padding:10px 0!important;margin:0!important}
+.sian-ores #mCafe24Order .ec-base-prdInfo .prdBox{display:flex;align-items:flex-start;gap:14px;padding:0!important}
+.sian-ores #mCafe24Order .ec-base-prdInfo .thumbnail{position:static!important;float:none!important;width:auto!important;margin:0!important;flex:none}.sian-ores #mCafe24Order .ec-base-prdInfo .thumbnail img{width:72px!important;height:72px!important;object-fit:contain;border:1px solid #e6eaf0;border-radius:10px;background:#fff}
+.sian-ores #mCafe24Order .ec-base-prdInfo .description{margin:0!important;padding:0!important;min-height:0!important}.sian-ores #mCafe24Order .prdName,.sian-ores #mCafe24Order .prdName a{font-weight:700!important;color:var(--s-text)!important}
+.sian-ores #mCafe24Order .totalPrice.ec-base-fold{border:1px solid #e6eaf0!important;border-radius:10px!important;margin:12px 0 0!important;background:#f8fafc!important}
+.sian-ores #mCafe24Order .totalPay{border-top:1px solid #e6eaf0!important;margin-top:6px!important;padding:12px 0 0!important;background:none!important}
+.sian-ores #mCafe24Order .txtEm{color:var(--s-navy)!important;font-weight:800}
+.sian-ores #mCafe24Order .btnNormal.mini{border:1px solid var(--s-navy)!important;color:var(--s-navy)!important;border-radius:8px!important;background:#fff!important;font-weight:700}
+@media (max-width:760px){.sian-ores #mCafe24Order{padding:0 12px 30px!important}.sian-ores #mCafe24Order .pannelArea .contents{padding:4px 14px 12px!important}}
+
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
 .sian-on #contents .titleArea h2,.sian-on #contents .titleArea h1{color:var(--s-navy)!important;font-weight:800!important;letter-spacing:-.02em}
