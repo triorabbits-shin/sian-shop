@@ -427,7 +427,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .hb .br{will-change:transform;backface-visibility:hidden;transform:translateZ(0)}
 .hb .sl{contain:layout paint}
 
-/* 장바구니 */
+﻿/* 장바구니 */
 #sian-cart-head,#sian-cart-head *{box-sizing:border-box}
 #sian-cart-head{font:14px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--s-text);max-width:1240px;margin:0 auto;padding:0 20px;text-align:left}
 #sian-cart-head{padding-top:24px}
@@ -550,7 +550,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .sian-myo .xans-myshop-orderhistoryhead{border:1px solid var(--s-line);border-radius:14px;background:#f8fafc;padding:16px 18px 10px;margin-bottom:20px}
 .sian-myo .xans-myshop-orderhistoryhead .txtList{font-size:12.5px;color:var(--s-sub)}
 .sian-myo .orderList .order{border:1px solid var(--s-line)!important;border-radius:14px;overflow:hidden;margin:0 0 16px!important;background:#fff;position:relative}
-.sian-myo .orderList .order>*{border-top:0!important}.sian-myo .orderList .order>.order__number{margin:0!important}.sian-myo .orderList .order>.ec-base-button:empty,.sian-myo .orderList .order>.ec-base-button:not(:has(*:not(.displaynone))){display:none!important}
+.sian-myo .orderList .order>*{border-top:0!important}.sian-myo .orderList .order>.order__number{margin:0!important}.sian-myo .orderList .order>.ec-base-button{margin:0!important}
 .sian-myo .order .description{margin:0!important}.sian-myo .order .thumbnail{margin:0 14px 0 0!important}.sian-myo .order .prdFoot:not(:has(a:not(.displaynone a))){display:none}
 .sian-myo .order__number{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;background:#f6f8fc!important;padding:14px 120px 14px 18px!important;border-bottom:1px solid var(--s-line)!important;font-size:14px}
 .sian-myo .order__number .date{font-weight:800;color:var(--s-navy)}
