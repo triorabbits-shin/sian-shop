@@ -788,6 +788,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .sian-ores #mCafe24Order .btnNormal.mini{border:1px solid var(--s-navy)!important;color:var(--s-navy)!important;border-radius:8px!important;background:#fff!important;font-weight:700}
 @media (max-width:760px){.sian-ores #mCafe24Order{padding:0 12px 30px!important}.sian-ores #mCafe24Order .pannelArea .contents{padding:4px 14px 12px!important}}
 .sian-ores #mCafe24Order .methodDetail{margin:0 0 8px;line-height:1.7}.sian-ores #mCafe24Order .methodDetail b.s-amt{color:var(--s-red);font-size:16px}
+.sian-ores #mCafe24Order .s-smsbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:4px 0 12px;padding:10px 12px;border:1px solid #e3e8ef;border-radius:10px;background:#f8fafc}.s-smsbox label{font-size:13px;font-weight:700;color:var(--s-navy);margin-right:4px}.s-smsbox input{height:34px;width:150px;border:1px solid #cfd6e0;border-radius:8px;padding:0 10px;font:inherit}.s-smsbox button{height:34px;padding:0 14px;border:0;border-radius:8px;background:var(--s-navy);color:#fff;font:700 13px inherit;cursor:pointer}.s-smsbox small{flex-basis:100%;color:var(--s-sub);font-size:12px}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
