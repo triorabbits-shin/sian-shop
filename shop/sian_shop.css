@@ -730,6 +730,8 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-pwbox .ec-base-table.typeWrite{padding-bottom:6px!important}
 /* 주문서 추가입력(주문확인정보)은 skin7이 채우는 숨은 칸(2026-12-16) */
 #ec-jigsaw-area-additionalInput{display:none!important}
+/* 주문완료·주문상세의 '추가입력/추가정보'(같은 칸, 관리자 확인용)도 손님에게 숨김(2026-12-18 사용자 지시) */
+.pannelArea:has(.xans-order-ordadd),.ec-base-fold:has(.xans-myshop-ordadd),.xans-order-ordadd,.xans-myshop-ordadd{display:none!important}
 
 /* 네이버페이 주문목적 옵션(2026-12-17): 줄의 목적 표시, 목적 창 안내, 적용됨 안내. 카페24 원래 옵션 글자는 우리 줄에 안 씀 */
 .sc-pur{color:#03a94d;font-weight:700}
