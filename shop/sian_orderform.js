@@ -6,7 +6,7 @@
    - 결제 실패·취소로 돌아오면(30분 안, 같은 상품) 적은 내용을 되살리고 안내 줄을 보임
    - 후불결제 (후불 = 회원만, 무통장 입금만, 학교/기관명·담당자·전화·메일 필수 + 개인정보 동의, 출고 후 30일 안 입금)
    - 유해화학물질·환각물질(2026-12-10 사용자 지시로 같게): 사업자만 구매, 주문서에서 본인인증(성인) + 사업자등록증 제출을 둘 다 해야 결제(2026-12-12 사용자 지시) -> 등록증 확인 전 출고 안 함. 담기는 목록에서 바로
-   - 결과는 주문 메시지(직접 입력)에 [본인인증] [구매목적] [구매자확인] [결제] [구매정보] 줄로 저장(모두 255자 안) -> 관리자 주문 상세 */
+   - 결과는 주문서 추가항목 구매목적 | 본인인증(성인) | 사업자 | 사업자등록증 칸(2026-12-18), 나머지 [결제] [구매정보] [점검]은 주문확인정보 칸 -> 관리자 주문 상세 */
 (function () {
   if (window.SIAN_ORDER) return; window.SIAN_ORDER = 1;
   var ST = { purpose: '', pay: '', consent: false, hz: 0, hal: 0, auth: '', adult: 0, biz: '', member: false, post: {} }, PAYLABEL = null;
@@ -162,8 +162,8 @@
         var r = reason();
         if (r) { e.preventDefault(); e.stopImmediatePropagation(); var t = document.getElementById(r[1]); if (t) t.scrollIntoView({ block: 'center' }); return; }
         try {   // 결제 직전 기록 확인(2026-12-17): 목적·본인인증 줄이 주문확인정보에 실제로 들어갔는지, 아니면 한 번 다시 쓰고 그래도 없으면 [점검]에 남김(주문은 막지 않음)
-          var ie2 = infoEl(), need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1]] : []);
-          if (ie2) need.forEach(function (n) { if (n[1] && ie2.value.indexOf('[' + n[0] + ']') < 0) { if (n[0] === '구매목적') msgLine('구매목적', ST.purpose + ' (고지 확인)'); if (ie2.value.indexOf('[' + n[0] + ']') < 0) failNote(n[0] + ' 기록 실패'); } });
+          var need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1], ['등록증', 1]] : []);
+          if (infoEl()) need.forEach(function (n) { if (n[1] && !hasLine(n[0])) { if (n[0] === '구매목적') msgLine('구매목적', ST.purpose + ' (고지 확인)'); if (!hasLine(n[0])) failNote(n[0] + ' 기록 실패'); } });
         } catch (x) { console.error('sian order', x); }
         try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, biz: ST.bizv || null, hz: ST.hz, hal: ST.hal, t: Date.now() }));
           sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when, up: !!(document.getElementById('s-auth') || {}).sianUp })); } catch (x) { }
@@ -180,8 +180,18 @@
   // 수집 정보 처리 실패를 주문확인정보 [점검] 줄에 남김(2026-12-17 사용자 지시) -> 관리자메뉴 '주문 확인 필요'에 보임. 주문은 막지 않음
   var FAILS = [];
   function failNote(x) { try { if (FAILS.indexOf(x) < 0) FAILS.push(x); msgLine('점검', FAILS.join(', ')); } catch (e) { console.error('sian order', e); } }
-  function infoEl() { return document.querySelector('input[name^="oa_content[1|"]'); }
+  // 2026-12-18 사용자 지시: 관리자 주문 상세에서 읽기 쉽게 항목을 나눔(카페24 주문서 추가항목 이름으로 찾음). 칸이 없으면 예전처럼 주문확인정보에 [태그]
+  var FIELD = { '구매목적': '구매목적', '본인인증': '본인인증(성인)', '구매자확인': '사업자', '등록증': '사업자등록증' };
+  function fieldEl(label) {
+    return [].filter.call(document.querySelectorAll('input[name^="oa_content["]'), function (e) {
+      var tr = e.closest('tr'), th = tr && tr.querySelector('th'); return th && th.textContent.replace(/\s|\*/g, '') === label;
+    })[0] || null;
+  }
+  function infoEl() { return fieldEl('주문확인정보') || document.querySelector('input[name^="oa_content[1|"]'); }
+  function hasLine(tag) { var f = FIELD[tag] && fieldEl(FIELD[tag]); if (f) return !!f.value; var ie = infoEl(); return !!ie && ie.value.indexOf('[' + tag + ']') >= 0; }
   function msgLine(tag, line) {
+    var fe = FIELD[tag] && fieldEl(FIELD[tag]);
+    if (fe) { fe.value = line || ''; fe.dispatchEvent(new Event('change', { bubbles: true })); return; }
     var ie = infoEl();
     if (ie) {
       var parts = (ie.value.match(/\[[^\]]+\][^\[]*/g) || []).map(function (s) { return s.trim(); }).filter(function (l) { return l && l.indexOf('[' + tag + ']') !== 0; });
@@ -312,8 +322,9 @@
       var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.when = wh; ST.bizv = v.err ? null : { name: v.name, no: v.no }; ST.biz = v.err ? '' : !wh ? 'when' : wh === 'now' && !box.sianUp ? 'up' : 'ok'; box.querySelector('.s-bnow').hidden = wh !== 'now'; ST.bizerr = v.err || '';
       A.classList.toggle('ok', !!ST.adult); Z.classList.toggle('ok', ST.biz === 'ok');
       ST.auth = ST.adult && ST.biz === 'ok' ? 'later' : '';   // later = 등록증 확인 뒤 출고
-      msgLine('본인인증', ST.auth ? '대기 — 성인인증 ' + stamp(ST.adult) + ' · 등록증 ' + (wh === 'now' ? '게시판 제출함' : '주문완료 후 제출') + ' · 유해화학물질 ' + cnt + '개' : '');
-      msgLine('구매자확인', ST.auth ? [v.name, v.no].join(' | ') : '');   // 상호(성명) | 사업자번호 -> admin_ledger.py가 읽음(주소 = 배송지, 용도 = 주문 목적)
+      msgLine('본인인증', ST.auth ? '완료 ' + stamp(ST.adult) + ' (유해화학물질 ' + cnt + '개)' : '');
+      msgLine('구매자확인', ST.auth ? v.name + ' / ' + v.no : '');   // 상호(성명) / 사업자번호 -> admin_ledger.py가 읽음(주소 = 배송지, 용도 = 주문 목적)
+      msgLine('등록증', ST.auth ? (wh === 'now' ? '게시판에 제출함' : '주문완료 후 제출 예정') + ' — 확인 전' : '');   // 확인 전 = 등록증 확인 뒤 출고 -> admin_notify.py 인증대기 알림
       applyLock();
     };
     box.sianAdult = function (t) { ST.adult = t; an.textContent = '✓ 완료 ' + stamp(t); A.querySelector('button').hidden = true; sync(); };
