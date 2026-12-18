@@ -358,7 +358,7 @@
     var tx = document.body.innerText || '', pk = L.pay || (/네이버\s*페이/.test(tx) ? 'np' : /무통장/.test(tx) ? 'cash' : /가상계좌/.test(tx) ? 'icash' : /계좌이체/.test(tx) ? 'tcash' : /카드/.test(tx) ? 'card' : ''), wait = pk === 'cash' || pk === 'icash', post = pk === 'post', hz = L.hz || L.hal;
     var psys = pk === 'psys', step = [[post || !pk ? '주문 접수' : psys ? '청구서 결제 대기' : wait ? '입금 대기' : '결제 완료', wait || psys ? 'w' : 'y']]; if (L.auth === 'later') step.push([L.when === 'now' ? '사업자등록증 확인 중' : '사업자등록증 제출 필요', L.when === 'now' ? '' : 'w']); step.push(['출고', ''], ['배송 완료', '']); if (post) step.push(['출고 후 ' + PERIOD + '일 안에 입금', '']);
     // 2026-12-18 사용자 지시: 단계 줄 바로 아래 4칸 요약이 단계와 짝처럼 보여 헷갈림 -> 손님이 할 일은 '해 주실 일' 상자로 묶어 눈에 띄게, 주문 정보는 그 아래 목록으로
-    var todo = [], bank = (tx.match(/([가-힣A-Z]+은행)\s*[:：]?\s*(\d[\d-]{7,}\d)/) || []), amt = (tx.match(/(?:최종\s*결제\s*금액|총\s*결제\s*금액|결제\s*예정\s*금액)\s*([\d,]+)\s*원/) || [])[1];
+    var todo = [], bank = (tx.match(/([가-힣A-Z]+은행)\s*[:：]?\s*(\d[\d-]{7,}\d)/) || []), amt = (tx.match(/(?:최종\s*|총\s*)?결제\s*(?:예정\s*)?금액\s*([\d,]+)\s*원/) || [])[1];
     if (wait) todo.push(['입금', (amt ? '<b>' + esc(amt) + '원</b>을 ' : '') + (bank[1] ? '<b>' + esc(bank[1] + ' ' + bank[2]) + '</b>(예금주 주식회사 세마리토끼센츄리)로 ' : '주문 정보의 계좌로 ') + '입금해 주세요. 입금이 확인되면 다음 단계로 넘어갑니다.']);
     if (psys) todo.push(['청구서 결제', '주문서에 적은 휴대폰(문자)과 메일로 결제 청구서를 보냅니다. 청구서의 링크에서 연구비카드로 결제하면 출고합니다.']);
     if ((L.auth === 'later' && L.when !== 'now') || post) todo.push(['사업자등록증 제출', '사업자등록증(고유번호증)을 확인한 뒤 출고합니다. 아래에서 보내 주세요.' + S.bizdoc(no, L.biz || { name: (L.post || {}).org || '' })]);
