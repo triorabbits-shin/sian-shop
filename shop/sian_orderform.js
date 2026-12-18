@@ -212,7 +212,7 @@
     ta.value = lines.join('\n'); ta.dispatchEvent(new Event('change', { bubbles: true }));
   }
   // 결제수단: 우리 이름 | 설명 | 결제 단추 글. 카페24 원래 선택칸은 payRadio가 찾음
-  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '네이버페이로 결제하기'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
+  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '네이버페이로 결제하기'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
   function payRadio(k) {
     return [].filter.call(document.querySelectorAll('input[name=addr_paymethod]'), function (r) {
       if (k === 'np') { var l = r.id && document.querySelector('label[for="' + r.id + '"]'); return /naver|npay/i.test(r.value) || /네이버\s*페이/.test(l && l.textContent || ''); }
@@ -250,12 +250,16 @@
     var bankOpt = [].slice.call(document.querySelectorAll('#bankaccount option')).filter(function (o) { return o.value && !/선택/.test(o.text) && /\d/.test(o.text); });
     var bankTxt = bankOpt.map(function (o) { return o.text; }).join(' / ') || '주문서의 무통장입금 계좌';
     var box = document.createElement('div'); box.id = 's-pay'; box.className = 's-pay';
-    var KS = ['card', 'psys', 'np', 'tcash', 'cash', 'icash', 'post'].filter(function (k) { return k === 'np' || payRadio(k); });
+    // 배치(사용자 지시 2026-12-18): 1줄 = 네이버페이 | 신용카드 | 무통장입금(3등분, 크게), 2줄 = 학교/기관 후불 | 연구비카드전용(PSYS) | 가상계좌 | 계좌이체(4등분). 기본 선택 = 네이버페이
+    var has = function (k) { return k === 'np' || payRadio(k); };
+    var opt = function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<span class="s-nlogo"><i>N</i>pay</span>' : '') + '<span class="s-pnm">' + y[0] + '</span>' + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; };
+    var R1 = ['np', 'card', 'cash'].filter(has), R2 = ['post', 'psys', 'icash', 'tcash'].filter(has);
     box.innerHTML = '<h2>결제수단 <em>필수</em></h2>' +
-      '<div class="s-pk s-pk3">' + KS.map(function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<i>N</i>' : '') + y[0] + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; }).join('') + '</div>' +
+      '<div class="s-pk s-pk3 s-pr1" style="--n:' + R1.length + '">' + R1.map(opt).join('') + '</div>' +
+      (R2.length ? '<div class="s-pk s-pk3 s-pr2" style="--n:' + R2.length + '">' + R2.map(opt).join('') + '</div>' : '') +
       '<div class="s-pdt" hidden></div><p class="s-bi-n s-npn" hidden>결제하기를 누르면 네이버페이 창이 열립니다. 배송지는 이 주문서에 적은 주소를 그대로 씁니다.</p>' +
       '<div class="s-now">' +
-      '<p class="s-bi-n s-cdo">법인카드는 할부가 되지 않습니다. 연구비카드는 \'연구비카드\'를 골라 주세요.</p>' +
+      '<p class="s-bi-n s-cdo">법인카드는 할부가 되지 않습니다. 연구비카드는 \'연구비카드전용(PSYS)\'을 골라 주세요.</p>' +
       '<div class="s-pinfo s-psys" hidden><b>연구비카드 결제 안내</b><ul><li>주문이 접수되면 주문서에 적은 <b>휴대폰(문자)과 메일</b>로 결제 청구서를 보냅니다.</li><li>청구서의 링크에서 연구비카드로 결제하면 주문이 확정되고 출고합니다.</li><li>연구비 시스템(RCMS 등) 증빙용 카드 매출전표는 결제 후 청구서 화면에서 받을 수 있습니다.</li></ul></div></div>' +
       '<div class="s-post" hidden>' +
       (ST.member ? '' : '<div class="s-postlogin">학교/기관 후불결제는 <b>회원만</b> 이용할 수 있습니다. <a href="' + P + '/member/login.html?returnUrl=' + encodeURIComponent(location.pathname + location.search) + '">로그인</a> · <a href="' + P + '/member/agreement.html">회원가입</a></div>') +
@@ -299,6 +303,7 @@
       applyLock();
     }
     box.addEventListener('change', sync); box.addEventListener('input', sync);
+    var dnp = box.querySelector('[name=s_pay][value=np]'); if (dnp && payRadio('np') && !ST.pay) { dnp.checked = true; sync(); }   // 기본 = 네이버페이(승인된 경우만)
   }
 
   /* 유해·환각물질은 사업자만 구매(개인 불가), 주문할 때 본인인증(성인) + 사업자등록증 제출(사용자 지시 2026-12-12). 등록증은 지금 또는 주문완료 후(같은 날 변경), 둘 다 채워야 결제가 열림.

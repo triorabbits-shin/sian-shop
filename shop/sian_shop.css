@@ -711,7 +711,15 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 /* 결제 재설계: 결제수단 한 상자 | 확인 목록 | 결제완료 (2026-12-14, 네이버페이 결제형 기준) */
 .sian-o2 #ec-jigsaw-area-paymethod.s-pmoff,.s-pmoff{display:none!important}
 #mCafe24Order .s-pay [hidden],#mCafe24Order .s-auth [hidden]{display:none!important}
-#s-pay .s-pk3{grid-template-columns:repeat(4,minmax(0,1fr))}
+#s-pay .s-pk3{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+#s-pay .s-pr1{gap:12px;margin-bottom:10px}
+#s-pay .s-pr1 label{min-height:84px;justify-content:center}
+#s-pay .s-pr1 b{font-size:18px!important}
+#s-pay .s-pr2 b{font-size:14px!important}
+#s-pay .s-pr2 small{font-size:11.5px}
+#s-pay .s-nlogo{display:inline-flex;align-items:center;gap:3px;background:#03c75a;color:#fff;border-radius:6px;padding:2px 7px 2px 3px;font:900 14px/20px Arial,sans-serif;letter-spacing:-.2px}
+#s-pay .s-pk3 .s-nlogo i{width:18px;height:18px;border-radius:4px;background:#fff;color:#03c75a;font:900 13px/18px Arial,sans-serif;text-align:center}
+#s-pay .s-pr1 .p-np{border-color:#03c75a}
 #s-pay .s-pk3 b{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px}
 #s-pay .s-pk3 i{width:20px;height:20px;border-radius:5px;background:#03c75a;color:#fff;font:900 13px/20px Arial,sans-serif;text-align:center}
 #s-pay .s-pk3 u{font-size:11px;font-weight:700;text-decoration:none;color:#b45309;background:#fff4e5;border-radius:5px;padding:1px 6px}
@@ -732,7 +740,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-odone dl.s-oinfo{display:block;margin:0 0 18px;padding:12px 18px;border:1px solid #e3e8ef;border-radius:10px;background:#f8fafc;text-align:left}.s-oinfo dt.s-oih{font-size:13px;font-weight:800;color:var(--s-navy);margin-bottom:4px}
 .s-oinfo div{display:flex;gap:12px;padding:4px 0;font-size:13.5px}.s-oinfo div dt{flex:none;width:110px;color:var(--s-sub)}.s-oinfo dd{margin:0;font-weight:700;color:var(--s-text)}
 .s-odone p{display:flex;justify-content:center;gap:10px;margin:0 0 12px}.s-odone p a{border:1px solid var(--s-navy);border-radius:10px;padding:10px 22px;font-weight:700;color:var(--s-navy)!important;text-decoration:none}.s-odone p a:first-child{background:var(--s-navy);color:#fff!important}.s-odone small{font-size:12.5px;color:var(--s-sub)}
-@media (max-width:760px){#s-pay .s-pk3{grid-template-columns:repeat(2,minmax(0,1fr))}.sian-o2 #s-pay .s-pk3 label{padding:11px!important;grid-template-columns:20px minmax(0,1fr)!important;gap:2px 6px!important}#s-pay .s-pk3 b{font-size:14px;flex-wrap:wrap;white-space:normal;gap:2px 5px}.s-odone{padding:22px 12px 18px}.s-odone>strong{font-size:20px}.s-odone li{font-size:12px}.s-todo{padding:14px 14px 4px}.s-oinfo div dt{width:96px}}
+@media (max-width:760px){#s-pay .s-pr2{grid-template-columns:repeat(2,minmax(0,1fr))}#s-pay .s-pr1{gap:6px}#s-pay .s-pr1 label{min-height:70px}#s-pay .s-pr1 b{font-size:14px!important}#s-pay .s-pr1 small{display:none}.sian-o2 #s-pay .s-pk3 label{padding:11px!important;grid-template-columns:20px minmax(0,1fr)!important;gap:2px 6px!important}#s-pay .s-pk3 b{font-size:14px;flex-wrap:wrap;white-space:normal;gap:2px 5px}.s-odone{padding:22px 12px 18px}.s-odone>strong{font-size:20px}.s-odone li{font-size:12px}.s-todo{padding:14px 14px 4px}.s-oinfo div dt{width:96px}}
 /* 카드선택·할부기간 칸 사이 간격 줄임(사용자 지시 2026-12-15 '아래 위가 너무 떨어져 있다'): 빈 .cardMethod 여백 없앰, 칸 위아래 여백 줄임 */
 #s-pay .s-pdt #ec-order-payment-directpay-card-form th{padding-top:12px!important;padding-bottom:4px!important;vertical-align:top}
 #s-pay .s-pdt #ec-order-payment-directpay-card-form td{padding-top:4px!important;padding-bottom:4px!important}
