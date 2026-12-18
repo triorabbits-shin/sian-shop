@@ -212,7 +212,7 @@
     ta.value = lines.join('\n'); ta.dispatchEvent(new Event('change', { bubbles: true }));
   }
   // 결제수단: 우리 이름 | 설명 | 결제 단추 글. 카페24 원래 선택칸은 payRadio가 찾음
-  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '<span class="s-npb"><i>N</i>pay</span> 결제'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
+  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '<span class="s-npb" role="img" aria-label="N pay"></span> 결제'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
   function payRadio(k) {
     return [].filter.call(document.querySelectorAll('input[name=addr_paymethod]'), function (r) {
       if (k === 'np') { var l = r.id && document.querySelector('label[for="' + r.id + '"]'); return /naver|npay/i.test(r.value) || /네이버\s*페이/.test(l && l.textContent || ''); }
@@ -252,7 +252,7 @@
     var box = document.createElement('div'); box.id = 's-pay'; box.className = 's-pay';
     // 배치(사용자 지시 2026-12-18): 1줄 = 네이버페이 | 신용카드 | 무통장입금(3등분, 크게), 2줄 = 학교/기관 후불 | 연구비카드전용(PSYS) | 가상계좌 | 계좌이체(4등분). 기본 선택 = 네이버페이
     var has = function (k) { return k === 'np' || payRadio(k); };
-    var opt = function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<span class="s-nlogo"><i>N</i>pay</span>' : '') + '<span class="s-pnm">' + y[0] + '</span>' + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; };
+    var opt = function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<span class="s-nlogo" role="img" aria-label="N pay"></span>' : '') + '<span class="s-pnm">' + y[0] + '</span>' + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; };
     var R1 = ['np', 'card', 'cash'].filter(has), R2 = ['post', 'psys', 'icash', 'tcash'].filter(has);
     box.innerHTML = '<h2>결제수단 <em>필수</em></h2>' +
       '<div class="s-pk s-pk3 s-pr1" style="--n:' + R1.length + '">' + R1.map(opt).join('') + '</div>' +

@@ -717,18 +717,12 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #s-pay .s-pr1 b{font-size:18px!important}
 #s-pay .s-pr2 b{font-size:14px!important}
 #s-pay .s-pr2 small{font-size:11.5px}
-#s-pay .s-nlogo{display:inline-flex;align-items:center;gap:3px;background:#03c75a;color:#fff;border-radius:6px;padding:2px 7px 2px 3px;font:900 14px/20px Arial,sans-serif;letter-spacing:-.2px}
-#s-pay .s-pk3 .s-nlogo i{width:18px;height:18px;border-radius:4px;background:#fff;color:#03c75a;font:900 13px/18px Arial,sans-serif;text-align:center}
 #s-pay .s-pr1 .p-np{border-color:#03c75a}
 #s-pay .s-pk3 b{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px}
 #s-pay .s-pk3 i{width:20px;height:20px;border-radius:5px;background:#03c75a;color:#fff;font:900 13px/20px Arial,sans-serif;text-align:center}
 #s-pay .s-pk3 u{font-size:11px;font-weight:700;text-decoration:none;color:#b45309;background:#fff4e5;border-radius:5px;padding:1px 6px}
 #s-pay .s-pk3 .p-np.on{border-color:#03a94d;background:#f0fbf5;box-shadow:inset 0 0 0 1px #03a94d}
 #s-pay .s-pdt{border-top:1px solid #f0f2f5;padding-top:4px;margin-bottom:6px}#s-pay .s-pdt .ec-base-table,#s-pay .s-pdt .segment,#s-pay .s-pdt .ec-paymethod-input-detail{margin:0!important;border:0!important;background:none!important}
-#sian-osum #btn_payment.s-np{background:#03c75a!important;border-color:#03c75a!important;color:#000!important;display:flex!important;align-items:center;justify-content:center;gap:6px;font-size:18px!important;font-weight:800!important}
-#btn_payment .s-npb{display:inline-flex;align-items:center;gap:3px;font:900 21px/1 Arial,Helvetica,sans-serif;letter-spacing:-.5px;color:#000}
-#btn_payment .s-npb i{display:inline-block;width:20px;height:20px;border-radius:50%;background:#000;color:#03c75a;font:900 13px/20px Arial,sans-serif;text-align:center;font-style:normal}
-#s-pay .s-nlogo{background:#03c75a!important;color:#000!important}#s-pay .s-pk3 .s-nlogo i{background:#000!important;color:#03c75a!important;border-radius:50%!important}
 #sian-osum .sc-ck2{margin:14px 0 0;padding:6px 12px;border-radius:10px;background:#f6f8fc}
 #sian-osum .sc-ck2 button{display:flex;justify-content:space-between;width:100%;padding:4px 0;border:0;background:none;font-size:13px;color:#4a5566;text-align:left}#sian-osum .sc-ck2 b{color:var(--s-red)}#sian-osum .sc-ck2 .y b{color:var(--s-green)}
 #sian-cart .sc-mt b,#sian-cart-head .sc-if .hzb b{font-weight:700;color:var(--s-red)}   /* 유해화학물질 안내의 중요 문구(2026-12-17) */
@@ -799,6 +793,11 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .sian-ores #mCafe24Order .btnNormal.mini{border:1px solid var(--s-navy)!important;color:var(--s-navy)!important;border-radius:8px!important;background:#fff!important;font-weight:700}
 @media (max-width:760px){.sian-ores #mCafe24Order{padding:0 12px 30px!important}.sian-ores #mCafe24Order .pannelArea .contents{padding:4px 14px 12px!important}}
 .sian-ores #mCafe24Order .methodDetail{margin:0 0 8px;line-height:1.7}.sian-ores #mCafe24Order .methodDetail b.s-amt{color:var(--s-red);font-size:16px}
+
+/* 네이버페이 표시(2026-12-18): 네이버가 배포하는 공식 단추 그림(img.pay.naver.net npay_sp_payment.png, 'N pay 구매' 스프라이트)에서 'N pay' 부분만 보이게 잘라 씀(그림·색은 그대로), 단추 색은 네이버 단추 CSS(button2.css)의 btn_green 값 */
+#sian-osum #btn_payment.s-np{background:#00de5a!important;border-color:#00c851!important;color:#000!important;display:flex!important;align-items:center;justify-content:center;gap:7px;font-size:18px!important;font-weight:800!important}
+#btn_payment .s-npb{display:inline-block;width:56px;height:20px;background:url(https://img.pay.naver.net/static/images/button/2023_10_diff/npay_sp_payment.png) no-repeat 0 -13px/88px auto}
+#s-pay .s-nlogo{display:inline-block;width:52px;height:22px;box-sizing:content-box;padding:3px 7px;border-radius:6px;background:#00de5a url(https://img.pay.naver.net/static/images/button/2023_10_diff/npay_sp_payment.png) no-repeat 7px -9px/76px auto}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
