@@ -371,6 +371,16 @@
       (info.length ? '<dl class="s-oinfo"><dt class="s-oih">주문 정보</dt>' + info.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' : '') +
       '<p><a href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문조회') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
     h0.innerHTML = html; h0.querySelector('.s-odone').innerHTML = done;
+    // 아래 카페24 '결제수단' 칸: 계좌가 두 번 나오고 입금 금액이 없음 -> 계좌 한 번 + 입금 금액 + 입금자명(2026-12-18 사용자 지시)
+    try {
+      var pd = [].filter.call(document.querySelectorAll('#mCafe24Order .pannelArea'), function (p) { var t = p.querySelector('.title h2'); return t && /결제수단/.test(t.textContent); })[0], td = pd && pd.querySelector('td'), md = td && td.querySelector('.methodDetail');
+      if (wait && md && bank[1]) {
+        var who = (md.textContent.match(/입금자\s*[:：]\s*([^,\n]+)/) || [])[1] || '';
+        [].slice.call(td.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+        md.innerHTML = '<b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (예금주 주식회사 세마리토끼센츄리)<br>입금 금액 <b class="s-amt">' + esc(amt || '') + '원</b>' + (who ? ' · 입금자명 ' + esc(who.trim()) : '');
+        if (!amt) md.innerHTML = md.innerHTML.replace(/<br>입금 금액 <b class="s-amt">원<\/b>( · )?/, '<br>');
+      }
+    } catch (e) { }
     var fr = document.getElementById('frm_order_result'), sh = document.getElementById('sian-head');   // 주문 완료는 #contents가 없음 -> 주문 결과 양식 앞(머리글 아래)
     if (fr) fr.parentNode.insertBefore(h0, fr); else if (sh) sh.parentNode.insertBefore(h0, sh.nextSibling); else c0.insertBefore(h0, c0.firstChild);
     try { sessionStorage.removeItem('sian_last_order'); sessionStorage.removeItem('sian_try'); } catch (e) { }
