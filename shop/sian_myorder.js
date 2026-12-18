@@ -24,7 +24,12 @@
     return w;
   }
   // 주문할 때 적은 것(주문 메시지 [구매자확인] 상호 | 번호)을 주문상세에서 읽어 미리 채움
-  function bizVals(c) { var m = (c.innerText || '').match(/\[구매자확인\] *([^|\n]+?) \| (\d{3}-\d\d-\d{5})/); return m ? { name: m[1], no: m[2] } : {}; }
+  // 2026-12-18: 추가정보 칸은 손님 화면에서 숨김(innerText에 안 나옴) -> textContent로 읽음. 새 '사업자' 칸(상호 / 번호)과 예전 [구매자확인] 상호 | 번호 둘 다
+  function bizVals(c) {
+    var t = '', rows = document.querySelectorAll('.xans-myshop-ordadd tr');
+    [].forEach.call(rows, function (r) { var th = r.querySelector('th'), td = r.querySelector('td'); if (th && td) t += (th.textContent.trim() === '사업자' ? '[구매자확인] ' : '') + td.textContent.trim() + '\n'; });
+    var m = (t || c.innerText || '').match(/\[구매자확인\] *([^|\/\n]+?) *[|\/] *(\d{3}-\d\d-\d{5})/); return m ? { name: m[1], no: m[2] } : {};
+  }
   function run() {
     var S = window.SIAN; if (!S || !S.bizdoc) return setTimeout(run, 80);
     var c = document.getElementById('contents') || document.body;
@@ -54,20 +59,31 @@
       }
       return;
     }
-    // 주문내역 목록: 주문번호마다 작은 '등록증 제출' 링크
-    var seen = {};
-    [].slice.call(c.querySelectorAll('a[href*="order_id="], .number, td')).forEach(function (el) {
-      var m = (el.getAttribute && (el.getAttribute('href') || '').match(/order_id=([0-9-]+)/)) || (el.innerText || '').match(RE);
-      var no = m && m[1]; if (!no || seen[no] || el.children.length > 3) return; seen[no] = 1;
-      var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
-      a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(상호·사업자번호 + 첨부 안내)으로(2026-12-14)
-      var hold = el.tagName === 'A' ? el.parentNode : el; hold.appendChild(document.createElement('br')); hold.appendChild(a);
-      hold.appendChild(docBtns(no));
+    // 주문내역 목록: 주문마다 상태 표시 + '사업자등록증 제출'·견적서·거래명세서 단추. 2026-12-18 사용자 지시로 장바구니·주문서와 같은 카드 모양(sian-myo, CSS는 sian_basket.css)
+    document.documentElement.classList.add('sian-myo');
+    var seen = {}, orders = [].slice.call(c.querySelectorAll('.orderList .order'));
+    orders.forEach(function (od) {
+      var a0 = od.querySelector('.order__number a[href*="order_id="]') || od.querySelector('a[href*="order_id="]'), m = a0 && (a0.getAttribute('href') || '').match(/order_id=([0-9-]+)/) || (od.innerText || '').match(RE);
+      var no = m && m[1]; if (!no || seen[no]) return; seen[no] = 1;
+      var head = od.querySelector('.order__number') || a0.parentNode, st = ((od.querySelector('.txtStatus') || {}).textContent || '').trim();
+      [].slice.call(head.querySelectorAll('br')).forEach(function (b) { b.remove(); });
+      if (st) { var bd = document.createElement('em'); bd.className = 's-ost' + (/취소|반품|교환/.test(st) ? ' x' : /완료|확정/.test(st) ? ' y' : ''); bd.textContent = st; head.insertBefore(bd, head.firstChild); }
+      var row = document.createElement('div'); row.className = 's-oact';
+      if (!/취소/.test(st)) {   // 취소된 주문은 등록증 제출 단추를 빼고 문서 단추만
+        var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
+        a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(상호·사업자번호 + 첨부 안내)으로(2026-12-14)
+        row.appendChild(a);
+      }
+      row.appendChild(docBtns(no)); head.appendChild(row);
+    });
+    if (!orders.length) [].slice.call(c.querySelectorAll('a[href*="order_id="]')).forEach(function (el) {   // 목록 모양이 다른 경우(예전 방식): 링크 옆에 단추
+      var m = (el.getAttribute('href') || '').match(/order_id=([0-9-]+)/), no = m && m[1]; if (!no || seen[no]) return; seen[no] = 1;
+      el.parentNode.appendChild(docBtns(no));
     });
     if (Object.keys(seen).length) {
       var n = document.createElement('div'); n.className = 's-cnote';
-      n.innerHTML = '<b>사업자등록증(고유번호증) 제출</b>후불결제·유해화학물질 주문은 주문번호 옆 <b>사업자등록증 제출</b>을 눌러 상호 · 사업자번호 · 주소 · 구매용도를 확인하고 등록증을 보내 주세요.';
-      c.insertBefore(n, c.firstChild);
+      n.innerHTML = '<b>사업자등록증(고유번호증) 제출</b>후불결제·유해화학물질 주문은 <b>사업자등록증 제출</b>을 눌러 상호 · 사업자번호를 확인하고 등록증을 보내 주세요. 등록증을 확인한 뒤 출고합니다.';
+      var ta = c.querySelector('.myshopArea .titleArea'); if (ta) ta.parentNode.insertBefore(n, ta.nextSibling); else c.insertBefore(n, c.firstChild);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
