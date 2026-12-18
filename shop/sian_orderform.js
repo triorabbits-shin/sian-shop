@@ -212,7 +212,7 @@
     ta.value = lines.join('\n'); ta.dispatchEvent(new Event('change', { bubbles: true }));
   }
   // 결제수단: 우리 이름 | 설명 | 결제 단추 글. 카페24 원래 선택칸은 payRadio가 찾음
-  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '네이버페이로 결제하기'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
+  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '<span class="s-npb"><i>N</i>pay</span> 결제'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
   function payRadio(k) {
     return [].filter.call(document.querySelectorAll('input[name=addr_paymethod]'), function (r) {
       if (k === 'np') { var l = r.id && document.querySelector('label[for="' + r.id + '"]'); return /naver|npay/i.test(r.value) || /네이버\s*페이/.test(l && l.textContent || ''); }
