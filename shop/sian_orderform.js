@@ -163,6 +163,7 @@
         var r = reason();
         if (r) { e.preventDefault(); e.stopImmediatePropagation(); var t = document.getElementById(r[1]); if (t) t.scrollIntoView({ block: 'center' }); return; }
         try {   // 결제 직전 기록 확인(2026-12-17): 목적·본인인증 줄이 주문확인정보에 실제로 들어갔는지, 아니면 한 번 다시 쓰고 그래도 없으면 [점검]에 남김(주문은 막지 않음)
+          if (!(ST.hz || ST.hal)) ['본인인증', '구매자확인', '등록증'].forEach(function (t) { if (fieldEl(FIELD[t])) msgLine(t, '불필요'); });   // 일반 주문은 빈칸 대신 '불필요'(2026-12-18 사용자 지시, 따로 나눈 칸만)
           var need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1], ['등록증', 1]] : []);
           if (infoEl()) need.forEach(function (n) { if (n[1] && !hasLine(n[0])) { if (n[0] === '구매목적') msgLine('구매목적', ST.purpose + ' (고지 확인)'); if (!hasLine(n[0])) failNote(n[0] + ' 기록 실패'); } });
         } catch (x) { console.error('sian order', x); }
