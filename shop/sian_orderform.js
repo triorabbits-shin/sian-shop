@@ -112,9 +112,10 @@
     var val = function (i) { var e = document.getElementById(i); return !!(e && String(e.value).trim()); }, on = function (i) { var e = document.getElementById(i); return !e || !e.offsetParent || e.checked; };
     var draw = function () {
       var X = [['배송지', val('rname') && val('raddr1') && val('rphone2_2') && val('rphone2_3'), 'mCafe24Order'], ['주문 목적', !!ST.purpose, 's-purpose']];
-      if (ST.hz || ST.hal) X.push(['본인인증(성인)', !!ST.adult, 's-auth'], ['사업자등록증', ST.biz === 'ok', 's-auth']);
+      if (ST.hz || ST.hal) X.push(['본인인증(성인)', !!ST.adult, 's-auth'], ['사업자등록증', ST.biz === 'ok', 's-auth',   // 무엇이 빠졌는지 적음(2026-12-18 '주문완료 후 제출'을 골라도 '필요'로만 보여 헷갈림)
+        ST.biz === 'ok' ? (ST.when === 'now' ? '완료' : '완료(나중 제출)') : ST.biz === 'when' ? '제출 시점 선택' : ST.biz === 'up' ? '파일 올리기' : '상호·번호 입력']);
       X.push(['결제수단', !!ST.pay && (reason() || [])[1] !== 's-pay', 's-pay'], ['약관 동의', on('mallAgree') && on('personAgree'), 'ec-jigsaw-area-agreement']);
-      var h = X.map(function (x) { return '<li class="' + (x[1] ? 'y' : '') + '"><button type="button" data-to="' + x[2] + '">' + x[0] + '<b>' + (x[1] ? '완료' : '필요') + '</b></button></li>'; }).join('');
+      var h = X.map(function (x) { return '<li class="' + (x[1] ? 'y' : '') + '"><button type="button" data-to="' + x[2] + '">' + x[0] + '<b>' + (x[3] || (x[1] ? '완료' : '필요')) + '</b></button></li>'; }).join('');
       if (h !== last) { last = h; u.innerHTML = h; }
     };
     u.addEventListener('click', function (e) { var t = e.target.closest('[data-to]'), to = t && document.getElementById(t.dataset.to); if (to) to.scrollIntoView({ behavior: 'smooth', block: to.id === 'mCafe24Order' ? 'start' : 'center' }); });
