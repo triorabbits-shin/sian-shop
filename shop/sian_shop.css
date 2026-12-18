@@ -562,7 +562,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .sian-myo .s-oact .s-docs{margin:0!important}
 .sian-myo .order .btnDetail{position:absolute;top:16px;right:18px;font-weight:700;color:var(--s-navy)!important}
 .sian-myo .order .ec-base-prdInfo{border:0!important;padding:4px 18px 12px!important;margin:0!important}
-.sian-myo .order .prdBox{padding:12px 0!important;border:0!important;display:flex;align-items:flex-start;gap:14px}.sian-myo .order .prdBox .thumbnail{position:static!important;float:none!important}.sian-myo .order .prdBox .description{padding:0!important;min-height:0!important}
+.sian-myo .order .prdBox{padding:12px 0!important;border:0!important;display:flex;align-items:flex-start;gap:14px}.sian-myo .order .prdBox .thumbnail{position:static!important;float:none!important;width:auto!important;flex:none}.sian-myo .order .prdBox .description{padding:0!important;min-height:0!important}
 .sian-myo .order .prdBox .thumbnail img{width:72px!important;height:72px!important;object-fit:contain;border:1px solid var(--s-line);border-radius:10px;background:#fff}
 .sian-myo .order .prdName a{font-weight:700;color:var(--s-text)!important}
 .sian-myo .order .prdFoot{border-top:1px dashed var(--s-line)!important;padding:10px 0 0!important}
