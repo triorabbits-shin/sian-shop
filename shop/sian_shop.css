@@ -798,6 +798,8 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #sian-osum #btn_payment.s-np{background:#00de5a!important;border-color:#00c851!important;color:#000!important;display:flex!important;align-items:center;justify-content:center;gap:7px;font-size:18px!important;font-weight:800!important}
 #btn_payment .s-npb{display:inline-block;flex:none;width:56px;height:20px;background:url(https://img.pay.naver.net/static/images/button/2023_10_diff/npay_sp_payment.png) no-repeat 0 -13px/88px auto}
 #s-pay .s-nlogo{display:inline-block;flex:none;width:50px;min-width:50px;height:22px;box-sizing:content-box;padding:3px 0 3px 6px;border-radius:6px;background:#00de5a url(https://img.pay.naver.net/static/images/button/2023_10_diff/npay_sp_payment.png) no-repeat 6px -9px/76px auto}
+/* 주문완료 본문 15px(사용자 지시 2026-12-19: 주문완료 화면만) — 카페24 주문 상품 줄·배송 묶음 제목·주문번호 */
+html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span,html.sian-ores #mCafe24Order .title h3,html.sian-ores .s-odone>span{font-size:15px!important}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
