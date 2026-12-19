@@ -41,8 +41,7 @@
       box2.innerHTML = '<div class="s-cnote"><b>학교/기관 후불결제 · 유해화학물질 주문 안내</b>후불결제 주문과 유해화학물질 주문(사업자만 구매 가능)은 사업자등록증(고유번호증)을 받은 뒤 출고합니다. ' +
         '세금계산서는 배송완료 후 이 화면의 <b>세금계산서 신청</b>으로 신청하면 발행됩니다(무통장 등 현금 결제만).</div>';
       box.innerHTML = S.bizdoc(no, bizVals(c));
-      c.insertBefore(box, c.firstChild);
-      var area = c.querySelector('.myshopArea') || c; area.appendChild(box2);
+      var area = c.querySelector('.myshopArea') || c; area.insertBefore(box, area.firstChild); area.appendChild(box2);   // 등록증 칸도 주문상세 본문 줄에 맞춤(2026-12-19 사용자 지시)
       if (no) box2.insertBefore(docBtns(no, document), box2.firstChild);
       if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
       // 세금계산서 신청(사용자 지시 2026-11-26: 고객이 주문내역에서 단추를 눌러 발행) — 카페24 원래 '세금계산서 신청' 단추를 대신 눌러 줌
