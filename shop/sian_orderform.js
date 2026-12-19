@@ -212,7 +212,7 @@
     ta.value = lines.join('\n'); ta.dispatchEvent(new Event('change', { bubbles: true }));
   }
   // 결제수단: 우리 이름 | 설명 | 결제 단추 글. 카페24 원래 선택칸은 payRadio가 찾음
-  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '<span class="s-npb" role="img" aria-label="N pay"></span> 결제'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'] };
+  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '<span class="s-npb" role="img" aria-label="N pay"></span> 결제'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 회원 전용', '후불로 주문하기'], cell: ['휴대폰 결제', '통신사 요금에 합산', '휴대폰으로 결제하기'] };   // cell = 카페24 휴대폰 결제(카페24에서 켜야 칸이 보임, 2026-12-19 사용자 지시)
   function payRadio(k) {
     return [].filter.call(document.querySelectorAll('input[name=addr_paymethod]'), function (r) {
       if (k === 'np') { var l = r.id && document.querySelector('label[for="' + r.id + '"]'); return /naver|npay/i.test(r.value) || /네이버\s*페이/.test(l && l.textContent || ''); }
@@ -253,7 +253,7 @@
     // 배치(사용자 지시 2026-12-18): 1줄 = 네이버페이 | 신용카드 | 무통장입금(3등분, 크게), 2줄 = 학교/기관 후불 | 연구비카드전용(PSYS) | 가상계좌 | 계좌이체(4등분). 기본 선택 = 네이버페이
     var has = function (k) { return k === 'np' || payRadio(k); };
     var opt = function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<span class="s-nlogo" role="img" aria-label="N pay"></span>' : '') + '<span class="s-pnm">' + y[0] + '</span>' + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; };
-    var R1 = ['np', 'card', 'cash'].filter(has), R2 = ['post', 'psys', 'icash', 'tcash'].filter(has);
+    var R1 = ['np', 'card', 'cash'].filter(has), R2 = ['post', 'psys', 'icash', 'tcash', 'cell'].filter(has);
     box.innerHTML = '<h2>결제수단 <em>필수</em></h2>' +
       '<div class="s-pk s-pk3 s-pr1" style="--n:' + R1.length + '">' + R1.map(opt).join('') + '</div>' +
       (R2.length ? '<div class="s-pk s-pk3 s-pr2" style="--n:' + R2.length + '">' + R2.map(opt).join('') + '</div>' : '') +
@@ -362,7 +362,7 @@
     var html = '<div class="s-ct"><h1>주문 완료</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li><b>02</b>주문서 작성</li><li class="on"><b>03</b>주문 완료</li></ol></div>' +
       '<div class="s-odone"></div>';
     // 결제수단: 주문서에서 고른 값, 없으면(다른 창에서 돌아옴) 카페24 결과 화면 글자로
-    var tx = document.body.innerText || '', pk = L.pay || (/네이버\s*페이/.test(tx) ? 'np' : /무통장/.test(tx) ? 'cash' : /가상계좌/.test(tx) ? 'icash' : /계좌이체/.test(tx) ? 'tcash' : /카드/.test(tx) ? 'card' : ''), wait = pk === 'cash' || pk === 'icash', post = pk === 'post', hz = L.hz || L.hal;
+    var tx = document.body.innerText || '', pk = L.pay || (/네이버\s*페이/.test(tx) ? 'np' : /무통장/.test(tx) ? 'cash' : /가상계좌/.test(tx) ? 'icash' : /계좌이체/.test(tx) ? 'tcash' : /휴대폰\s*결제/.test(tx) ? 'cell' : /카드/.test(tx) ? 'card' : ''), wait = pk === 'cash' || pk === 'icash', post = pk === 'post', hz = L.hz || L.hal;
     var psys = pk === 'psys', step = [[post || !pk ? '주문 접수' : psys ? '청구서 결제 대기' : wait ? '입금 대기' : '결제 완료', wait || psys ? 'w' : 'y']]; if (L.auth === 'later') step.push([L.when === 'now' ? '사업자등록증 확인 중' : '사업자등록증 제출 필요', L.when === 'now' ? '' : 'w']); step.push(['출고', ''], ['배송 완료', '']); if (post) step.push(['출고 후 ' + PERIOD + '일 안에 입금', '']);
     // 2026-12-18 사용자 지시: 단계 줄 바로 아래 4칸 요약이 단계와 짝처럼 보여 헷갈림 -> 손님이 할 일은 '해 주실 일' 상자로 묶어 눈에 띄게, 주문 정보는 그 아래 목록으로
     var todo = [], bank = (tx.match(/([가-힣A-Z]+은행)\s*[:：]?\s*(\d[\d-]{7,}\d)/) || []), amt = (tx.match(/(?:최종\s*|총\s*)?결제\s*(?:예정\s*)?금액\s*([\d,]+)\s*원/) || [])[1];
