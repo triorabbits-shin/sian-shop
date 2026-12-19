@@ -850,7 +850,7 @@
      주문할 때 적은 상호·사업자번호·휴대폰을 주문상세(이 창을 연 화면)에서 읽어 빈 칸만 채움 */
   function taxPop() {
     if (!/\/issue\/tax\.html/.test(location.pathname)) return;
-    var st = document.createElement('style'); st.textContent = '#taxForm,#taxForm>div,#taxForm .content{width:auto!important;max-width:100%!important;box-sizing:border-box}'; document.head.appendChild(st);
+    var st = document.createElement('style'); st.textContent = 'body#popup{width:auto!important;min-width:0!important}#taxForm,#taxForm>div,#taxForm .content{width:auto!important;max-width:100%!important;box-sizing:border-box}'; document.head.appendChild(st);
     [].forEach.call(document.querySelectorAll('.ec-base-help li'), function (li) { if (/팩스/.test(li.textContent)) li.innerHTML = '사업자등록증은 주문내역의 <b>사업자등록증 제출</b>로 올려 주세요(이미 냈으면 다시 내지 않아도 됩니다).'; });
     var od = null; try { od = window.opener && window.opener.document; } catch (e) { }
     if (!od) return;
