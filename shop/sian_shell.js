@@ -846,7 +846,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice); else notice();
   var cssOk = false, domOk = document.readyState !== 'loading', done = false;
-  function go() { if (!done && cssOk && domOk) { done = true; if (location.hash === '#sian-frame') return; head(); } }   // CSS가 들어온 뒤 머리글을 넣음(꾸밈 없는 머리글이 잠깐 보이지 않게)
+  function go() { if (!done && cssOk && domOk) { done = true; if (location.hash === '#sian-frame' || /\/issue\/|popup/i.test(location.pathname)) return; head(); } }   // 세금계산서 신청 등 카페24 팝업 창에는 머리글·검색바를 넣지 않음(2026-12-19 사용자 지적)   // CSS가 들어온 뒤 머리글을 넣음(꾸밈 없는 머리글이 잠깐 보이지 않게)
   css.onload = function () { cssOk = true; go(); }; css.onerror = function () { cssOk = true; go(); };
   setTimeout(function () { cssOk = true; go(); }, 2500);
   if (!domOk) document.addEventListener('DOMContentLoaded', function () { domOk = true; go(); }); else go();
