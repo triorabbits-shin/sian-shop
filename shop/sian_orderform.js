@@ -366,7 +366,10 @@
     var psys = pk === 'psys', step = [[post || !pk ? '주문 접수' : psys ? '청구서 결제 대기' : wait ? '입금 대기' : '결제 완료', wait || psys ? 'w' : 'y']]; if (L.auth === 'later') step.push([L.when === 'now' ? '사업자등록증 확인 중' : '사업자등록증 제출 필요', L.when === 'now' ? '' : 'w']); step.push(['출고', ''], ['배송 완료', '']); if (post) step.push(['출고 후 ' + PERIOD + '일 안에 입금', '']);
     // 2026-12-18 사용자 지시: 단계 줄 바로 아래 4칸 요약이 단계와 짝처럼 보여 헷갈림 -> 손님이 할 일은 '해 주실 일' 상자로 묶어 눈에 띄게, 주문 정보는 그 아래 목록으로
     var todo = [], bank = (tx.match(/([가-힣A-Z]+은행)\s*[:：]?\s*(\d[\d-]{7,}\d)/) || []), amt = (tx.match(/(?:최종\s*|총\s*)?결제\s*(?:예정\s*)?금액\s*([\d,]+)\s*원/) || [])[1];
-    if (wait) todo.push(['입금', (amt ? '<b>' + esc(amt) + '원</b>을 ' : '') + (bank[1] ? '<b>' + esc(bank[1] + ' ' + bank[2]) + '</b>(예금주 주식회사 세마리토끼센츄리)로 ' : '주문 정보의 계좌로 ') + '입금해 주세요. 입금이 확인되면 다음 단계로 넘어갑니다.']);
+    // 가상계좌는 주문마다 새로 발급되는 계좌라 무통장입금(우리 계좌)과 헷갈리지 않게 '가상계좌'·입금 기한을 적음(2026-12-19 사용자 지시). 가상계좌 예금주는 확인 못 해 적지 않음
+    var vdue = pk === 'icash' ? ((tx.match(/(20\d\d년\s*\d+월\s*\d+일(?:\s*\([^)]*\))?)\s*까지/) || [])[1] || '') : '';
+    var acct = bank[1] ? (pk === 'icash' ? '가상계좌 <b>' + esc(bank[1] + ' ' + bank[2]) + '</b>(이 주문 전용)' : '무통장입금 계좌 <b>' + esc(bank[1] + ' ' + bank[2]) + '</b>(예금주 주식회사 세마리토끼센츄리)') : '';
+    if (wait) todo.push(['입금', (amt ? '<b>' + esc(amt) + '원</b>을 ' : '') + (acct ? acct + '로 ' : '주문 정보의 계좌로 ') + (vdue ? '<b>' + esc(vdue) + '까지</b> ' : '') + '입금해 주세요. ' + (vdue ? '기한이 지나면 주문이 자동 취소됩니다. ' : '') + '입금이 확인되면 다음 단계로 넘어갑니다.']);
     if (psys) todo.push(['청구서 결제', '주문서에 적은 휴대폰(문자)과 메일로 결제 청구서를 보냅니다. 청구서의 링크에서 연구비카드로 결제하면 출고합니다.']);
     if ((L.auth === 'later' && L.when !== 'now') || post) todo.push(['사업자등록증 제출', '사업자등록증(고유번호증)을 확인한 뒤 출고합니다. 아래에서 보내 주세요.' + S.bizdoc(no, L.biz || { name: (L.post || {}).org || '' })]);
     if (post) { var p = L.post || {}; todo.push(['출고 후 ' + PERIOD + '일 안에 입금', esc(p.org || '') + ' · 담당 ' + esc(p.name || '') + '<br>담당자 전화(문자)와 메일(' + esc(p.mail || '') + ')로 안내를 보냅니다. 상품을 받은 뒤 <b>출고일로부터 ' + PERIOD + '일 안에</b> 무통장입금해 주세요. 세금계산서는 배송완료 후 주문내역에서 신청하면 발행됩니다.']); }
@@ -383,7 +386,7 @@
       if (wait && md && bank[1]) {
         var who = (md.textContent.match(/입금자\s*[:：]\s*([^,\n]+)/) || [])[1] || '';
         [].slice.call(td.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
-        md.innerHTML = '<b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (예금주 주식회사 세마리토끼센츄리)<br>입금 금액 <b class="s-amt">' + esc(amt || '') + '원</b>' + (who ? ' · 입금자명 ' + esc(who.trim()) : '');
+        md.innerHTML = (pk === 'icash' ? '<b class="s-pmn">가상계좌</b> <b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (이 주문 전용 계좌)' : '<b class="s-pmn">무통장입금</b> <b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (예금주 주식회사 세마리토끼센츄리)') + '<br>입금 금액 <b class="s-amt">' + esc(amt || '') + '원</b>' + (vdue ? ' · 입금 기한 <b>' + esc(vdue) + '</b>까지(지나면 자동 취소)' : '') + (who ? ' · 입금자명 ' + esc(who.trim()) : '');
         if (!amt) md.innerHTML = md.innerHTML.replace(/<br>입금 금액 <b class="s-amt">원<\/b>( · )?/, '<br>');
       }
     } catch (e) { }
