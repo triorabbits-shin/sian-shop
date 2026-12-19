@@ -76,7 +76,8 @@
         // 결제수단 줄(사용자 지시 2026-12-19: 주문내역에서도 결제방법 확인): 주문상세의 '결제수단' 칸을 읽어 수단 · 계좌 · 입금 기한
         var pth = [].filter.call(d.querySelectorAll('th'), function (x) { return x.textContent.trim() === '결제수단'; })[0], ptd = pth && pth.parentNode.querySelector('td');
         if (ptd) {
-          var pt = ptd.textContent.replace(/\s+/g, ' ').trim(), pm = (pt.match(/^[^ :]+/) || [''])[0], acc = pt.match(/계좌번호 *: *(\S+?은행|\S+?뱅크) *(\d{8,16})/), due = pt.match(/(20\d\d년 *\d+월 *\d+일(?: *\([^)]*\))?)까지/);
+          var pt = ptd.textContent.replace(/\s+/g, ' ').trim(), pm = (pt.match(/^[^ :]+/) || [''])[0], acc = pt.match(/계좌번호 *: *(\S+?은행|\S+?뱅크) *(\d{8,16}?)(?=20\d\d년|\D|$)/), due = pt.match(/(20\d\d년 *\d+월 *\d+일(?: *\([^)]*\))?)까지/);
+          if (acc && /기업/.test(acc[1]) && /^\d{14}$/.test(acc[2])) acc[2] = acc[2].replace(/^(\d{3})(\d{6})(\d{2})(\d{3})$/, '$1-$2-$3-$4');   // 기업은행 3-6-2-3(토스 안내와 같게)
           var wait = /입금전|입금 ?대기/.test(st), pl = document.createElement('div'); pl.className = 's-opay';
           pl.innerHTML = '결제수단 <b>' + S.esc(pm) + '</b>' + (acc && wait ? ' · ' + S.esc(acc[1] + ' ' + acc[2]) + (pm === '가상계좌' ? '(이 주문 전용)' : '') : '') + (due && wait ? ' · <span class="w">' + S.esc(due[1]) + '까지 입금</span>(지나면 자동 취소)' : '');
           if (pm) head.appendChild(pl);
