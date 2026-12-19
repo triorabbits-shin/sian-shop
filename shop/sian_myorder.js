@@ -73,6 +73,14 @@
       // 등록증 제출 단추는 필요한 주문(유해화학물질 '확인 전' | 후불결제, 예전 [본인인증])에만, 취소된 주문은 뺌 -> 주문상세를 읽어 판단
       if (!/취소/.test(st)) fetch(S.P + '/myshop/order/detail.html?order_id=' + no, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
         var d = new DOMParser().parseFromString(h, 'text/html'), t = [].map.call(d.querySelectorAll('.xans-myshop-ordadd td'), function (x) { return x.textContent; }).join(' ');
+        // 결제수단 줄(사용자 지시 2026-12-19: 주문내역에서도 결제방법 확인): 주문상세의 '결제수단' 칸을 읽어 수단 · 계좌 · 입금 기한
+        var pth = [].filter.call(d.querySelectorAll('th'), function (x) { return x.textContent.trim() === '결제수단'; })[0], ptd = pth && pth.parentNode.querySelector('td');
+        if (ptd) {
+          var pt = ptd.textContent.replace(/\s+/g, ' ').trim(), pm = (pt.match(/^[^ :]+/) || [''])[0], acc = pt.match(/계좌번호 *: *(\S+?은행|\S+?뱅크) *(\d{8,16})/), due = pt.match(/(20\d\d년 *\d+월 *\d+일(?: *\([^)]*\))?)까지/);
+          var wait = /입금전|입금 ?대기/.test(st), pl = document.createElement('div'); pl.className = 's-opay';
+          pl.innerHTML = '결제수단 <b>' + S.esc(pm) + '</b>' + (acc && wait ? ' · ' + S.esc(acc[1] + ' ' + acc[2]) + (pm === '가상계좌' ? '(이 주문 전용)' : '') : '') + (due && wait ? ' · <span class="w">' + S.esc(due[1]) + '까지 입금</span>(지나면 자동 취소)' : '');
+          if (pm) head.appendChild(pl);
+        }
         if (!/확인 전|\[본인인증\]|후불결제/.test(t)) return;
         var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
         a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(상호·사업자번호 + 첨부 안내)으로(2026-12-14)

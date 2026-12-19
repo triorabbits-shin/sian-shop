@@ -800,6 +800,9 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 #s-pay .s-nlogo{display:inline-block;flex:none;width:50px;min-width:50px;height:22px;box-sizing:content-box;padding:3px 0 3px 6px;border-radius:6px;background:#00de5a url(https://img.pay.naver.net/static/images/button/2023_10_diff/npay_sp_payment.png) no-repeat 6px -9px/76px auto}
 /* 주문완료 본문 15px(사용자 지시 2026-12-19: 주문완료 화면만) — 카페24 주문 상품 줄·배송 묶음 제목·주문번호 */
 html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span,html.sian-ores #mCafe24Order .title h3,html.sian-ores .s-odone>span{font-size:15px!important}
+/* 주문완료 등록증 안내(2026-12-19) · 주문내역 결제수단 줄 */
+.s-td .s-bizgo{display:inline-block;margin:10px 0 0;height:34px;line-height:34px;padding:0 14px;border-radius:8px;background:var(--s-red);color:#fff!important;font-weight:700;font-size:14px;text-decoration:none}.s-td .s-guide{margin:12px 0 0;max-width:560px}.s-td .s-guide img{display:block;width:100%;border:1px solid #e3e8ef;border-radius:10px}.s-td .s-guide figcaption{font-size:12px;color:#8a94a3;margin-top:4px}
+.sian-myo .s-opay{flex-basis:100%;margin:4px 0 0;font-size:14px;color:#4a5566;word-break:keep-all}.sian-myo .s-opay b{color:var(--s-text)}.sian-myo .s-opay .w{color:var(--s-red);font-weight:700}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
