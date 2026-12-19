@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"49dabd30a8","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"40cd42f419","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"9bf50ac92b","shop/sian_orderform.js":"1bc9adb943","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"b4cec668bc","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"49dabd30a8","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"8223c29dc4","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"9bf50ac92b","shop/sian_orderform.js":"1bc9adb943","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"b4cec668bc","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -341,7 +341,7 @@
     var draw = function () { try { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); cap.querySelector('img').src = c.toDataURL(); } catch (e) { } };
     var newCap = function () { if (!im) return; im.onload = draw; w.BOARD.refresh_captcha('Write', ''); cap.querySelector('input').value = ''; };
     var showCap = function (m) {
-      cap.hidden = false; var ci = cap.querySelector('input'); ci.focus();
+      clearTimeout(tm); cap.hidden = false; var ci = cap.querySelector('input'); ci.focus();   // 보안문자 입력을 기다리는 동안은 시간 제한을 멈춤(2026-12-19)
       cap.onclick = function (e) {
         var k = e.target.dataset && e.target.dataset.cap; if (!k) return; e.preventDefault();
         if (k === 're') return newCap();
@@ -351,7 +351,7 @@
       ci.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); cap.querySelector('[data-cap=go]').click(); } };
       say(m || '그림의 글자를 입력하고 등록을 눌러 주세요.', !!m);
     };
-    var submit = function () { if (busy) return; say('올리는 중...'); w.BOARD_WRITE.form_submit('boardWriteForm'); };
+    var submit = function () { if (busy) return; say('올리는 중...'); clearTimeout(tm); tm = setTimeout(function () { if (!done) fail('응답이 없어 등록하지 못했습니다. 다시 올려 주세요.'); }, 90000); w.BOARD_WRITE.is_submitting = false; if (w.AUTOSAVE) w.AUTOSAVE.isSubmitting = false; w.BOARD_WRITE.form_submit('boardWriteForm'); };   // 카페24는 한 번 보내면 is_submitting을 켜 둔 채 화면 이동을 기다림 -> 보안문자 틀림 등으로 다시 보낼 때 '처리중입니다'로 막혀 매번 풀어 줌(2026-12-19)
     fr.onload = function () {
       if (w) return;   // 첫 화면만 씀
       try { w = fr.contentWindow; d = fr.contentDocument; } catch (e) { return fail(); }
