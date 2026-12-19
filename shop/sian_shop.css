@@ -805,6 +805,7 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 .sian-myo .s-opay{flex-basis:100%;margin:4px 0 0;font-size:14px;color:#4a5566;word-break:keep-all}.sian-myo .s-opay b{color:var(--s-text)}.sian-myo .s-opay .w{color:var(--s-red);font-weight:700}
 /* 주문상세 증빙 서류 칸(2026-12-19) */
 #sian-myorder-b.s-proof{margin:24px 0 32px;padding:6px 20px 8px;border:1px solid #e3e8ef;border-radius:12px;background:#fff;font:14px "Noto Sans KR",sans-serif}.s-proof h3{margin:12px 0 4px;font-size:15px;font-weight:800;color:var(--s-navy)}.s-proof .s-pr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #eef1f5}.s-proof .s-pr:first-of-type{border-top:0}.s-proof .s-pr b{display:block;font-size:14px;color:var(--s-text)}.s-proof .s-pr span,.s-proof .s-pr i{font-size:13px;color:#6b7684;font-style:normal;word-break:keep-all}.s-proof .s-pa{flex:none;display:flex;gap:6px}.s-proof .s-pbtn{display:inline-block;height:38px;line-height:36px;padding:0 16px;border:1px solid #d5dae1;border-radius:10px;background:#fff;color:#222!important;font:500 13px "Noto Sans KR",sans-serif;text-decoration:none;cursor:pointer}.s-proof .s-pbtn:hover{border-color:var(--s-navy)}
+.s-bizdoc .s-bwhy{display:block;margin:4px 0 2px;color:var(--s-red);font-weight:600}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}

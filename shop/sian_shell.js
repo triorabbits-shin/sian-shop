@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"5da26a4afd","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"63813f23fb","shop/sian_orderform.js":"7d0d1bdfaf","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"1a5437854b","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"5da26a4afd","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"b9a0b2cec4","shop/sian_orderform.js":"7d0d1bdfaf","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"0319458abb","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -271,7 +271,7 @@
   };
   window.SIAN.bizText = function (order, v) { return ['[사업자등록증] ' + (order ? '주문번호 ' + order : '주문 전'), '상호(성명): ' + v.name, '사업자번호(생년월일): ' + v.no].join('\n'); };
   window.SIAN.bizdoc = function (order, v) {
-    return '<div class="s-bizdoc s-bizf" id="s-bizdoc" data-order="' + esc(order || '') + '"><div><b>사업자등록증(고유번호증) 제출</b><span>' + (order ? '주문번호 <b>' + esc(order) + '</b> · ' : '') + '상호와 사업자번호를 적고 <b>사업자등록증 올리기</b>로 사진 또는 PDF를 올려 주세요(10MB 이하).</span></div>' +
+    return '<div class="s-bizdoc s-bizf" id="s-bizdoc" data-order="' + esc(order || '') + '"><div><b>사업자등록증(고유번호증) 제출</b>' + (v && v.why ? '<span class="s-bwhy">' + v.why + '</span>' : '') + '<span>' + (order ? '주문번호 <b>' + esc(order) + '</b> · ' : '') + '상호와 사업자번호를 적고 <b>사업자등록증 올리기</b>로 사진 또는 PDF를 올려 주세요(10MB 이하).</span></div>' +
       window.SIAN.bizForm(v) + '<div class="s-bfb">' + window.SIAN.bizUp() + '<em class="s-bfe"></em></div><small class="s-bfp">적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</small></div>';
   };
   /* 사업자등록증 올리기(사용자 지시 2026-12-15, 예전 문자·카카오톡·메일 단추 대신): 단추 하나로 파일을 고르면 그 자리에서 카페24 게시판 '사업자등록증 제출'(3001, 비밀글)에
