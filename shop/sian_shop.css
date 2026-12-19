@@ -733,7 +733,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-odone li.y{color:var(--s-green);font-weight:700}.s-odone li.y:before{background:var(--s-green)}.s-odone li.w{color:var(--s-red);font-weight:700}.s-odone li.w:before{background:var(--s-red)}
 .s-todo{border:2px solid var(--s-red);background:#fff7f6;border-radius:12px;padding:16px 20px 6px;margin:0 0 18px;text-align:left}.s-todo>b{display:block;color:var(--s-red);font-size:17px;font-weight:800;margin-bottom:4px}
 .s-td{display:flex;gap:12px;padding:12px 0;border-top:1px dashed #efc6c0}.s-td+.s-td{border-top:1px dashed #efc6c0}.s-td>i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--s-red);color:#fff;font:800 15px/26px "Noto Sans KR",sans-serif;text-align:center;font-style:normal}
-.s-td>div{flex:1;min-width:0}.s-td strong{display:block;font-size:15px;color:var(--s-text);margin-bottom:2px}.s-td span{font-size:15px;color:#4a5566}.s-td .s-bizdoc{margin:10px 0 4px;background:#fff}.s-td .s-bizdoc>div:first-child>b:first-child{display:none}
+.s-td>div{flex:1;min-width:0}.s-td strong{display:block;font-size:15px;color:var(--s-text);margin-bottom:2px}.s-td span{font-size:15px;color:#4a5566;word-break:keep-all;line-height:1.65}.s-td span small{display:block;font-size:14px;color:#6b7684;margin-top:2px}.s-td .s-bizdoc{margin:10px 0 4px;background:#fff}.s-td .s-bizdoc>div:first-child>b:first-child{display:none}
 .s-odone dl.s-oinfo{display:block;margin:0 0 18px;padding:12px 18px;border:1px solid #e3e8ef;border-radius:10px;background:#f8fafc;text-align:left}.s-oinfo dt.s-oih{font-size:15px;font-weight:800;color:var(--s-navy);margin-bottom:4px}
 .s-oinfo div{display:flex;gap:12px;padding:4px 0;font-size:15px}.s-oinfo div dt{flex:none;width:110px;color:var(--s-sub)}.s-oinfo dd{margin:0;font-weight:700;color:var(--s-text)}
 .s-odone p{display:flex;justify-content:center;gap:10px;margin:0 0 12px}.s-odone p a{border:1px solid var(--s-navy);border-radius:10px;padding:10px 22px;font-weight:700;color:var(--s-navy)!important;text-decoration:none}.s-odone p a:first-child{background:var(--s-navy);color:#fff!important}.s-odone small{font-size:12.5px;color:var(--s-sub)}
@@ -792,7 +792,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .sian-ores #mCafe24Order .txtEm{color:var(--s-navy)!important;font-weight:800}
 .sian-ores #mCafe24Order .btnNormal.mini{border:1px solid var(--s-navy)!important;color:var(--s-navy)!important;border-radius:8px!important;background:#fff!important;font-weight:700}
 @media (max-width:760px){.sian-ores #mCafe24Order{padding:0 12px 30px!important}.sian-ores #mCafe24Order .pannelArea .contents{padding:4px 14px 12px!important}}
-.sian-ores #mCafe24Order .methodDetail{margin:0 0 8px;line-height:1.7}.sian-ores #mCafe24Order .methodDetail b.s-amt{color:var(--s-red);font-size:16px}
+.sian-ores #mCafe24Order .methodDetail{margin:0 0 8px;line-height:1.7;word-break:keep-all}.sian-ores #mCafe24Order .methodDetail b.s-amt{color:var(--s-red);font-size:16px}
 
 /* 네이버페이 표시(2026-12-18): 네이버가 배포하는 공식 단추 그림(img.pay.naver.net npay_sp_payment.png, 'N pay 구매' 스프라이트)에서 'N pay' 부분만 보이게 잘라 씀(그림·색은 그대로), 단추 색은 네이버 단추 CSS(button2.css)의 btn_green 값 */
 #sian-osum #btn_payment.s-np{background:#00de5a!important;border-color:#00c851!important;color:#000!important;display:flex!important;align-items:center;justify-content:center;gap:7px;font-size:18px!important;font-weight:800!important}
