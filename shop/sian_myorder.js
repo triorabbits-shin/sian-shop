@@ -43,7 +43,7 @@
       box.innerHTML = S.bizdoc(no, bizVals(c));
       var area = c.querySelector('.myshopArea') || c; area.insertBefore(box, area.firstChild); var help = [].filter.call(c.querySelectorAll('.ec-base-help h3'), function (h) { return h.textContent.trim() === '이용안내'; })[0]; if (help) help.parentNode.parentNode.insertBefore(box2, help.parentNode); else area.appendChild(box2);   // 안내·세금계산서는 '이용안내' 위(2026-12-19)   // 등록증 칸도 주문상세 본문 줄에 맞춤(2026-12-19 사용자 지시)
       var stmt = [].filter.call(c.querySelectorAll('.ec-base-button a'), function (x) { return x.textContent.trim() === '거래명세서 인쇄'; })[0];   // 카페24 '거래명세서 인쇄' 대신 견적서·거래명세서 PDF 단추를 그 자리에(2026-12-19 사용자 지시)
-      if (no) { var db = docBtns(no, document); if (stmt) { db.style.margin = '0 0 0 6px'; stmt.parentNode.insertBefore(db, stmt); stmt.style.display = 'none'; } else box2.insertBefore(db, box2.firstChild); }
+      if (no) { var db = docBtns(no, document); if (stmt) { db.style.cssText = 'display:inline;margin:0'; [].forEach.call(db.querySelectorAll('button'), function (b) { b.style.cssText = ''; b.className = stmt.className; b.style.marginLeft = '4px'; }); stmt.parentNode.insertBefore(db, stmt); stmt.style.display = 'none'; } else box2.insertBefore(db, box2.firstChild); }
       if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
       // 세금계산서 신청(사용자 지시 2026-11-26: 고객이 주문내역에서 단추를 눌러 발행) — 카페24 원래 '세금계산서 신청' 단추를 대신 눌러 줌
       var taxBtn = [].slice.call(document.querySelectorAll('a[onclick*="issue/tax.html"]'))[0];
