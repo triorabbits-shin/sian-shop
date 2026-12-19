@@ -36,32 +36,36 @@
     if (/order\/detail/.test(location.pathname)) {   // 주문상세: 이 주문 하나
       var no = (location.search.match(/order_id=([0-9-]+)/) || [])[1] || ((c.innerText || '').match(RE) || [])[1] || '';
       var box = document.createElement('div'); box.id = 'sian-myorder';
-      // 2026-12-19 사용자 지시: 위에는 사업자등록증 제출만, 견적서·거래명세서·안내·세금계산서 신청은 주문상세 아래로
-      var box2 = document.createElement('div'); box2.id = 'sian-myorder-b'; box2.style.marginTop = '24px';
-      box2.innerHTML = '<div class="s-cnote"><b>학교/기관 후불결제 · 유해화학물질 주문 안내</b>후불결제 주문과 유해화학물질 주문(사업자만 구매 가능)은 사업자등록증(고유번호증)을 받은 뒤 출고합니다. ' +
-        '세금계산서는 배송완료 후 이 화면의 <b>세금계산서 신청</b>으로 신청하면 발행됩니다(무통장 등 현금 결제만).</div>';
       box.innerHTML = S.bizdoc(no, bizVals(c));
-      var area = c.querySelector('.myshopArea') || c; area.insertBefore(box, area.firstChild); var help = [].filter.call(c.querySelectorAll('.ec-base-help h3'), function (h) { return h.textContent.trim() === '이용안내'; })[0]; if (help) help.parentNode.parentNode.insertBefore(box2, help.parentNode); else area.appendChild(box2);   // 안내·세금계산서는 '이용안내' 위(2026-12-19)   // 등록증 칸도 주문상세 본문 줄에 맞춤(2026-12-19 사용자 지시)
-      var stmt = [].filter.call(c.querySelectorAll('.ec-base-button a'), function (x) { return x.textContent.trim() === '거래명세서 인쇄'; })[0];   // 카페24 '거래명세서 인쇄' 대신 견적서·거래명세서 PDF 단추를 그 자리에(2026-12-19 사용자 지시)
-      if (no) { var db = docBtns(no, document); if (stmt) { db.style.cssText = 'display:inline;margin:0'; [].forEach.call(db.querySelectorAll('button'), function (b) { b.style.cssText = ''; b.className = stmt.className; b.style.marginLeft = '4px'; }); stmt.parentNode.insertBefore(db, stmt); stmt.style.display = 'none'; } else box2.insertBefore(db, box2.firstChild); }
+      var area = c.querySelector('.myshopArea') || c; area.insertBefore(box, area.firstChild);   // 등록증 칸은 주문상세 본문 줄 맨 위(2026-12-19)
       if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
-      // 세금계산서 신청(사용자 지시 2026-11-26: 고객이 주문내역에서 단추를 눌러 발행) — 카페24 원래 '세금계산서 신청' 단추를 대신 눌러 줌
-      var taxBtn = [].slice.call(document.querySelectorAll('a[onclick*="issue/tax.html"]'))[0];
-      if (taxBtn) {
-        var tx = document.createElement('div'); tx.className = 's-bizdoc';
-        tx.innerHTML = '<div><b>세금계산서 발행 신청</b><span>무통장 등 현금 결제 주문은 아래 단추로 신청하면, 입금 확인·배송완료 후 전자 세금계산서가 발행됩니다(카드 결제는 카드 전표가 증빙). 사업자등록번호·상호·담당 메일을 적어 주세요.</span></div><a href="#none">세금계산서 신청</a>';
-        tx.querySelector('a').onclick = function (e) { e.preventDefault(); taxBtn.click(); };
-        box2.appendChild(tx);
-        // 이미 신청한 주문이면 '신청 완료'로 표시 (카페24가 두 번째 신청을 "전자세금계산서 신청이 이미 완료되었습니다"로 막음, 2026-11-26 확인)
-        var m = (taxBtn.getAttribute('onclick') || '').match(/'([^']*issue\/tax\.html[^']*)'/);
-        if (m) fetch(m[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
-          var rg = new DOMParser().parseFromString(h, 'text/html').querySelector('[name=company_regno]');   // 2026-12-19: 카페24가 '이미 완료' 없이 저장된 양식을 다시 보여 줌 -> 저장된 사업자번호가 있으면 신청 완료
-          if (/신청이 이미 완료/.test(h) || (rg && /\d{10}|\d{3}-\d\d-\d{5}/.test(rg.getAttribute('value') || ''))) {
-            var a = tx.querySelector('a'); a.outerHTML = '<span class="s-done">✓ 신청 완료</span>';
-            tx.querySelector('span').innerHTML = '세금계산서 신청이 접수되었습니다. 입금 확인·배송완료 후 약 1시간 뒤 전자 세금계산서가 발행되며, 발행되면 이 화면의 <b>세금계산서 인쇄</b>로 볼 수 있습니다.';
-          }
-        }).catch(function () { });
-      }
+      /* 증빙 서류 칸 하나로(2026-12-19 사용자 지시: 흩어진 단추·안내 정리). 카페24 단추 줄의 증빙 단추는 숨기고 여기서 대신 누름.
+         카페24가 주문 상태에 따라 보이게 하는 단추(.displaynone 아님)를 그대로 기준으로 씀: 세금계산서 신청이 보이면 신청 전, 인쇄가 보이면 신청함 */
+      var cb = {}; [].forEach.call(c.querySelectorAll('.ec-base-button a'), function (x) {
+        var k = x.textContent.trim(); if (!/^(현금영수증 신청|현금영수증전표 인쇄|세금계산서 신청|세금계산서 인쇄|거래명세서 인쇄|카드매출전표 인쇄)$/.test(k)) return;
+        if (!x.closest('.displaynone') && !/displaynone/.test(x.className)) cb[k] = x;
+        x.style.display = 'none';
+      });
+      var pv = document.createElement('div'); pv.id = 'sian-myorder-b'; pv.className = 's-proof';
+      var rowH = function (name, sub, right) { return '<div class="s-pr"><div><b>' + name + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div><div class="s-pa">' + right + '</div></div>'; };
+      var btn = function (k, t) { return '<a href="#" class="s-pbtn" data-k="' + k + '">' + t + '</a>'; };
+      var h = '<h3>증빙 서류</h3>' + rowH('견적서', '', '<span data-doc="est"></span>') + rowH('거래명세서', '', '<span data-doc="stmt"></span>');
+      if (cb['세금계산서 신청']) h += rowH('세금계산서', '현금 결제 주문 · 사업자등록번호·상호·담당 메일을 적어 신청', btn('세금계산서 신청', '신청하기'));
+      else if (cb['세금계산서 인쇄']) h += rowH('세금계산서', '<i data-tax>신청 완료 · 확인 중…</i>', '<span data-taxbtn></span>');
+      if (cb['현금영수증 신청'] || cb['현금영수증전표 인쇄']) h += rowH('현금영수증', '현금 결제 주문 · 세금계산서와 둘 중 하나만 발행', cb['현금영수증전표 인쇄'] ? btn('현금영수증전표 인쇄', '인쇄') : btn('현금영수증 신청', '신청하기'));
+      if (cb['카드매출전표 인쇄']) h += rowH('카드매출전표', '카드 결제 주문은 카드매출전표가 증빙입니다(세금계산서 발행 안 됨)', btn('카드매출전표 인쇄', '인쇄'));
+      pv.innerHTML = h;
+      var help = [].filter.call(c.querySelectorAll('.ec-base-help h3'), function (x) { return x.textContent.trim() === '이용안내'; })[0];
+      if (help) help.parentNode.parentNode.insertBefore(pv, help.parentNode); else area.appendChild(pv);
+      if (no) { var db = docBtns(no, document); [].forEach.call(db.querySelectorAll('button'), function (x, i) { x.style.cssText = ''; x.className = 's-pbtn'; x.textContent = 'PDF 받기'; pv.querySelector('[data-doc="' + (i ? 'stmt' : 'est') + '"]').appendChild(x); }); }
+      [].forEach.call(pv.querySelectorAll('a[data-k]'), function (x) { x.onclick = function (e) { e.preventDefault(); var o = cb[x.getAttribute('data-k')]; if (o) o.click(); }; });
+      // 세금계산서 신청 뒤: 인쇄 화면이 "신청이 이미 완료 … 관리자의 인증처리 후 이메일로 발송"을 내면 아직 발행 전, 아니면 발행됨 -> [인쇄]
+      var tp = cb['세금계산서 인쇄'], tm = tp && (tp.getAttribute('onclick') || '').match(/'([^']*print\/tax\.html[^']*)'/);
+      if (tm) fetch(tm[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
+        var i = pv.querySelector('[data-tax]'); if (!i) return;
+        if (/신청이 이미 완료|인증처리/.test(t)) i.textContent = '신청 완료 · 관리자가 확인해 발행하면 담당 메일로 보내 드립니다';
+        else { i.textContent = '발행 완료 · 담당 메일로도 보냈습니다'; pv.querySelector('[data-taxbtn]').innerHTML = btn('세금계산서 인쇄', '인쇄'); pv.querySelector('[data-taxbtn] a').onclick = function (e) { e.preventDefault(); tp.click(); }; }
+      }).catch(function () { });
       return;
     }
     // 주문내역 목록: 주문마다 상태 표시 + '사업자등록증 제출'·견적서·거래명세서 단추. 2026-12-18 사용자 지시로 장바구니·주문서와 같은 카드 모양(sian-myo, CSS는 sian_basket.css)
