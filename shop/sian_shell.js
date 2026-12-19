@@ -846,7 +846,22 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice); else notice();
   var cssOk = false, domOk = document.readyState !== 'loading', done = false;
-  function go() { if (!done && cssOk && domOk) { done = true; if (location.hash === '#sian-frame' || /\/issue\/|popup/i.test(location.pathname)) return; head(); } }   // 세금계산서 신청 등 카페24 팝업 창에는 머리글·검색바를 넣지 않음(2026-12-19 사용자 지적)   // CSS가 들어온 뒤 머리글을 넣음(꾸밈 없는 머리글이 잠깐 보이지 않게)
+  /* 세금계산서 신청 팝업(카페24 myshop/order/issue/tax.html, 2026-12-19 사용자 지시: 점검): 창 폭에 맞춤 | 빈 팩스 번호 안내 대신 등록증 제출 안내 |
+     주문할 때 적은 상호·사업자번호·휴대폰을 주문상세(이 창을 연 화면)에서 읽어 빈 칸만 채움 */
+  function taxPop() {
+    if (!/\/issue\/tax\.html/.test(location.pathname)) return;
+    var st = document.createElement('style'); st.textContent = '#taxForm,#taxForm>div,#taxForm .content{width:auto!important;max-width:100%!important;box-sizing:border-box}'; document.head.appendChild(st);
+    [].forEach.call(document.querySelectorAll('.ec-base-help li'), function (li) { if (/팩스/.test(li.textContent)) li.innerHTML = '사업자등록증은 주문내역의 <b>사업자등록증 제출</b>로 올려 주세요(이미 냈으면 다시 내지 않아도 됩니다).'; });
+    var od = null; try { od = window.opener && window.opener.document; } catch (e) { }
+    if (!od) return;
+    var t = '';
+    [].forEach.call(od.querySelectorAll('.xans-myshop-ordadd tr'), function (r) { var th = r.querySelector('th'), td = r.querySelector('td'); if (th && td) t += th.textContent.trim() + ' ' + td.textContent.trim() + '\n'; });
+    var m = t.match(/(?:\[구매자확인\]|사업자) *([^|\/\n]+?) *[|\/] *(\d{3}-?\d\d-?\d{5})/), ph = ((od.body.textContent || '').match(/01[016789]-?\d{3,4}-?\d{4}/) || [])[0];
+    var put = function (n, v) { var e = document.querySelector('[name="' + n + '"]'); if (e && !e.value && v) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
+    if (m) { put('company_name', m[1].trim()); put('company_regno', m[2].replace(/-/g, '')); if (/㈜|주식회사|\(주\)|법인/.test(m[1])) { var r = document.querySelector('[name=company_type][value=B]'); if (r && !document.querySelector('[name=company_type]:checked')) r.click(); } }
+    put('phone', ph);
+  }
+  function go() { if (!done && cssOk && domOk) { done = true; if (location.hash === '#sian-frame' || /\/issue\/|popup/i.test(location.pathname)) return taxPop(); head(); } }   // 세금계산서 신청 등 카페24 팝업 창에는 머리글·검색바를 넣지 않음(2026-12-19 사용자 지적)   // CSS가 들어온 뒤 머리글을 넣음(꾸밈 없는 머리글이 잠깐 보이지 않게)
   css.onload = function () { cssOk = true; go(); }; css.onerror = function () { cssOk = true; go(); };
   setTimeout(function () { cssOk = true; go(); }, 2500);
   if (!domOk) document.addEventListener('DOMContentLoaded', function () { domOk = true; go(); }); else go();
