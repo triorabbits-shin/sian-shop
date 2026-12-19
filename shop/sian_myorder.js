@@ -39,10 +39,9 @@
       // 제출 이유(2026-12-19 사용자 지시): 주문의 추가정보로 유해화학물질 | 후불결제를 가림
       var ad = [].map.call(c.querySelectorAll('.xans-myshop-ordadd td'), function (x) { return x.textContent; }).join(' '), bv = bizVals(c);
       bv.why = /후불결제/.test(ad) ? '학교/기관 후불결제 주문은 결제 청구서를 기관 앞으로 발행하기 위해 사업자등록증(고유번호증)이 필요합니다. 확인한 뒤 출고합니다.'
-        : /확인 전|\[본인인증\]|구매자확인/.test(ad) ? '유해화학물질은 사업자만 구매할 수 있어, 출고 전에 구매자(사업자) 확인을 위해 사업자등록증이 필요합니다. 확인한 뒤 출고합니다.'
-        : '유해화학물질 주문과 학교/기관 후불결제 주문은 사업자 확인을 위해 사업자등록증이 필요합니다(일반 시약만 주문했다면 내지 않아도 됩니다).';
-      box.innerHTML = S.bizdoc(no, bv);
-      var area = c.querySelector('.myshopArea') || c; area.insertBefore(box, area.firstChild);   // 등록증 칸은 주문상세 본문 줄 맨 위(2026-12-19)
+        : /확인 전|\[본인인증\]/.test(ad) ? '유해화학물질은 사업자만 구매할 수 있어, 출고 전에 구매자(사업자) 확인을 위해 사업자등록증이 필요합니다. 확인한 뒤 출고합니다.' : '';
+      var area = c.querySelector('.myshopArea') || c;
+      if (bv.why) { box.innerHTML = S.bizdoc(no, bv); area.insertBefore(box, area.firstChild); }   // 제출 칸은 필요한 주문(유해화학물질 확인 전 | 후불결제)에만, 주문내역 목록 단추와 같은 기준(2026-12-19 사용자 지시)   // 등록증 칸은 주문상세 본문 줄 맨 위(2026-12-19)
       if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
       /* 증빙 서류 칸 하나로(2026-12-19 사용자 지시: 흩어진 단추·안내 정리). 카페24 단추 줄의 증빙 단추는 숨기고 여기서 대신 누름.
          카페24가 주문 상태에 따라 보이게 하는 단추(.displaynone 아님)를 그대로 기준으로 씀: 세금계산서 신청이 보이면 신청 전, 인쇄가 보이면 신청함 */
