@@ -218,7 +218,7 @@ function draw() {
 (async () => {
   try {
     MANIFEST = await getJSON('manifest.json', true);
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'sian_detail.css?v=92ba2f7e8e'; document.head.appendChild(css);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'sian_detail.css?v=8d43f0221e'; document.head.appendChild(css);
     const pre = prefixOf(CODE), n = MANIFEST.shards.product[pre];
     if (!n) { ROOT.textContent = ''; return; }
     const prod = await getJSON(`product/${pre}_${String(shard(CODE, n)).padStart(2, '0')}.json`);
