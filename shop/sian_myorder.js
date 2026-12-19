@@ -36,10 +36,14 @@
     if (/order\/detail/.test(location.pathname)) {   // 주문상세: 이 주문 하나
       var no = (location.search.match(/order_id=([0-9-]+)/) || [])[1] || ((c.innerText || '').match(RE) || [])[1] || '';
       var box = document.createElement('div'); box.id = 'sian-myorder';
-      box.innerHTML = '<div class="s-cnote"><b>학교/기관 후불결제 · 유해화학물질 주문 안내</b>후불결제 주문과 유해화학물질 주문(사업자만 구매 가능)은 사업자등록증(고유번호증)을 받은 뒤 출고합니다. ' +
-        '세금계산서는 배송완료 후 이 화면의 <b>세금계산서 신청</b>으로 신청하면 발행됩니다(무통장 등 현금 결제만).</div>' + S.bizdoc(no, bizVals(c));
+      // 2026-12-19 사용자 지시: 위에는 사업자등록증 제출만, 견적서·거래명세서·안내·세금계산서 신청은 주문상세 아래로
+      var box2 = document.createElement('div'); box2.id = 'sian-myorder-b'; box2.style.marginTop = '24px';
+      box2.innerHTML = '<div class="s-cnote"><b>학교/기관 후불결제 · 유해화학물질 주문 안내</b>후불결제 주문과 유해화학물질 주문(사업자만 구매 가능)은 사업자등록증(고유번호증)을 받은 뒤 출고합니다. ' +
+        '세금계산서는 배송완료 후 이 화면의 <b>세금계산서 신청</b>으로 신청하면 발행됩니다(무통장 등 현금 결제만).</div>';
+      box.innerHTML = S.bizdoc(no, bizVals(c));
       c.insertBefore(box, c.firstChild);
-      if (no) box.insertBefore(docBtns(no, document), box.firstChild);
+      var area = c.querySelector('.myshopArea') || c; area.appendChild(box2);
+      if (no) box2.insertBefore(docBtns(no, document), box2.firstChild);
       if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
       // 세금계산서 신청(사용자 지시 2026-11-26: 고객이 주문내역에서 단추를 눌러 발행) — 카페24 원래 '세금계산서 신청' 단추를 대신 눌러 줌
       var taxBtn = [].slice.call(document.querySelectorAll('a[onclick*="issue/tax.html"]'))[0];
@@ -47,7 +51,7 @@
         var tx = document.createElement('div'); tx.className = 's-bizdoc';
         tx.innerHTML = '<div><b>세금계산서 발행 신청</b><span>무통장 등 현금 결제 주문은 아래 단추로 신청하면, 입금 확인·배송완료 후 전자 세금계산서가 발행됩니다(카드 결제는 카드 전표가 증빙). 사업자등록번호·상호·담당 메일을 적어 주세요.</span></div><a href="#none">세금계산서 신청</a>';
         tx.querySelector('a').onclick = function (e) { e.preventDefault(); taxBtn.click(); };
-        box.appendChild(tx);
+        box2.appendChild(tx);
         // 이미 신청한 주문이면 '신청 완료'로 표시 (카페24가 두 번째 신청을 "전자세금계산서 신청이 이미 완료되었습니다"로 막음, 2026-11-26 확인)
         var m = (taxBtn.getAttribute('onclick') || '').match(/'([^']*issue\/tax\.html[^']*)'/);
         if (m) fetch(m[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
