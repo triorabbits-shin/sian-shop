@@ -55,7 +55,8 @@
         // 이미 신청한 주문이면 '신청 완료'로 표시 (카페24가 두 번째 신청을 "전자세금계산서 신청이 이미 완료되었습니다"로 막음, 2026-11-26 확인)
         var m = (taxBtn.getAttribute('onclick') || '').match(/'([^']*issue\/tax\.html[^']*)'/);
         if (m) fetch(m[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
-          if (/신청이 이미 완료/.test(h)) {
+          var rg = new DOMParser().parseFromString(h, 'text/html').querySelector('[name=company_regno]');   // 2026-12-19: 카페24가 '이미 완료' 없이 저장된 양식을 다시 보여 줌 -> 저장된 사업자번호가 있으면 신청 완료
+          if (/신청이 이미 완료/.test(h) || (rg && /\d{10}|\d{3}-\d\d-\d{5}/.test(rg.getAttribute('value') || ''))) {
             var a = tx.querySelector('a'); a.outerHTML = '<span class="s-done">✓ 신청 완료</span>';
             tx.querySelector('span').innerHTML = '세금계산서 신청이 접수되었습니다. 입금 확인·배송완료 후 약 1시간 뒤 전자 세금계산서가 발행되며, 발행되면 이 화면의 <b>세금계산서 인쇄</b>로 볼 수 있습니다.';
           }
