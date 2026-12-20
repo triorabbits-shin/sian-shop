@@ -69,6 +69,7 @@
       // 주문상세의 현금영수증 신청 단추는 창을 열어야 '이미 신청'을 알 수 있음 -> 신청 창을 미리 읽어 신청했으면 상태 글로(세금계산서는 중복 발행 안 됨 안내, 2026-12-20)
       var cm = cb['현금영수증 신청'] && !crDone && (cb['현금영수증 신청'].getAttribute('onclick') || '').match(/'([^']*issue\/cash\.html[^']*)'/);
       if (cm) fetch(cm[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
+        if (/중복발행/.test(t)) { var a0 = pv.querySelector('a[data-k="현금영수증 신청"]'); if (a0) { a0.closest('.s-pr').querySelector('span').textContent = '세금계산서를 신청한 주문이라 발행하지 않습니다(둘 중 하나만)'; a0.remove(); } return; }   // 세금계산서를 먼저 신청한 주문(0078 확인)
         if (!/이미 현금 ?영수증/.test(t)) return;
         var a1 = pv.querySelector('a[data-k="현금영수증 신청"]'); if (a1) a1.outerHTML = '<span class="s-pst">신청 완료</span>';
         var a2 = pv.querySelector('a[data-k="세금계산서 신청"]'); if (a2) { var row = a2.closest('.s-pr'); row.querySelector('span').textContent = '현금영수증을 신청한 주문이라 발행하지 않습니다(둘 중 하나만)'; a2.remove(); }
