@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"507281fb4b","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"4b53c53dd4","shop/sian_orderform.js":"60de15cd1c","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"57352f30e2","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"507281fb4b","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"4cef01f4ee","shop/sian_orderform.js":"60de15cd1c","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"57352f30e2","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -278,6 +278,23 @@
      바로 등록함(게시판 글쓰기 화면으로 가지 않음, 회원·비회원 모두). 숨은 iframe에 글쓰기 화면을 열어 칸을 채우고 등록.
      비회원은 카페24가 보안문자를 요구하므로 그림을 보여 주고 입력받음. PDF·이미지는 그대로 올림(게시판이 PDF를 거절할 때만 이름 끝에 .txt, 2026-12-15) */
   window.SIAN.BIZBOARD = 3001;
+  /* 등록증 낸 시각(2026-12-20 사용자 지시: '등록증 제출함 - YYYY/MM/DD HH:MM 제출완료'): 게시판 3001 목록의 글 제목·시각으로 찾음.
+     1) 제목에 주문번호가 있는 글 2) 이 브라우저에서 올린 기록 3) 주문서에서 '지금 제출'한 주문은 같은 사업자번호로 주문 시각 이전 마지막 글. 못 찾으면 '' */
+  window.SIAN.bizSentAt = function (no, ad, otime) {
+    var S = window.SIAN, ls = ''; try { ls = localStorage.getItem('sian_biz_' + no) || ''; } catch (e) { }
+    S._bizPosts = S._bizPosts || fetch(S.P + '/board/free/list.html?board_no=' + S.BIZBOARD, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
+      var d = new DOMParser().parseFromString(h, 'text/html');
+      return [].map.call(d.querySelectorAll('table tbody tr'), function (tr) { var t = (tr.textContent || '').replace(/\s+/g, ' '), m = t.match(/(20\d\d-\d\d-\d\d \d\d:\d\d)/); return m ? { t: t, at: m[1] } : null; }).filter(Boolean);
+    }).catch(function () { return []; });
+    var two = function (n) { return (n < 10 ? '0' : '') + n; }, fmt = function (s) { return s.replace(/-/g, '/'); };
+    return S._bizPosts.then(function (P) {
+      var hit = P.filter(function (p) { return p.t.indexOf('주문 ' + no) >= 0; })[0]; if (hit) return fmt(hit.at);
+      if (ls) { var d = new Date(+ls); return d.getFullYear() + '/' + two(d.getMonth() + 1) + '/' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); }
+      var bn = (ad.match(/\d{3}-\d{2}-\d{5}/) || [])[0], ot = (otime || '').slice(0, 16);
+      if (/게시판에 제출함/.test(ad) && bn && ot) { var c = P.filter(function (p) { return p.t.indexOf(bn) >= 0 && p.at <= ot; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0]; if (c) return fmt(c.at); }
+      return '';
+    });
+  };
   window.SIAN.bizUp = function () {
     return '<div class="s-bup"><label class="s-bupb"><input type="file" accept="image/*,.pdf,application/pdf" hidden>사업자등록증 올리기</label>' +
       '<span class="s-bcap" hidden><img alt="보안문자"><a href="#" data-cap="re" class="s-bcre" title="새로고침" aria-label="보안문자 새로고침"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="pointer-events:none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><input placeholder="보안문자 입력" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" data-cap="go">등록</button></span>' +
@@ -381,7 +398,7 @@
         var ed = w.FroalaEditor && w.FroalaEditor.INSTANCES && w.FroalaEditor.INSTANCES[0];
         if (!ed) return setTimeout(go, 150);
         var set = function (n, val) { var e = form.querySelector('[name="' + n + '"]'); if (e) e.value = val; };
-        set('subject', [info.buyer || '구매자 미기재', v.name, v.no].join(' · ').slice(0, 120));
+        set('subject', [info.buyer || '구매자 미기재', v.name, v.no].concat(order ? ['주문 ' + order] : []).join(' · ').slice(0, 120));   // 주문번호를 제목 끝에(다른 기기의 주문내역에서도 '제출함'을 알 수 있게, 2026-12-20)
         set('writer', v.name.slice(0, 50));
         var pw = form.querySelector('[name=password]');
         if (pw) { var cs = 'abcdefghjkmnpqrstuvwxyz', r = ''; for (var i = 0; i < 10; i++) r += cs[Math.floor(Math.random() * cs.length)]; pw.value = r + Math.floor(100 + Math.random() * 900); }
