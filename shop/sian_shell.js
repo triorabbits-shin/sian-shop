@@ -258,7 +258,7 @@
   window.SIAN.bizNoOk = function (v) { var d = String(v || '').replace(/\D/g, ''); if (d.length !== 10) return ''; var k = [1, 3, 7, 1, 3, 7, 1, 3, 5], s = 0; for (var i = 0; i < 9; i++) s += d[i] * k[i]; s += Math.floor(d[8] * 5 / 10); return (10 - s % 10) % 10 === +d[9] ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : ''; };
   window.SIAN.bizForm = function (v) {
     v = v || {};
-    return '<div class="s-bf">' + [['name', '상호(성명)', 30, '사업자등록증의 상호 · 학교/기관명', 'organization'], ['no', '사업자번호', 12, '사업자등록번호(고유번호) 10자리', 'off']].map(function (f) {
+    return '<div class="s-bf">' + [['name', '상호(성명)', 30, '사업자등록증의 상호 - 학교/기관명/사업자명', 'organization'], ['no', '사업자번호', 12, '사업자등록번호(고유번호) 10자리', 'off']].map(function (f) {
       return '<label><span>' + f[1] + ' <em>*</em></span><input data-bf="' + f[0] + '" maxlength="' + f[2] + '" placeholder="' + f[3] + '" autocomplete="' + f[4] + '"' + (f[0] === 'no' ? ' inputmode="numeric"' : '') + ' value="' + esc(v[f[0]] || '') + '"></label>';
     }).join('') + '</div>';
   };
