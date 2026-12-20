@@ -438,7 +438,7 @@
       '<a class="s-cartb" href="' + P + '/order/basket.html" aria-label="장바구니 이동">' + I.cart + '<b data-sian-cnt>0</b></a></div></div></div>';
     window.SIAN.cartCount = function () {
       var m = document.cookie.match(/(?:^|;\s*)basketcount_1=(\d+)/), el = document.querySelector('.EC-Layout-Basket-count');
-      var n = m ? m[1] : (el ? el.textContent.trim() : '0'); h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = n || '0'; });
+      var n = window.SIAN._cnt != null ? window.SIAN._cnt : m ? m[1] : (el ? el.textContent.trim() : '0');   // 목록을 읽어 센 값이 있으면 그것(카페24 개수가 0으로 남는 경우, 2026-12-20) h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = n || '0'; });
     };
     window.SIAN.cartCount(); setTimeout(window.SIAN.cartCount, 1500);
     /* 마이페이지에 마우스를 올리면 로그인 계정 표시(사용자 지시 2026-12-20): 카페24 회원 정보(async member)에서 이름·아이디·등급 */
@@ -482,7 +482,7 @@
     var paint = function (d) {
       var L0 = parse(d), L = L0.filter(function (x) { return !(GONE && GONE[x.no]); }); Object.keys(GONE || {}).forEach(function (k) { if (!L0.some(function (x) { return x.no === k; })) delete GONE[k]; }); var ship = num((d.querySelector('.total_delv_price_front') || {}).textContent), goods = L.reduce(function (a, x) { return a + x.sum; }, 0);
       var map = {}; L.forEach(function (x) { if (x.no) map[x.no] = (map[x.no] || 0) + x.qty; }); window.SIAN.cart = map;
-      h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = L.length; }); try { localStorage.setItem('sian_cnt', String(L.length)); } catch (e) { }
+      h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = L.length; }); window.SIAN._cnt = L.length; try { localStorage.setItem('sian_cnt', String(L.length)); } catch (e) { }
       try { window.dispatchEvent(new Event('sian-cart')); } catch (e) { }
       return info().then(function (I) {
         // 바로 그린 목록(담기 직후, cartAdding)과 상품·수량·순서가 같으면 다시 그리지 않고 금액만 맞춤 -> 강조가 끊기거나 줄이 밀리지 않음
