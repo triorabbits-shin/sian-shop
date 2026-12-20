@@ -342,7 +342,7 @@
      등록증인지(사업자등록증·고유번호증·등록번호·세무서·국세청 글자 | 적은 사업자번호가 보임) + 상호가 같은지(띄어쓰기·(주)·주식회사·(사)·사단법인 등 법인 꼴을 빼고 비교,
      인식 오차는 80% 이상 비슷하면 같음). 결과 ok | name(사업자명 상이) | nodoc(등록증 아님 의심) | unread(못 읽음) -> 글 제목 끝 [자동확인 …]로 남겨 주문내역에 표시 */
   var LEGAL = /\(\s*(주|유|사|재|합|학|의|복|농|영)\s*\)|㈜|㈔|㈕|㈐|주식회사|유한책임회사|유한회사|합자회사|합명회사|사단법인|재단법인|학교법인|의료법인|사회복지법인|농업회사법인|영농조합법인|어업회사법인/g;
-  window.SIAN.bizNorm = function (s) { return String(s || '').replace(/\s+/g, '').replace(LEGAL, '').replace(/[·.,\-_()（）\[\]「」"'`:;]/g, '').toLowerCase(); };
+  window.SIAN.bizNorm = function (s) { return String(s || '').replace(/\s+/g, '').replace(LEGAL, '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); };   // 띄어쓰기·대소문자·특수문자·법인 꼴 빼고 상호만(2026-12-20 사용자 지시)
   function lev(a, b) { var m = a.length, n = b.length, d = [], i, j; for (i = 0; i <= m; i++) d[i] = [i]; for (j = 0; j <= n; j++) d[0][j] = j; for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
   window.SIAN.bizNameIn = function (name, text) {
     var n = window.SIAN.bizNorm(name), t = window.SIAN.bizNorm(text); if (!n) return false; if (t.indexOf(n) >= 0) return true;
