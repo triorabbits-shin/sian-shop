@@ -814,6 +814,7 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 #mCafe24Order .s-bup.ok.g label.s-bupb,.s-bup.ok.g label.s-bupb{background:#1a7f37!important;border-color:#1a7f37;color:#fff!important}.s-bup.g .s-bupm{color:#1a7f37}
 .sian-o2 #mCafe24Order .s-purpose.ok,.s-purpose.ok{background:#effaf3!important}.sian-o2 #mCafe24Order .s-purpose.ok>h2{background:#e3f4e9;border-bottom-color:#c8e6d2}   /* 주문 목적 고르면 사업자 칸과 같은 통과색(2026-12-20) */
 .s-purpose .s-pnot{margin:12px 0 0}   /* NOTICE는 고르는 칸 아래(2026-12-20) */
+.s-bf span{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.195px}.s-bf input{font-family:NotoSansKR,"Noto Sans KR","맑은 고딕","Malgun Gothic",sans-serif!important;color:#000}.s-bf input::placeholder{color:#757575;opacity:1}   /* 주문상세·주문내역 칸도 주문서와 같은 글꼴·예시 글 색(2026-12-20) */
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
