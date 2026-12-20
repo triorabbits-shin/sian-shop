@@ -54,9 +54,12 @@
       var rowH = function (name, sub, right) { return '<div class="s-pr"><div><b>' + name + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div><div class="s-pa">' + right + '</div></div>'; };
       var btn = function (k, t) { return '<a href="#" class="s-pbtn" data-k="' + k + '">' + t + '</a>'; };
       var h = '<h3>증빙 서류</h3>' + rowH('견적서', '', '<span data-doc="est"></span>') + rowH('거래명세서', '', '<span data-doc="stmt"></span>');
-      if (cb['세금계산서 신청']) h += rowH('세금계산서', '현금 결제 주문 · 사업자등록번호·상호·담당 메일을 적어 신청', btn('세금계산서 신청', '신청하기'));
+      var alt = function (k) { var o = cb[k], m = o && (o.getAttribute('onclick') || '').match(/alert\('([^']+)'\)/); return m ? m[1] : ''; };   // 카페24가 이미 신청된 단추는 누르면 경고만 띄움(2026-12-20 확인) -> 상태 글로 바꿈
+      var crDone = /이미/.test(alt('현금영수증 신청')), txNo = /중복/.test(alt('세금계산서 신청'));
+      if (cb['세금계산서 신청'] && txNo) h += rowH('세금계산서', '현금영수증을 신청한 주문이라 발행하지 않습니다(둘 중 하나만)', '');
+      else       if (cb['세금계산서 신청']) h += rowH('세금계산서', '현금 결제 주문 · 사업자등록번호·상호·담당 메일을 적어 신청', btn('세금계산서 신청', '신청하기'));
       else if (cb['세금계산서 인쇄']) h += rowH('세금계산서', '<i data-tax>신청 완료 · 확인 중…</i>', '<span data-taxbtn></span>');
-      if (cb['현금영수증 신청'] || cb['현금영수증전표 인쇄']) h += rowH('현금영수증', '현금 결제 주문 · 세금계산서와 둘 중 하나만 발행', cb['현금영수증전표 인쇄'] ? btn('현금영수증전표 인쇄', '인쇄') : btn('현금영수증 신청', '신청하기'));
+      if (cb['현금영수증 신청'] || cb['현금영수증전표 인쇄']) h += rowH('현금영수증', '현금 결제 주문 · 세금계산서와 둘 중 하나만 발행', cb['현금영수증전표 인쇄'] ? btn('현금영수증전표 인쇄', '인쇄') : crDone ? '<span class="s-pst">신청 완료</span>' : btn('현금영수증 신청', '신청하기'));
       if (cb['카드매출전표 인쇄']) h += rowH('카드매출전표', '카드 결제 주문은 카드매출전표가 증빙입니다(세금계산서 발행 안 됨)', btn('카드매출전표 인쇄', '인쇄'));
       pv.innerHTML = h;
       var help = [].filter.call(c.querySelectorAll('.ec-base-help h3'), function (x) { return x.textContent.trim() === '이용안내'; })[0];

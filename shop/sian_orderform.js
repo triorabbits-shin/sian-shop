@@ -404,6 +404,12 @@
     } catch (e) { }
     var fr = document.getElementById('frm_order_result'), sh = document.getElementById('sian-head');   // 주문 완료는 #contents가 없음 -> 주문 결과 양식 앞(머리글 아래)
     if (fr) fr.parentNode.insertBefore(h0, fr); else if (sh) sh.parentNode.insertBefore(h0, sh.nextSibling); else c0.insertBefore(h0, c0.firstChild);
+    // 이미 신청한 증빙(주문서에서 현금영수증 신청 등): 카페24 단추는 누르면 '이미 신청' 경고만 냄 -> 단추 대신 상태 글(사용자 지시 2026-12-20)
+    [].forEach.call(document.querySelectorAll('a'), function (x) {
+      var k = x.textContent.trim(), m = (x.getAttribute('onclick') || '').match(/alert\('([^']+)'\)/); if (!m || !/^(현금영수증 신청|세금계산서 신청)$/.test(k)) return;
+      var t = document.createElement('span'); t.className = 's-pst'; t.textContent = /이미/.test(m[1]) ? k.replace(' 신청', '') + ' 신청 완료' : /중복/.test(m[1]) ? '세금계산서: 현금영수증을 신청해 발행 안 함' : m[1];
+      x.parentNode.replaceChild(t, x);
+    });
     try { sessionStorage.removeItem('sian_last_order'); sessionStorage.removeItem('sian_try'); } catch (e) { }
   }
 
