@@ -45,7 +45,7 @@
       if (bv.why) {
         box.innerHTML = S.bizdoc(no, bv); area.insertBefore(box, area.firstChild);
         // 이미 낸 주문: 다시 내라고 하지 않고 '등록증 제출함 - 시각 제출완료'(2026-12-20 사용자 지시)
-        S.bizSentAt(no, ad, thv(c, '주문일자')).then(function (at) { if (at) box.querySelector('.s-bizdoc').insertAdjacentHTML('afterbegin', '<p class="s-bsent">✓ 등록증 제출함 - ' + S.esc(at) + ' 제출완료 · 확인한 뒤 출고합니다. 잘못 올린 경우에만 다시 올려 주세요.</p>'); });
+        S.bizSentAt(no, ad, thv(c, '주문일자')).then(function (r) { if (r) box.querySelector('.s-bizdoc').insertAdjacentHTML('afterbegin', '<p class="s-bsent' + (/name|nodoc/.test(r.st) ? ' w' : '') + '">✓ ' + S.esc(S.bizSentTxt(r)) + ' · 확인한 뒤 출고합니다. 잘못 올린 경우에만 다시 올려 주세요.</p>'); });
       }   // 제출 칸은 필요한 주문(유해화학물질 확인 전 | 후불결제)에만, 주문내역 목록 단추와 같은 기준(2026-12-19 사용자 지시)   // 등록증 칸은 주문상세 본문 줄 맨 위(2026-12-19)
       if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
       /* 증빙 서류 칸 하나로(2026-12-19 사용자 지시: 흩어진 단추·안내 정리). 카페24 단추 줄의 증빙 단추는 숨기고 여기서 대신 누름.
@@ -114,7 +114,7 @@
         }
         if (!/확인 전|\[본인인증\]|후불결제/.test(t)) return;
         var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
-        S.bizSentAt(no, t, thv(d, '주문일자')).then(function (at) { if (at) { a.className = 's-bizlink s-bsent2'; a.textContent = '✓ 등록증 제출함 - ' + at + ' 제출완료'; } });   // 이미 낸 주문(2026-12-20 사용자 지시)
+        S.bizSentAt(no, t, thv(d, '주문일자')).then(function (r) { if (r) { a.className = 's-bizlink s-bsent2' + (/name|nodoc/.test(r.st) ? ' w' : ''); a.textContent = '✓ ' + S.bizSentTxt(r); } });   // 이미 낸 주문(2026-12-20 사용자 지시)
         a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(상호·사업자번호 + 첨부 안내)으로(2026-12-14)
         row.insertBefore(a, row.firstChild);
       }).catch(function () { });

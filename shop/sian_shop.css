@@ -809,6 +809,7 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 .s-pst{display:inline-block;padding:6px 10px;border-radius:6px;background:#eef6f0;color:#1a7f37;font-size:13px;font-weight:600;margin-right:6px}
 .sian-myo .s-oact .s-bizlink.s-bsent2{background:#eef6f0;border-color:#b7dcc2;color:#1a7f37!important}.s-bsent{width:100%;margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#eef6f0;color:#1a7f37;font-size:14px;font-weight:600}
 #sian-myorder .s-bcap a.s-bcre,.s-bizdoc .s-bcap a.s-bcre{flex:0 0 34px;width:34px;height:38px;padding:0!important;margin:0;background:#fff!important;color:#4a5566!important;border:1px solid #c9d2de!important;border-radius:8px}
+.sian-myo .s-oact .s-bizlink.s-bsent2.w,.s-bsent.w{background:#fff6e5;border-color:#f3cf8a;color:#9a5b00!important}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}

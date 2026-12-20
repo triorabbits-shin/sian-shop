@@ -340,7 +340,8 @@
       ST.auth = ST.adult && ST.biz === 'ok' ? 'later' : '';   // later = 등록증 확인 뒤 출고
       msgLine('본인인증', ST.auth ? '완료 ' + stamp(ST.adult) + ' (유해화학물질 ' + cnt + '개)' : '');
       msgLine('구매자확인', ST.auth ? v.name + ' / ' + v.no : '');   // 상호(성명) / 사업자번호 -> admin_ledger.py가 읽음(주소 = 배송지, 용도 = 주문 목적)
-      msgLine('등록증', ST.auth ? (wh === 'now' ? '게시판에 제출함' : '주문완료 후 제출 예정') + ' — 확인 전' : '');   // 확인 전 = 등록증 확인 뒤 출고 -> admin_notify.py 인증대기 알림
+      var bu = box.sianUp && box.sianUp.at ? box.sianUp : null;
+      msgLine('등록증', ST.auth ? (wh === 'now' ? '게시판에 제출함' + (bu ? ' ' + bu.at + (bu.st ? ' [자동확인 ' + S.BIZST[bu.st] + ']' : '') : '') : '주문완료 후 제출 예정') + ' — 확인 전' : '');   // 제출 시각·자동확인 결과(2026-12-20)   // 확인 전 = 등록증 확인 뒤 출고 -> admin_notify.py 인증대기 알림
       applyLock();
     };
     box.sianAdult = function (t) { ST.adult = t; an.textContent = '✓ 완료 ' + stamp(t); A.querySelector('button').hidden = true; sync(); };
@@ -356,7 +357,7 @@
       }, 500);
     };
     box.addEventListener('input', sync); box.addEventListener('change', sync);
-    box.addEventListener('sian-bizup', function () { box.sianUp = true; sync(); });   // 올리기 성공하면 '지금 제출' 완료
+    box.addEventListener('sian-bizup', function (e) { box.sianUp = (e && e.detail) || true; sync(); });   // 올리기 성공하면 '지금 제출' 완료
   }
 
   /* 주문 완료: 단계 03 + 후불·사업자등록증 안내 */

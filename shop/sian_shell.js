@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"507281fb4b","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"4cef01f4ee","shop/sian_orderform.js":"60de15cd1c","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"57352f30e2","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"507281fb4b","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"4091fb7b51","shop/sian_orderform.js":"056ee8c557","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"3425b4d2a6","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -287,13 +287,18 @@
       return [].map.call(d.querySelectorAll('table tbody tr'), function (tr) { var t = (tr.textContent || '').replace(/\s+/g, ' '), m = t.match(/(20\d\d-\d\d-\d\d \d\d:\d\d)/); return m ? { t: t, at: m[1] } : null; }).filter(Boolean);
     }).catch(function () { return []; });
     var two = function (n) { return (n < 10 ? '0' : '') + n; }, fmt = function (s) { return s.replace(/-/g, '/'); };
-    return S._bizPosts.then(function (P) {
-      var hit = P.filter(function (p) { return p.t.indexOf('주문 ' + no) >= 0; })[0]; if (hit) return fmt(hit.at);
-      if (ls) { var d = new Date(+ls); return d.getFullYear() + '/' + two(d.getMonth() + 1) + '/' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); }
+    var stOf = function (t) { var m = t.match(/\[자동확인 ([^\]]+)\]/), k = m && Object.keys(S.BIZST).filter(function (x) { return S.BIZST[x] === m[1]; })[0]; return k || ''; };
+    return S._bizPosts.then(function (P) {   // 결과 { at: 'YYYY/MM/DD HH:MM', st: ok|name|nodoc|unread|'' } 또는 null
+      var am = ad.match(/게시판에 제출함 (20\d\d-\d\d-\d\d \d\d:\d\d)/); if (am) return { at: fmt(am[1]), st: stOf(ad) };   // 주문서에서 낸 것: 추가정보에 시각·자동확인 결과
+      var hit = P.filter(function (p) { return p.t.indexOf('주문 ' + no) >= 0; })[0]; if (hit) { var lo = ls && /^\{/.test(ls) ? JSON.parse(ls) : null; return { at: fmt(hit.at), st: (lo && lo.st) || stOf(hit.t) }; }
+      if (ls) { var o = /^\{/.test(ls) ? JSON.parse(ls) : { t: +ls, st: '' }, d = new Date(o.t); return { at: d.getFullYear() + '/' + two(d.getMonth() + 1) + '/' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()), st: o.st || '' }; }
       var bn = (ad.match(/\d{3}-\d{2}-\d{5}/) || [])[0], ot = (otime || '').slice(0, 16);
-      if (/게시판에 제출함/.test(ad) && bn && ot) { var c = P.filter(function (p) { return p.t.indexOf(bn) >= 0 && p.at <= ot; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0]; if (c) return fmt(c.at); }
-      return '';
+      if (/게시판에 제출함/.test(ad) && bn && ot) { var c = P.filter(function (p) { return p.t.indexOf(bn) >= 0 && p.at <= ot; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0]; if (c) return { at: fmt(c.at), st: stOf(c.t) }; }
+      return null;
     });
+  };
+  window.SIAN.bizSentTxt = function (r) {   // '등록증 제출함 - …' 문구(2026-12-20 사용자 지시)
+    return '등록증 제출함 - ' + (r.st === 'name' ? '사업자명상이함 체크중' : r.st === 'nodoc' ? '등록증 아님 의심 체크중' : r.at + ' 제출완료');
   };
   window.SIAN.bizUp = function () {
     return '<div class="s-bup"><label class="s-bupb"><input type="file" accept="image/*,.pdf,application/pdf" hidden>사업자등록증 올리기</label>' +
@@ -330,8 +335,40 @@
     P.push('', '■ 일반시약 ' + gn.length + '종'); gn.forEach(function (x) { P.push('· ' + line(x)); }); if (!gn.length) P.push('· 없음');
     var tot = info.items.reduce(function (s, x) { return s + (x.sum || 0); }, 0); if (tot) P.push('', '상품 합계: ' + won(tot));
     P.push('', '첨부: ' + fname);
+    if (v.ocr) P.push('자동 확인: ' + (window.SIAN.BIZST[v.ocr.st] || '') + (v.ocr.st === 'name' ? ' (적은 상호: ' + v.name + ')' : ''));
     return '<p>' + P.map(function (s) { return s ? S.esc(s) : '<br>'; }).join('</p><p>') + '</p>';
   }
+  /* 등록증 자동 확인(2026-12-20 사용자 지시): 올리는 순간 브라우저에서 글자 인식(tesseract.js 한국어, PDF는 pdf.js로 첫 쪽을 그림으로).
+     등록증인지(사업자등록증·고유번호증·등록번호·세무서·국세청 글자 | 적은 사업자번호가 보임) + 상호가 같은지(띄어쓰기·(주)·주식회사·(사)·사단법인 등 법인 꼴을 빼고 비교,
+     인식 오차는 80% 이상 비슷하면 같음). 결과 ok | name(사업자명 상이) | nodoc(등록증 아님 의심) | unread(못 읽음) -> 글 제목 끝 [자동확인 …]로 남겨 주문내역에 표시 */
+  var LEGAL = /\(\s*(주|유|사|재|합|학|의|복|농|영)\s*\)|㈜|㈔|㈕|㈐|주식회사|유한책임회사|유한회사|합자회사|합명회사|사단법인|재단법인|학교법인|의료법인|사회복지법인|농업회사법인|영농조합법인|어업회사법인/g;
+  window.SIAN.bizNorm = function (s) { return String(s || '').replace(/\s+/g, '').replace(LEGAL, '').replace(/[·.,\-_()（）\[\]「」"'`:;]/g, '').toLowerCase(); };
+  function lev(a, b) { var m = a.length, n = b.length, d = [], i, j; for (i = 0; i <= m; i++) d[i] = [i]; for (j = 0; j <= n; j++) d[0][j] = j; for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+  window.SIAN.bizNameIn = function (name, text) {
+    var n = window.SIAN.bizNorm(name), t = window.SIAN.bizNorm(text); if (!n) return false; if (t.indexOf(n) >= 0) return true;
+    for (var L = Math.max(1, n.length - 1); L <= n.length + 1; L++) for (var i = 0; i + L <= t.length; i++) if (1 - lev(n, t.substr(i, L)) / Math.max(n.length, L) >= 0.8) return true;
+    return false;
+  };
+  window.SIAN.bizJudge = function (text, v) {
+    var t0 = String(text || '').replace(/\s+/g, ''), no = String(v.no || '').replace(/\D/g, '');
+    var doc = /사업자등록증|고유번호증|등록번호|세무서|국세청/.test(t0), num = no.length === 10 && t0.replace(/[-–—_.]/g, '').indexOf(no) >= 0;
+    if (!doc && !num) return t0.length < 15 ? 'unread' : 'nodoc';
+    return window.SIAN.bizNameIn(v.name, text) ? 'ok' : 'name';
+  };
+  window.SIAN.BIZST = { ok: '일치', name: '사업자명상이', nodoc: '등록증아님의심', unread: '판독불가' };
+  function jsload(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  window.SIAN.bizOcr = function (f, v, pdf) {
+    var J = 'https://cdn.jsdelivr.net/npm/', run = (window.Tesseract ? Promise.resolve() : jsload(J + 'tesseract.js@5/dist/tesseract.min.js')).then(function () {
+      if (!pdf) return f;
+      return (window.pdfjsLib ? Promise.resolve() : jsload(J + 'pdfjs-dist@3.11.174/build/pdf.min.js')).then(function () {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = J + 'pdfjs-dist@3.11.174/build/pdf.worker.min.js'; return f.arrayBuffer();
+      }).then(function (b) { return window.pdfjsLib.getDocument({ data: b }).promise; }).then(function (doc) { return doc.getPage(1); }).then(function (pg) {
+        var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { return c; });
+      });
+    }).then(function (src) { return window.Tesseract.recognize(src, 'kor'); }).then(function (r) { var t = (r && r.data && r.data.text) || ''; return { st: window.SIAN.bizJudge(t, v), t: t }; });
+    return Promise.race([run.catch(function () { return { st: 'unread', t: '' }; }), new Promise(function (ok) { setTimeout(function () { ok({ st: 'unread', t: '' }); }, 45000); })]);
+  };
   function bizSend(bx) {
     var S = window.SIAN, up = bx.querySelector('.s-bup'), msg = up.querySelector('.s-bupm'), cap = up.querySelector('.s-bcap'), inp = up.querySelector('input[type=file]');
     var say = function (m, bad) { msg.textContent = m; msg.classList.toggle('bad', !!bad); };
@@ -389,17 +426,19 @@
             if (need) { newCap(); showCap(al); } else fail(al);
             return;
           }
-          end(); say('✓ 등록했습니다 (' + f.name + ')'); up.classList.add('ok');
-          try { if (bx.getAttribute('data-order')) localStorage.setItem('sian_biz_' + bx.getAttribute('data-order'), Date.now()); } catch (e) { }   // 주문내역·주문상세에서 '제출함'으로 보이게(2026-12-20)
-          bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name } }));
+          var os = v.ocr && v.ocr.st;
+          end(); say('✓ 등록했습니다 (' + f.name + ')' + (os === 'name' ? ' — 등록증의 사업자명이 적은 상호와 달라 보여 확인 중입니다.' : os === 'nodoc' ? ' — 사업자등록증으로 보이지 않아 확인 중입니다. 다른 파일이면 다시 올려 주세요.' : ''), os === 'name' || os === 'nodoc'); up.classList.add('ok');
+          try { if (bx.getAttribute('data-order')) localStorage.setItem('sian_biz_' + bx.getAttribute('data-order'), JSON.stringify({ t: Date.now(), st: os || '' })); } catch (e) { }   // 주문내역·주문상세에서 '제출함'으로 보이게(2026-12-20)
+          var nw = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+          bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name, st: os || '', at: nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate()) + ' ' + p2(nw.getHours()) + ':' + p2(nw.getMinutes()) } }));
         }).catch(function () { busy = false; fail('연결이 끊겨 등록하지 못했습니다. 다시 올려 주세요.'); });
       };
       var go = function () {
         var ed = w.FroalaEditor && w.FroalaEditor.INSTANCES && w.FroalaEditor.INSTANCES[0];
         if (!ed) return setTimeout(go, 150);
         var set = function (n, val) { var e = form.querySelector('[name="' + n + '"]'); if (e) e.value = val; };
-        set('subject', [info.buyer || '구매자 미기재', v.name, v.no].concat(order ? ['주문 ' + order] : []).join(' · ').slice(0, 120));   // 주문번호를 제목 끝에(다른 기기의 주문내역에서도 '제출함'을 알 수 있게, 2026-12-20)
-        set('writer', v.name.slice(0, 50));
+        set('subject', [order ? '주문 ' + order : '주문서 제출', info.buyer || '수취인 미기재'].join(' · ').slice(0, 120));   // 제목 = 주문번호 · 수취인명만(2026-12-20 사용자 지시: 목록이 누구에게나 보여 상호·사업자번호는 비밀글 본문에만)   // 주문번호를 제목 끝에(다른 기기의 주문내역에서도 '제출함'을 알 수 있게, 2026-12-20)
+        set('writer', (info.buyer || v.name).slice(0, 50));
         var pw = form.querySelector('[name=password]');
         if (pw) { var cs = 'abcdefghjkmnpqrstuvwxyz', r = ''; for (var i = 0; i < 10; i++) r += cs[Math.floor(Math.random() * cs.length)]; pw.value = r + Math.floor(100 + Math.random() * 900); }
         var body = bizBody(order, v, info, f.name);
@@ -416,8 +455,8 @@
     var info = null;
     bizInfo().then(function (x) { info = x; }, function () { info = { items: [] }; }).then(function () {
       if (S.bizInfo && !info.buyer) { clearTimeout(tm); done = true; inp.value = ''; var rn = document.getElementById('rname'); if (rn) rn.focus(); return say('받는사람(구매자) 이름을 먼저 적어 주세요.', true); }   // 주문서: 제목에 구매자명이 들어가므로
-      fr.src = S.P + '/board/free/write.html?board_no=' + S.BIZBOARD;
-      document.body.appendChild(fr);
+      say('등록증 확인 중... (몇 초 걸립니다)');
+      return S.bizOcr(f, v, pdf).then(function (o) { v.ocr = o; say('올리는 중...'); fr.src = S.P + '/board/free/write.html?board_no=' + S.BIZBOARD; document.body.appendChild(fr); });
     });
   }
   document.addEventListener('change', function (e) {
