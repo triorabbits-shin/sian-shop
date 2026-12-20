@@ -428,7 +428,7 @@
             return;
           }
           var os = v.ocr && v.ocr.st, nw = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }, ymd = nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate()) + ' ' + p2(nw.getHours()) + ':' + p2(nw.getMinutes());
-          end(); say((os === 'ok' ? '✓ ' : '') + S.bizSentTxt({ at: ymd.replace(/-/g, '/'), st: os || '' }), os === 'name' || os === 'nodoc'); up.classList.add('ok');   // 주문서·주문내역 같은 문구(2026-12-20)
+          end(); say((os === 'ok' ? '✓ ' : '') + S.bizSentTxt({ at: ymd.replace(/-/g, '/'), st: os || '' }), os === 'name' || os === 'nodoc'); up.classList.toggle('ok', os !== 'name' && os !== 'nodoc');   // 번호상이면 올리기 단추 원래 빨강 그대로(2026-12-20)   // 주문서·주문내역 같은 문구(2026-12-20)
           try { if (bx.getAttribute('data-order')) localStorage.setItem('sian_biz_' + bx.getAttribute('data-order'), JSON.stringify({ t: Date.now(), st: os || '' })); } catch (e) { }   // 주문내역·주문상세에서 '제출함'으로 보이게(2026-12-20)
           bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name, st: os || '', at: ymd } }));
         }).catch(function () { busy = false; fail('연결이 끊겨 등록하지 못했습니다. 다시 올려 주세요.'); });
