@@ -287,10 +287,10 @@
       return [].map.call(d.querySelectorAll('table tbody tr'), function (tr) { var t = (tr.textContent || '').replace(/\s+/g, ' '), m = t.match(/(20\d\d-\d\d-\d\d \d\d:\d\d)/); return m ? { t: t, at: m[1] } : null; }).filter(Boolean);
     }).catch(function () { return []; });
     var two = function (n) { return (n < 10 ? '0' : '') + n; }, fmt = function (s) { return s.replace(/-/g, '/'); };
-    var stOf = function (t) { var m = t.match(/\[자동확인 ([^\]]+)\]/), k = m && Object.keys(S.BIZST).filter(function (x) { return S.BIZST[x] === m[1]; })[0]; return k || ''; };
+    var stOf = function (t) { var m = t.match(/\[자동확인 ([^\]]+)\]/), k = m && Object.keys(S.BIZST).filter(function (x) { return S.BIZST[x] === m[1]; })[0]; if (k) return k; m = t.match(/· (번호일치|번호상이|확인중)\s*$/); return m ? { 번호일치: 'ok', 번호상이: 'name', 확인중: 'unread' }[m[1]] : ''; };   // 주문서 추가정보 [자동확인 …] | 글 제목 끝 한 단어
     return S._bizPosts.then(function (P) {   // 결과 { at: 'YYYY/MM/DD HH:MM', st: ok|name|nodoc|unread|'' } 또는 null
       var am = ad.match(/(?:게시판에 )?제출함 (20\d\d-\d\d-\d\d \d\d:\d\d)/); if (am) return { at: fmt(am[1]), st: stOf(ad) };   // 주문서에서 낸 것: 추가정보에 시각·자동확인 결과
-      var hit = P.filter(function (p) { return p.t.indexOf('주문 ' + no) >= 0; })[0]; if (hit) { var lo = ls && /^\{/.test(ls) ? JSON.parse(ls) : null; return { at: fmt(hit.at), st: (lo && lo.st) || stOf(hit.t) }; }
+      var hit = P.filter(function (p) { return p.t.indexOf('주문 ' + no) >= 0; })[0]; if (hit) { var lo = ls && /^\{/.test(ls) ? JSON.parse(ls) : null; return { at: fmt(hit.at), st: stOf(hit.t) || (lo && lo.st) || "" }; }
       if (ls) { var o = /^\{/.test(ls) ? JSON.parse(ls) : { t: +ls, st: '' }, d = new Date(o.t); return { at: d.getFullYear() + '/' + two(d.getMonth() + 1) + '/' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()), st: o.st || '' }; }
       var bn = (ad.match(/\d{3}-\d{2}-\d{5}/) || [])[0], ot = (otime || '').slice(0, 16);
       if (/제출함/.test(ad) && bn && ot) { var c = P.filter(function (p) { return p.t.indexOf(bn) >= 0 && p.at <= ot; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0]; if (c) return { at: fmt(c.at), st: stOf(c.t) }; }
@@ -355,6 +355,7 @@
     if (num) return 'ok';   // 사업자등록번호가 같은지만 본다(2026-12-20 사용자 지시, 상호 비교 bizNameIn은 쓰지 않음)
     return !doc && t0.length < 15 ? 'unread' : 'name';
   };
+  window.SIAN.BIZTT = { ok: '번호일치', name: '번호상이', nodoc: '번호상이', unread: '확인중' };
   window.SIAN.BIZST = { ok: '사업자등록번호일치', name: '사업자등록번호상이', nodoc: '사업자등록번호상이', unread: '판독불가' };
   function jsload(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   window.SIAN.bizOcr = function (f, v, pdf) {
@@ -436,7 +437,7 @@
         var ed = w.FroalaEditor && w.FroalaEditor.INSTANCES && w.FroalaEditor.INSTANCES[0];
         if (!ed) return setTimeout(go, 150);
         var set = function (n, val) { var e = form.querySelector('[name="' + n + '"]'); if (e) e.value = val; };
-        set('subject', [order ? '주문 ' + order : '주문서 제출', info.buyer || '수취인 미기재'].join(' · ').slice(0, 120));   // 제목 = 주문번호 · 수취인명만(2026-12-20 사용자 지시: 목록이 누구에게나 보여 상호·사업자번호는 비밀글 본문에만)   // 주문번호를 제목 끝에(다른 기기의 주문내역에서도 '제출함'을 알 수 있게, 2026-12-20)
+        set('subject', [order ? '주문 ' + order : '주문서 제출', info.buyer || '수취인 미기재'].concat(v.ocr ? [S.BIZTT[v.ocr.st] || '확인중'] : []).join(' · ').slice(0, 120));   // 끝에 확인 결과 한 단어(다른 기기에서도 보이게, 2026-12-20 사용자 지시)   // 제목 = 주문번호 · 수취인명만(2026-12-20 사용자 지시: 목록이 누구에게나 보여 상호·사업자번호는 비밀글 본문에만)   // 주문번호를 제목 끝에(다른 기기의 주문내역에서도 '제출함'을 알 수 있게, 2026-12-20)
         set('writer', (info.buyer || v.name).slice(0, 50));
         var pw = form.querySelector('[name=password]');
         if (pw) { var cs = 'abcdefghjkmnpqrstuvwxyz', r = ''; for (var i = 0; i < 10; i++) r += cs[Math.floor(Math.random() * cs.length)]; pw.value = r + Math.floor(100 + Math.random() * 900); }
