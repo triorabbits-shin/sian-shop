@@ -65,7 +65,14 @@
       var help = [].filter.call(c.querySelectorAll('.ec-base-help h3'), function (x) { return x.textContent.trim() === '이용안내'; })[0];
       if (help) help.parentNode.parentNode.insertBefore(pv, help.parentNode); else area.appendChild(pv);
       if (no) { var db = docBtns(no, document); [].forEach.call(db.querySelectorAll('button'), function (x, i) { x.style.cssText = ''; x.className = 's-pbtn'; x.textContent = 'PDF 받기'; pv.querySelector('[data-doc="' + (i ? 'stmt' : 'est') + '"]').appendChild(x); }); }
-      [].forEach.call(pv.querySelectorAll('a[data-k]'), function (x) { x.onclick = function (e) { e.preventDefault(); var o = cb[x.getAttribute('data-k')]; if (o) o.click(); }; });
+      [].forEach.call(pv.querySelectorAll('a[data-k]'), function (x) { x.onclick = function (e) { e.preventDefault(); var o = cb[x.getAttribute('data-k')]; if (o) o.click(); }; });
+      // 주문상세의 현금영수증 신청 단추는 창을 열어야 '이미 신청'을 알 수 있음 -> 신청 창을 미리 읽어 신청했으면 상태 글로(세금계산서는 중복 발행 안 됨 안내, 2026-12-20)
+      var cm = cb['현금영수증 신청'] && !crDone && (cb['현금영수증 신청'].getAttribute('onclick') || '').match(/'([^']*issue\/cash\.html[^']*)'/);
+      if (cm) fetch(cm[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
+        if (!/이미 현금 ?영수증/.test(t)) return;
+        var a1 = pv.querySelector('a[data-k="현금영수증 신청"]'); if (a1) a1.outerHTML = '<span class="s-pst">신청 완료</span>';
+        var a2 = pv.querySelector('a[data-k="세금계산서 신청"]'); if (a2) { var row = a2.closest('.s-pr'); row.querySelector('span').textContent = '현금영수증을 신청한 주문이라 발행하지 않습니다(둘 중 하나만)'; a2.remove(); }
+      }).catch(function () { });
       // 세금계산서 신청 뒤: 인쇄 화면이 "신청이 이미 완료 … 관리자의 인증처리 후 이메일로 발송"을 내면 아직 발행 전, 아니면 발행됨 -> [인쇄]
       var tp = cb['세금계산서 인쇄'], tm = tp && (tp.getAttribute('onclick') || '').match(/'([^']*print\/tax\.html[^']*)'/);
       if (tm) fetch(tm[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
