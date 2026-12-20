@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"507281fb4b","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"4091fb7b51","shop/sian_orderform.js":"056ee8c557","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"3425b4d2a6","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"507281fb4b","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"4091fb7b51","shop/sian_orderform.js":"1e93f7a3dc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"3425b4d2a6","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -289,11 +289,11 @@
     var two = function (n) { return (n < 10 ? '0' : '') + n; }, fmt = function (s) { return s.replace(/-/g, '/'); };
     var stOf = function (t) { var m = t.match(/\[자동확인 ([^\]]+)\]/), k = m && Object.keys(S.BIZST).filter(function (x) { return S.BIZST[x] === m[1]; })[0]; return k || ''; };
     return S._bizPosts.then(function (P) {   // 결과 { at: 'YYYY/MM/DD HH:MM', st: ok|name|nodoc|unread|'' } 또는 null
-      var am = ad.match(/게시판에 제출함 (20\d\d-\d\d-\d\d \d\d:\d\d)/); if (am) return { at: fmt(am[1]), st: stOf(ad) };   // 주문서에서 낸 것: 추가정보에 시각·자동확인 결과
+      var am = ad.match(/(?:게시판에 )?제출함 (20\d\d-\d\d-\d\d \d\d:\d\d)/); if (am) return { at: fmt(am[1]), st: stOf(ad) };   // 주문서에서 낸 것: 추가정보에 시각·자동확인 결과
       var hit = P.filter(function (p) { return p.t.indexOf('주문 ' + no) >= 0; })[0]; if (hit) { var lo = ls && /^\{/.test(ls) ? JSON.parse(ls) : null; return { at: fmt(hit.at), st: (lo && lo.st) || stOf(hit.t) }; }
       if (ls) { var o = /^\{/.test(ls) ? JSON.parse(ls) : { t: +ls, st: '' }, d = new Date(o.t); return { at: d.getFullYear() + '/' + two(d.getMonth() + 1) + '/' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()), st: o.st || '' }; }
       var bn = (ad.match(/\d{3}-\d{2}-\d{5}/) || [])[0], ot = (otime || '').slice(0, 16);
-      if (/게시판에 제출함/.test(ad) && bn && ot) { var c = P.filter(function (p) { return p.t.indexOf(bn) >= 0 && p.at <= ot; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0]; if (c) return { at: fmt(c.at), st: stOf(c.t) }; }
+      if (/제출함/.test(ad) && bn && ot) { var c = P.filter(function (p) { return p.t.indexOf(bn) >= 0 && p.at <= ot; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0]; if (c) return { at: fmt(c.at), st: stOf(c.t) }; }
       return null;
     });
   };
@@ -426,11 +426,10 @@
             if (need) { newCap(); showCap(al); } else fail(al);
             return;
           }
-          var os = v.ocr && v.ocr.st;
-          end(); say('✓ 등록했습니다 (' + f.name + ')' + (os === 'name' ? ' — 등록증의 사업자명이 적은 상호와 달라 보여 확인 중입니다.' : os === 'nodoc' ? ' — 사업자등록증으로 보이지 않아 확인 중입니다. 다른 파일이면 다시 올려 주세요.' : ''), os === 'name' || os === 'nodoc'); up.classList.add('ok');
+          var os = v.ocr && v.ocr.st, nw = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }, ymd = nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate()) + ' ' + p2(nw.getHours()) + ':' + p2(nw.getMinutes());
+          end(); say('✓ ' + S.bizSentTxt({ at: ymd.replace(/-/g, '/'), st: os || '' }) + (os === 'nodoc' ? ' (다른 파일이면 다시 올려 주세요)' : ''), os === 'name' || os === 'nodoc'); up.classList.add('ok');   // 주문서·주문내역 같은 문구(2026-12-20)
           try { if (bx.getAttribute('data-order')) localStorage.setItem('sian_biz_' + bx.getAttribute('data-order'), JSON.stringify({ t: Date.now(), st: os || '' })); } catch (e) { }   // 주문내역·주문상세에서 '제출함'으로 보이게(2026-12-20)
-          var nw = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-          bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name, st: os || '', at: nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate()) + ' ' + p2(nw.getHours()) + ':' + p2(nw.getMinutes()) } }));
+          bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name, st: os || '', at: ymd } }));
         }).catch(function () { busy = false; fail('연결이 끊겨 등록하지 못했습니다. 다시 올려 주세요.'); });
       };
       var go = function () {
