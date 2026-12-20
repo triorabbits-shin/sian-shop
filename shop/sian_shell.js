@@ -272,7 +272,7 @@
   window.SIAN.bizText = function (order, v) { return ['[사업자등록증] ' + (order ? '주문번호 ' + order : '주문 전'), '상호(성명): ' + v.name, '사업자번호(생년월일): ' + v.no].join('\n'); };
   window.SIAN.bizdoc = function (order, v) {
     return '<div class="s-bizdoc s-bizf" id="s-bizdoc" data-order="' + esc(order || '') + '"><div><b>사업자등록증(고유번호증) 제출</b>' + (v && v.why ? '<span class="s-bwhy">' + v.why + '</span>' : '') + '<span>' + (order ? '주문번호 <b>' + esc(order) + '</b> · ' : '') + '상호와 사업자번호를 적고 <b>사업자등록증 제출하기</b>로 사진 또는 PDF를 올려 주세요(10MB 이하).</span></div>' +
-      window.SIAN.bizForm(v) + '<div class="s-bfb">' + window.SIAN.bizUp() + '<em class="s-bfe"></em></div><small class="s-bfp">적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</small></div>';
+      window.SIAN.bizForm() + '<div class="s-bfb">' + window.SIAN.bizUp() + '<em class="s-bfe"></em></div><small class="s-bfp">적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</small></div>';
   };
   /* 사업자등록증 올리기(사용자 지시 2026-12-15, 예전 문자·카카오톡·메일 단추 대신): 단추 하나로 파일을 고르면 그 자리에서 카페24 게시판 '사업자등록증 제출'(3001, 비밀글)에
      바로 등록함(게시판 글쓰기 화면으로 가지 않음, 회원·비회원 모두). 숨은 iframe에 글쓰기 화면을 열어 칸을 채우고 등록.
