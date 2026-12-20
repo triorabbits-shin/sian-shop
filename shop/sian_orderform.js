@@ -335,7 +335,7 @@
     var sync = function () {
       var v = S.bizRead(Z), no = Z.querySelector('[data-bf=no]');
       zn.textContent = no.value.replace(/\D/g, '').length >= 10 && !v.no ? '사업자번호를 확인해 주세요' : '';
-      var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.when = wh; ST.bizv = v.err ? null : { name: v.name, no: v.no }; var su = box.sianUp, upOk = su && !/name|nodoc/.test(su.st || '') && (!su.no || su.no === v.no); ST.bizbad = !!(su && !upOk); ST.biz = v.err ? '' : !wh ? 'when' : wh === 'now' && !upOk ? 'up' : 'ok';   // 번호상이로 올렸거나 올린 뒤 번호를 바꾸면 통과 아님(2026-12-20) box.querySelector('.s-bnow').hidden = wh !== 'now'; ST.bizerr = v.err || '';
+      var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.when = wh; ST.bizv = v.err ? null : { name: v.name, no: v.no }; var su = box.sianUp, upOk = su && !/name|nodoc/.test(su.st || '') && (!su.no || su.no === v.no); ST.bizbad = !!(su && !upOk); ST.biz = v.err ? '' : !wh ? 'when' : wh === 'now' && !upOk ? 'up' : 'ok'; box.querySelector('.s-bnow').hidden = wh !== 'now'; ST.bizerr = v.err || '';   // 번호상이로 올렸거나 올린 뒤 번호를 바꾸면 통과 아님(2026-12-20)
       A.classList.toggle('ok', !!ST.adult); Z.classList.toggle('ok', ST.biz === 'ok');
       ST.auth = ST.adult && ST.biz === 'ok' ? 'later' : '';   // later = 등록증 확인 뒤 출고
       msgLine('본인인증', ST.auth ? '완료 ' + stamp(ST.adult) + ' (유해화학물질 ' + cnt + '개)' : '');
