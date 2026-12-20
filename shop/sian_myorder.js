@@ -41,7 +41,8 @@
       bv.why = /후불결제/.test(ad) ? '학교/기관 후불결제 주문은 결제 청구서를 기관 앞으로 발행하기 위해 사업자등록증(고유번호증)이 필요합니다. 확인한 뒤 출고합니다.'
         : /확인 전|\[본인인증\]/.test(ad) ? '유해화학물질은 사업자만 구매할 수 있어, 출고 전에 구매자(사업자) 확인을 위해 사업자등록증이 필요합니다. 확인한 뒤 출고합니다.' : '';
       var area = c.querySelector('.myshopArea') || c;
-      if (bv.why) { box.innerHTML = S.bizdoc(no, bv); area.insertBefore(box, area.firstChild); }   // 제출 칸은 필요한 주문(유해화학물질 확인 전 | 후불결제)에만, 주문내역 목록 단추와 같은 기준(2026-12-19 사용자 지시)   // 등록증 칸은 주문상세 본문 줄 맨 위(2026-12-19)
+      var sent = /게시판에 제출함/.test(ad) || (function () { try { return localStorage.getItem('sian_biz_' + no); } catch (e) { } })();   // 이미 낸 주문(주문서에서 '지금 제출' | 이 브라우저에서 올림): 다시 내라고 하지 않고 '제출함'으로(2026-12-20 사용자 지적)
+      if (bv.why) { box.innerHTML = S.bizdoc(no, bv); if (sent) box.querySelector('.s-bizdoc').insertAdjacentHTML('afterbegin', '<p class="s-bsent">✓ 사업자등록증을 제출했습니다. 확인한 뒤 출고합니다. 잘못 올린 경우에만 다시 올려 주세요.</p>'); area.insertBefore(box, area.firstChild); }   // 제출 칸은 필요한 주문(유해화학물질 확인 전 | 후불결제)에만, 주문내역 목록 단추와 같은 기준(2026-12-19 사용자 지시)   // 등록증 칸은 주문상세 본문 줄 맨 위(2026-12-19)
       if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
       /* 증빙 서류 칸 하나로(2026-12-19 사용자 지시: 흩어진 단추·안내 정리). 카페24 단추 줄의 증빙 단추는 숨기고 여기서 대신 누름.
          카페24가 주문 상태에 따라 보이게 하는 단추(.displaynone 아님)를 그대로 기준으로 씀: 세금계산서 신청이 보이면 신청 전, 인쇄가 보이면 신청함 */
@@ -108,7 +109,8 @@
           if (pm) head.appendChild(pl);
         }
         if (!/확인 전|\[본인인증\]|후불결제/.test(t)) return;
-        var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
+        var sent = /게시판에 제출함/.test(t) || (function () { try { return localStorage.getItem('sian_biz_' + no); } catch (e) { } })();   // 이미 낸 주문은 '제출함 · 확인 중'(2026-12-20 사용자 지적)
+        var a = document.createElement('a'); a.className = 's-bizlink' + (sent ? ' s-bsent2' : ''); a.textContent = sent ? '✓ 등록증 제출함 · 확인 중' : '사업자등록증 제출';
         a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(상호·사업자번호 + 첨부 안내)으로(2026-12-14)
         row.insertBefore(a, row.firstChild);
       }).catch(function () { });
