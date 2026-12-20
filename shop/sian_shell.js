@@ -604,7 +604,7 @@
       CB.addEventListener('mouseleave', function () { if (tip) tip.hidden = true; });
     })();
     window.addEventListener('resize', function () { if (!POP.hidden) place(); else peek(); });
-    var LCNT = 0; try { LCNT = +(localStorage.getItem('sian_cnt') || 0); } catch (e) { }
+    var LCNT = 0; try { var lc = localStorage.getItem('sian_cnt'); LCNT = lc === null ? 1 : +lc; } catch (e) { }
     if (/(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie) || LCNT > 0) load();   // 담긴 게 있으면 목록 '담김' 표시용으로 미리 읽음. 일부만 주문한 뒤 카페24 개수(쿠키·basketcnt)가 0으로 남는 경우가 있어 마지막으로 센 개수가 있으면 목록을 읽어 다시 셈(2026-12-20)
     var adm = function () {   // 관리자메뉴는 하단 정보로(관리자 PC에서만 열림)
       var ft = document.querySelector('.xans-layout-footer') || document.getElementById('footer'); if (!ft) return;
