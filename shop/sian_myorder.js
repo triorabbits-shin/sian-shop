@@ -45,7 +45,8 @@
       if (bv.why) {
         box.innerHTML = S.bizdoc(no, bv); area.insertBefore(box, area.firstChild);
         // 이미 낸 주문: 다시 내라고 하지 않고 '등록증 제출함 - 시각 제출완료'(2026-12-20 사용자 지시)
-        S.bizSentAt(no, ad, thv(c, '주문일자')).then(function (r) { if (r) box.querySelector('.s-bizdoc').insertAdjacentHTML('afterbegin', '<p class="s-bsent' + (r.st === 'ok' ? '' : /name|nodoc/.test(r.st) ? ' x' : ' n') + '">' + (r.st === 'ok' ? '✓ ' : '') + S.esc(S.bizSentTxt(r)) + '</p>'); var u = r && r.st === 'ok' && box.querySelector('.s-bup'); if (u && S.bizUpOk) S.bizUpOk(u, true); });
+        S.bizSentAt(no, ad, thv(c, '주문일자')).then(function (r) { var u = r && box.querySelector('.s-bup'), m = u && u.querySelector('.s-bupm'); if (!m) return;   // 결과는 올리기 단추 옆에만(맨 위 줄 없음, 2026-12-20 사용자 지시)
+          m.textContent = (r.st === 'ok' ? '✓ ' : '') + S.bizSentTxt(r); m.classList.toggle('bad', /name|nodoc/.test(r.st)); if (r.st === 'ok' && S.bizUpOk) S.bizUpOk(u, true); });
       }   // 제출 칸은 필요한 주문(유해화학물질 확인 전 | 후불결제)에만, 주문내역 목록 단추와 같은 기준(2026-12-19 사용자 지시)   // 등록증 칸은 주문상세 본문 줄 맨 위(2026-12-19)
       if (location.hash === '#s-bizdoc') setTimeout(function () { var t = document.getElementById('s-bizdoc'); if (t) t.scrollIntoView({ block: 'center' }); }, 300);
       /* 증빙 서류 칸 하나로(2026-12-19 사용자 지시: 흩어진 단추·안내 정리). 카페24 단추 줄의 증빙 단추는 숨기고 여기서 대신 누름.
