@@ -114,7 +114,7 @@
         }
         if (!/확인 전|\[본인인증\]|후불결제/.test(t)) return;
         var a = document.createElement('a'); a.className = 's-bizlink'; a.textContent = '사업자등록증 제출';
-        S.bizSentAt(no, t, thv(d, '주문일자')).then(function (r) { if (r) { a.className = 's-bizlink s-bsent2' + (/name|nodoc/.test(r.st) ? ' w' : ''); a.textContent = '✓ ' + S.bizSentTxt(r); } });   // 이미 낸 주문(2026-12-20 사용자 지시)
+        S.bizSentAt(no, t, thv(d, '주문일자')).then(function (r) { if (r) { var sp = document.createElement('span'); sp.className = 's-bsent3' + (/name|nodoc/.test(r.st) ? ' w' : ''); sp.textContent = '✓ ' + S.bizSentTxt(r); a.parentNode.insertBefore(sp, a); } });   // 이미 낸 주문: 상태 글 + 제출 단추는 그대로(다시 낼 수 있게, 2026-12-20 사용자 지시)
         a.href = S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc';   // 주문상세의 제출 칸(상호·사업자번호 + 첨부 안내)으로(2026-12-14)
         row.insertBefore(a, row.firstChild);
       }).catch(function () { });
