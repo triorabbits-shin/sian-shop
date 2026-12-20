@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"507281fb4b","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"b87e28a0d6","shop/sian_orderform.js":"1e93f7a3dc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"990f7c70e3","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"507281fb4b","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"3359c85832","shop/sian_orderform.js":"1e93f7a3dc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"c599f45590","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -297,8 +297,8 @@
       return null;
     });
   };
-  window.SIAN.bizSentTxt = function (r) {   // '등록증 제출함 - …' 문구(2026-12-20 사용자 지시)
-    return '등록증 제출함 - ' + (r.st === 'name' ? '사업자명상이함 체크중' : r.st === 'nodoc' ? '등록증 아님 의심 체크중' : r.at + ' 제출완료');
+  window.SIAN.bizSentTxt = function (r) {   // 제출 문구(2026-12-20 사용자 지시, 주문서·주문내역·주문상세 같은 꼴)
+    return r.st === 'ok' ? '등록증제출함 - 사업자등록번호일치 (' + r.at + ')' : /name|nodoc/.test(r.st) ? '등록증제출함 - 사업자등록번호상이함 다시 제출해주세요' : r.st === 'unread' ? '등록증제출함 - 확인중 (' + r.at + ')' : '등록증제출함 (' + r.at + ')';
   };
   window.SIAN.bizUp = function () {
     return '<div class="s-bup"><label class="s-bupb"><input type="file" accept="image/*,.pdf,application/pdf" hidden>사업자등록증 올리기</label>' +
@@ -352,10 +352,10 @@
   window.SIAN.bizJudge = function (text, v) {
     var t0 = String(text || '').replace(/\s+/g, ''), no = String(v.no || '').replace(/\D/g, '');
     var doc = /사업자등록증|고유번호증|등록번호|세무서|국세청/.test(t0), num = no.length === 10 && t0.replace(/[-–—_.]/g, '').indexOf(no) >= 0;
-    if (!doc && !num) return t0.length < 15 ? 'unread' : 'nodoc';
-    return window.SIAN.bizNameIn(v.name, text) ? 'ok' : 'name';
+    if (num) return 'ok';   // 사업자등록번호가 같은지만 본다(2026-12-20 사용자 지시, 상호 비교 bizNameIn은 쓰지 않음)
+    return !doc && t0.length < 15 ? 'unread' : 'name';
   };
-  window.SIAN.BIZST = { ok: '일치', name: '사업자명상이', nodoc: '등록증아님의심', unread: '판독불가' };
+  window.SIAN.BIZST = { ok: '사업자등록번호일치', name: '사업자등록번호상이', nodoc: '사업자등록번호상이', unread: '판독불가' };
   function jsload(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   window.SIAN.bizOcr = function (f, v, pdf) {
     var J = 'https://cdn.jsdelivr.net/npm/', run = (window.Tesseract ? Promise.resolve() : jsload(J + 'tesseract.js@5/dist/tesseract.min.js')).then(function () {
@@ -427,7 +427,7 @@
             return;
           }
           var os = v.ocr && v.ocr.st, nw = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }, ymd = nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate()) + ' ' + p2(nw.getHours()) + ':' + p2(nw.getMinutes());
-          end(); say('✓ ' + S.bizSentTxt({ at: ymd.replace(/-/g, '/'), st: os || '' }) + (os === 'nodoc' ? ' (다른 파일이면 다시 올려 주세요)' : ''), os === 'name' || os === 'nodoc'); up.classList.add('ok');   // 주문서·주문내역 같은 문구(2026-12-20)
+          end(); say((os === 'ok' ? '✓ ' : '') + S.bizSentTxt({ at: ymd.replace(/-/g, '/'), st: os || '' }), os === 'name' || os === 'nodoc'); up.classList.add('ok');   // 주문서·주문내역 같은 문구(2026-12-20)
           try { if (bx.getAttribute('data-order')) localStorage.setItem('sian_biz_' + bx.getAttribute('data-order'), JSON.stringify({ t: Date.now(), st: os || '' })); } catch (e) { }   // 주문내역·주문상세에서 '제출함'으로 보이게(2026-12-20)
           bx.dispatchEvent(new CustomEvent('sian-bizup', { bubbles: true, detail: { name: v.name, no: v.no, file: f.name, st: os || '', at: ymd } }));
         }).catch(function () { busy = false; fail('연결이 끊겨 등록하지 못했습니다. 다시 올려 주세요.'); });
