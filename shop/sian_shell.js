@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"5da26a4afd","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"0e0ba5706c","shop/sian_orderform.js":"737c183840","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"2f61b9d576","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"5da26a4afd","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"0e0ba5706c","shop/sian_orderform.js":"2e63ce6d48","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"2f61b9d576","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -482,7 +482,7 @@
     var paint = function (d) {
       var L0 = parse(d), L = L0.filter(function (x) { return !(GONE && GONE[x.no]); }); Object.keys(GONE || {}).forEach(function (k) { if (!L0.some(function (x) { return x.no === k; })) delete GONE[k]; }); var ship = num((d.querySelector('.total_delv_price_front') || {}).textContent), goods = L.reduce(function (a, x) { return a + x.sum; }, 0);
       var map = {}; L.forEach(function (x) { if (x.no) map[x.no] = (map[x.no] || 0) + x.qty; }); window.SIAN.cart = map;
-      h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = L.length; });
+      h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = L.length; }); try { localStorage.setItem('sian_cnt', String(L.length)); } catch (e) { }
       try { window.dispatchEvent(new Event('sian-cart')); } catch (e) { }
       return info().then(function (I) {
         // 바로 그린 목록(담기 직후, cartAdding)과 상품·수량·순서가 같으면 다시 그리지 않고 금액만 맞춤 -> 강조가 끊기거나 줄이 밀리지 않음
@@ -604,7 +604,8 @@
       CB.addEventListener('mouseleave', function () { if (tip) tip.hidden = true; });
     })();
     window.addEventListener('resize', function () { if (!POP.hidden) place(); else peek(); });
-    if (/(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie)) load();   // 담긴 게 있으면 목록 '담김' 표시용으로 미리 읽음
+    var LCNT = 0; try { LCNT = +(localStorage.getItem('sian_cnt') || 0); } catch (e) { }
+    if (/(?:^|;\s*)basketcount_1=[1-9]/.test(document.cookie) || LCNT > 0) load();   // 담긴 게 있으면 목록 '담김' 표시용으로 미리 읽음. 일부만 주문한 뒤 카페24 개수(쿠키·basketcnt)가 0으로 남는 경우가 있어 마지막으로 센 개수가 있으면 목록을 읽어 다시 셈(2026-12-20)
     var adm = function () {   // 관리자메뉴는 하단 정보로(관리자 PC에서만 열림)
       var ft = document.querySelector('.xans-layout-footer') || document.getElementById('footer'); if (!ft) return;
       if (ft.querySelector('.s-adm')) return; var a = document.createElement('a'); a.className = 's-adm'; a.href = 'http://127.0.0.1:8025/'; a.title = '관리자 PC에서만 열립니다'; a.textContent = '관리자메뉴'; ft.appendChild(a);

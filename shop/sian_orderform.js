@@ -126,12 +126,11 @@
   function retry() {
     var R = null; try { R = JSON.parse(sessionStorage.getItem('sian_try') || 'null'); sessionStorage.removeItem('sian_try'); } catch (e) { }
     if (!R || Date.now() - R.t > 18e5 || R.sig !== sig()) return;
-    var n = document.createElement('dl'); n.className = 'sc-if r'; n.id = 's-retry'; n.innerHTML = '<div><dt>결제 미완료</dt><dd>결제가 끝나지 않아 주문이 접수되지 않았습니다. 다시 결제하거나 다른 결제수단을 골라 주세요. 주문 목적과 구매자 확인은 그대로 남아 있습니다.</dd></div>';
+    var n = document.createElement('dl'); n.className = 'sc-if r'; n.id = 's-retry'; n.innerHTML = '<div><dt>결제 미완료</dt><dd>결제가 끝나지 않아 주문이 접수되지 않았습니다. 다시 결제하거나 다른 결제수단을 골라 주세요. 주문 목적·사업자 정보·결제수단은 그대로 남아 있습니다.' + (R.adult ? ' <b>본인인증(성인)은 주문서를 다시 열면 새로 받아야 합니다.</b>' : '') + '</dd></div>';
     document.getElementById('sian-cart-head').appendChild(n);
     var pick = function (q) { var e = document.querySelector(q); if (e && !e.checked) e.click(); };
     if (R.purpose) pick('[name=s_purpose][value="' + R.purpose + '"]');
     var A = document.getElementById('s-auth');
-    if (A && R.adult) A.sianAdult(R.adult);
     if (A && R.biz) { A.querySelector('[data-bf=name]').value = R.biz.name || ''; A.querySelector('[data-bf=no]').value = R.biz.no || ''; if (R.up) A.sianUp = true; pick('[name=s_bwhen][value="' + R.when + '"]'); }
     if (R.pay) pick('[name=s_pay][value="' + R.pay + '"]');
   }
