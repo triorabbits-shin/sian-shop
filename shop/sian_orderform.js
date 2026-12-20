@@ -237,12 +237,12 @@
     var esc = window.SIAN.esc;
     var pu = document.createElement('div'); pu.id = 's-purpose'; pu.className = 's-purpose';
     pu.innerHTML = '<h2>주문 목적 <em>필수</em></h2>' +
+      '<div class="s-pch">' + ['시험용', '연구용', '검사용'].map(function (v) { return '<label><input type="radio" name="s_purpose" value="' + v + '"> <b>' + v + '</b></label>'; }).join('') + '</div>' +   // 고르는 칸 먼저, NOTICE는 아래(2026-12-20 사용자 지시)
       '<div class="s-pnot"><b>NOTICE · 「화학물질관리법」 제29조의2제1항 및 같은 법 시행규칙 제31조의2에 따른 고지</b>' +
       '<ol><li>시험용·연구용·검사용 시약은 <b>해당 용도로만</b> 사용하여야 합니다.</li><li>취급 시 유해화학물질 취급기준을 준수하여야 합니다.</li>' +
       '<li>판매하는 화학물질이 유해화학물질등에 해당하는지는 상품마다 표시합니다.</li><li>용도제한이 있는 물질은 그 용도로 취급하지 말거나 그 용도로만 취급하여야 합니다.</li></ol>' +
       (lims.length ? '<div class="s-plim"><b>이 주문의 용도제한</b>' + lims.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>' : '') +
-      '아래 세 가지 중 주문 목적을 하나 선택해야 결제할 수 있습니다.</div>' +
-      '<div class="s-pch">' + ['시험용', '연구용', '검사용'].map(function (v) { return '<label><input type="radio" name="s_purpose" value="' + v + '"> <b>' + v + '</b></label>'; }).join('') + '</div>';
+      '위 세 가지 중 주문 목적을 하나 선택해야 결제할 수 있습니다.</div>';
     pm.parentNode.insertBefore(pu, pm);
     pu.addEventListener('change', function () {
       ST.purpose = (pu.querySelector('[name=s_purpose]:checked') || {}).value || '';
