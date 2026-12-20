@@ -336,7 +336,7 @@
       var v = S.bizRead(Z), no = Z.querySelector('[data-bf=no]');
       zn.textContent = no.value.replace(/\D/g, '').length >= 10 && !v.no ? '사업자번호를 확인해 주세요' : '';
       var wh = (box.querySelector('[name=s_bwhen]:checked') || {}).value || ''; ST.when = wh; ST.bizv = v.err ? null : { name: v.name, no: v.no }; var su = box.sianUp, upOk = su && !/name|nodoc/.test(su.st || '') && (!su.no || su.no === v.no); ST.bizbad = !!(su && !upOk); ST.biz = v.err ? '' : !wh ? 'when' : wh === 'now' && !upOk ? 'up' : 'ok'; box.querySelector('.s-bnow').hidden = wh !== 'now'; ST.bizerr = v.err || '';   // 번호상이로 올렸거나 올린 뒤 번호를 바꾸면 통과 아님(2026-12-20)
-      A.classList.toggle('ok', !!ST.adult); Z.classList.toggle('ok', ST.biz === 'ok'); if (!zn.textContent && ST.biz !== 'ok') zn.textContent = ST.biz === 'when' ? '제출 시점(지금 제출 | 주문완료 후 제출)을 골라 주세요' : ST.biz === 'up' ? (ST.bizbad ? '사업자등록번호가 등록증과 다릅니다. 다시 제출해 주세요' : '사업자등록증을 올려 주세요') : (v.err || '');   // 빠진 것 안내(2026-12-20 사용자 지시)
+      A.classList.toggle('ok', !!ST.adult); Z.classList.toggle('ok', ST.biz === 'ok'); if (!zn.textContent && ST.biz !== 'ok') zn.textContent = ST.biz === 'when' ? '제출 시점(지금 제출 | 주문완료 후 제출)을 골라 주세요' : ST.biz === 'up' ? (ST.bizbad ? '' : '사업자등록증을 올려 주세요') : (v.err || '');   // 번호상이는 단추 옆 문구만   // 빠진 것 안내(2026-12-20 사용자 지시)
       ST.auth = ST.adult && ST.biz === 'ok' ? 'later' : '';   // later = 등록증 확인 뒤 출고
       msgLine('본인인증', ST.auth ? '완료 ' + stamp(ST.adult) + ' (유해화학물질 ' + cnt + '개)' : '');
       msgLine('구매자확인', ST.auth ? v.name + ' / ' + v.no : '');   // 상호(성명) / 사업자번호 -> admin_ledger.py가 읽음(주소 = 배송지, 용도 = 주문 목적)
