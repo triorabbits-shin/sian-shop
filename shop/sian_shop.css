@@ -78,7 +78,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-cpb{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;padding:4px 16px 24px}.s-cpb a{text-align:center;border-radius:8px;padding:10px;font-weight:700;border:1px solid var(--s-navy);color:var(--s-navy)!important}.s-cpb a.o{background:var(--s-navy);color:#fff!important}
 .s-intag{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#14703f;background:#d9f2e3;border-radius:4px;padding:1px 6px;white-space:nowrap}
 #sian-head .s-cartb{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--s-red);color:var(--s-red);border-radius:8px;padding:7px 14px;font-weight:700;font-size:13px}
-#sian-head .s-bx{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--s-line);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+#sian-head .s-bx{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--s-line);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;white-space:nowrap}#sian-head .s-my{position:relative}#sian-head .s-myi{position:absolute;top:calc(100% + 6px);right:0;z-index:50;min-width:200px;background:#fff;border:1px solid var(--s-line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:10px 12px;font-size:13px;font-weight:400;line-height:1.6;white-space:nowrap;color:#333}#sian-head .s-myi[hidden]{display:none}#sian-head .s-myi small{color:#6b7684;font-size:12px}
 #sian-head .s-bx.s-strong{background:var(--s-blue);border-color:var(--s-blue);color:#fff}
 .s-adm{display:inline-block;margin:8px 0;font-size:11px;color:#9aa4b2!important}
 /* 홈 */

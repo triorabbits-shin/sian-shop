@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"5da26a4afd","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"0e0ba5706c","shop/sian_orderform.js":"737c183840","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"0319458abb","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"b6f3da0cff","shop/seal.png":"75eefcf44b","shop/search.json":"52f42e01db","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"563a29aaad","shop/sian_docs.js":"0c6e6d6ee7","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"5da26a4afd","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"0e0ba5706c","shop/sian_orderform.js":"737c183840","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"2f61b9d576","shop/suggest.json":"0698e53880","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -433,7 +433,7 @@
       '<div class="s-icons">' +
       '<a class="s-ic" href="' + P + '/board/free/list.html?board_no=6">' + I.box + '문의함</a>' +
       '<a class="s-ic" href="' + P + '/myshop/order/list.html">' + I.list + '주문조회</a>' +
-      (on ? '<a class="s-bx" href="' + P + '/myshop/index.html">' + I.user + '마이페이지</a><a class="s-bx" href="' + P + '/exec/front/Member/logout/">로그아웃</a>'
+      (on ? '<a class="s-bx s-my" href="' + P + '/myshop/index.html">' + I.user + '마이페이지<span class="s-myi" hidden></span></a><a class="s-bx" href="' + P + '/exec/front/Member/logout/">로그아웃</a>'
           : '<a class="s-bx" href="' + P + '/member/login.html">' + I.user + '로그인</a><a class="s-bx s-strong" href="' + P + '/member/agreement.html">회원가입</a>') +
       '<a class="s-cartb" href="' + P + '/order/basket.html" aria-label="장바구니 이동">' + I.cart + '<b data-sian-cnt>0</b></a></div></div></div>';
     window.SIAN.cartCount = function () {
@@ -441,6 +441,16 @@
       var n = m ? m[1] : (el ? el.textContent.trim() : '0'); h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = n || '0'; });
     };
     window.SIAN.cartCount(); setTimeout(window.SIAN.cartCount, 1500);
+    /* 마이페이지에 마우스를 올리면 로그인 계정 표시(사용자 지시 2026-12-20): 카페24 회원 정보(async member)에서 이름·아이디·등급 */
+    var MY = h.querySelector('.s-my');
+    if (MY) MY.addEventListener('mouseenter', function () {
+      var box = MY.querySelector('.s-myi'); box.hidden = false; if (MY._got) return; MY._got = 1; box.textContent = '계정 정보를 읽는 중…';
+      fetch('/exec/front/manage/async?module=member', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        var d = (j && j.member && j.member.memberData) || {}, adm = d.group_name === '관리자';
+        box.innerHTML = '<b>' + esc(d.name || '') + '</b>' + (d.id ? ' (' + esc(d.id) + ')' : '') + '<br>회원등급 ' + esc(d.group_name || '-') + (adm ? '<br><small>관리자 계정: 회원정보 수정은 카페24 관리자에서</small>' : '');
+      }).catch(function () { MY._got = 0; box.textContent = '계정 정보를 읽지 못했습니다'; });
+    });
+    if (MY) MY.addEventListener('mouseleave', function () { MY.querySelector('.s-myi').hidden = true; });
     /* 장바구니 팝업(카드형, 사용자 결정 2026-12-07): 카트를 누르면 열고 닫음(장바구니 화면으로 가지 않음), 담기 뒤 자동으로 열림.
        내용은 카페24 장바구니 화면을 읽어 옴(fetch). 수량 변경·삭제는 숨은 iframe의 카페24 장바구니 기능(Basket.modifyQuantity·deleteBasket)을 씀 */
     var CB = h.querySelector('.s-cartb'), POP = document.createElement('div'), FR = null, CI = null, BUSY = false, num = function (t) { return +String(t || '').replace(/[^0-9]/g, '') || 0; };
