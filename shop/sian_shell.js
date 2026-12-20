@@ -467,6 +467,11 @@
     var i = e.target; if (!(i.matches && i.matches('.s-bup input[type=file]'))) return;
     var bx = i.closest('.s-bizf'); if (bx) bizSend(bx);
   });
+  document.addEventListener('input', function (e) {   // 사업자번호: -를 넣든 빼든 000-00-00000 꼴로 자동(2026-12-20 사용자 지시, 일치 확인은 숫자만)
+    var i = e.target; if (!(i.matches && i.matches('input[data-bf=no]'))) return;
+    var d = i.value.replace(/\D/g, '').slice(0, 10), f = d.length > 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+    if (f !== i.value) i.value = f;
+  }, true);
   document.addEventListener('click', function (e) {   // 칸을 덜 채웠으면 파일 고르기 전에 알림
     var l = e.target.closest && e.target.closest('.s-bupb'); if (!l) return;
     var bx = l.closest('.s-bizf'), v = bx && window.SIAN.bizRead(bx); if (!v || !v.err) return;
