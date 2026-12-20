@@ -812,6 +812,7 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 .sian-myo .s-oact .s-bizlink.s-bsent2.w,.s-bsent.w{background:#fff6e5;border-color:#f3cf8a;color:#9a5b00!important}
 .sian-myo .s-oact .s-bizlink.s-bok{background:#1a7f37;border-color:#1a7f37;color:#fff!important}.sian-myo .s-bcmt{width:100%;margin:6px 0 0;font-size:13px;font-weight:700;color:#1a7f37}.sian-myo .s-bcmt.x{color:var(--s-red)}.sian-myo .s-bcmt.n{color:#555}.s-bsent.x{background:#fdecec;color:var(--s-red)}.s-bsent.n{background:#f2f4f7;color:#555}
 #mCafe24Order .s-bup.ok.g label.s-bupb,.s-bup.ok.g label.s-bupb{background:#1a7f37!important;border-color:#1a7f37;color:#fff!important}.s-bup.g .s-bupm{color:#1a7f37}
+.sian-o2 #mCafe24Order .s-purpose.ok,.s-purpose.ok{background:#effaf3!important}.sian-o2 #mCafe24Order .s-purpose.ok>h2{background:#e3f4e9;border-bottom-color:#c8e6d2}   /* 주문 목적 고르면 사업자 칸과 같은 통과색(2026-12-20) */
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
