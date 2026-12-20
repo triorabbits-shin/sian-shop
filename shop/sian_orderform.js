@@ -162,6 +162,16 @@
         if (ST.pay === 'psys') { var pn3 = document.getElementById('pname'), on3 = document.getElementById('oname') || document.getElementById('rname'); if (pn3 && !pn3.value && on3 && on3.value) pn3.value = on3.value.trim(); }   // 연구비카드를 먼저 고르고 이름을 나중에 적은 경우 입금자명 채움
         var r = reason();
         if (r) { e.preventDefault(); e.stopImmediatePropagation(); var t = document.getElementById(r[1]); if (t) t.scrollIntoView({ block: 'center' }); return; }
+        // 회원 로그인 확인(2026-12-20): 주문서를 오래 열어 두면 로그인이 풀려 회원 할인이 빠지고 카페24가 '예기치 못한 수정으로 결제 금액이 변경' 경고를 냄 -> 결제 전에 확인하고 다시 로그인으로 안내
+        if (ST.member && !ST.live) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          fetch(window.SIAN.P + '/index.html', { credentials: 'same-origin', cache: 'no-store' }).then(function (x) { return x.text(); }).then(function (h) {
+            if (/xans-layout-statelogon/.test(h)) { ST.live = true; pay.click(); setTimeout(function () { ST.live = false; }, 3000); return; }
+            alert('로그인이 끊겼습니다(주문서를 오래 열어 두면 자동으로 로그아웃됩니다).\n다시 로그인한 뒤 장바구니에서 주문해 주세요.');
+            location.href = window.SIAN.P + '/member/login.html?returnUrl=' + encodeURIComponent(window.SIAN.P + '/order/basket.html');
+          }).catch(function () { ST.live = true; pay.click(); setTimeout(function () { ST.live = false; }, 3000); });
+          return;
+        }
         try {   // 결제 직전 기록 확인(2026-12-17): 목적·본인인증 줄이 주문확인정보에 실제로 들어갔는지, 아니면 한 번 다시 쓰고 그래도 없으면 [점검]에 남김(주문은 막지 않음)
           if (!(ST.hz || ST.hal)) ['본인인증', '구매자확인', '등록증'].forEach(function (t) { if (fieldEl(FIELD[t])) msgLine(t, '불필요'); });   // 일반 주문은 빈칸 대신 '불필요'(2026-12-18 사용자 지시, 따로 나눈 칸만)
           var need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1], ['등록증', 1]] : []);
