@@ -395,7 +395,7 @@
     var acct = bank[1] ? (pk === 'icash' ? '가상계좌 <b>' + esc(bank[1] + ' ' + bank[2]) + '</b>(이 주문 전용)' : '무통장입금 계좌 <b>' + esc(bank[1] + ' ' + bank[2]) + '</b>(예금주 주식회사 세마리토끼센츄리)') : '';
     if (wait) todo.push(['입금', (amt ? '<b>' + esc(amt) + '원</b>을 ' : '') + (acct ? acct + '로 ' : '주문 정보의 계좌로 ') + (vdue ? '<b>' + esc(vdue) + '까지</b> ' : '') + '입금해 주세요.<small>' + (vdue ? '기한이 지나면 주문이 자동 취소됩니다. ' : '') + '입금이 확인되면 다음 단계로 넘어갑니다.</small>']);   // 안내 문장은 둘째 줄로(2026-12-19 사용자 지시: 줄바꿈)
     if (psys) todo.push(['청구서 결제', '주문서에 적은 휴대폰(문자)과 메일로 결제 청구서를 보냅니다. 청구서의 링크에서 연구비카드로 결제하면 출고합니다.']);
-    if ((L.auth === 'later' && L.when !== 'now') || post) todo.push(['사업자등록증 제출', '<figure class="s-guide"><img src="' + S.U('shop/guide_bizdoc.png') + '" alt="주문조회의 사업자등록증 제출 단추 위치" loading="lazy"></figure>사업자등록증(고유번호증)을 확인한 뒤 출고합니다.<small>' + (L.member ? '<b>마이페이지 › 주문내역조회</b>' : '<b>주문조회</b>(주문번호 · 비회원 주문 비밀번호)') + '에서 이 주문의 <b>사업자등록증 제출하기</b> 단추를 눌러 올려 주세요.</small>' +
+    if ((L.auth === 'later' && L.when !== 'now') || post) todo.push(['사업자등록증 제출', '<figure class="s-guide s-gmw"><div class="s-gm" role="img" aria-label="주문조회 화면 예시: 사업자등록증 제출하기 단추"><div class="s-gm-h"><div class="s-gm-t"><div class="s-gm-st">입금전</div><div class="s-gm-dt">2026-12-19</div><div class="s-gm-no">(20261219-0000078)</div><div class="s-gm-more">상세보기 ›</div></div><div class="s-gm-b"><div class="s-gm-r">사업자등록증 제출하기</div><div>견적서 PDF</div><div>거래명세서 PDF</div></div></div><div class="s-gm-p"><img src="' + S.U('shop/guide_bottle.jpg') + '" alt=""><div><div class="s-gm-nm">메탄올 Methyl alcohol, 99.5% 500mL</div><div class="s-gm-pr">14,110원 (1개)</div></div></div><div class="s-gm-k">주문조회 페이지</div></div></figure>사업자등록증(고유번호증)을 확인한 뒤 출고합니다.<small>' + (L.member ? '<b>마이페이지 › 주문내역조회</b>' : '<b>주문조회</b>(주문번호 · 비회원 주문 비밀번호)') + '에서 이 주문의 <b>사업자등록증 제출하기</b> 단추를 눌러 올려 주세요.</small>' +
       '<a class="s-bizgo" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역으로 가기' : '사업자등록증 제출하러 가기') + '</a>' +
       '']);   // 2026-12-21 그림은 글 앞에 두고 오른쪽 띄움(캡션 없음, 사용자 지시). 그 전: 단추는 비회원도 주문조회(list)로. 그림 = 제출 단추 주황 테두리 + 빈 곳에 남색 타원 '주문조회 페이지'(사용자 지시, 시안 E2)   // 주문완료에서 바로 올리지 않고 주문내역에서 제출하도록 안내 + 실제 화면 그림(2026-12-19 사용자 지시)
     if (post) { var p = L.post || {}; todo.push(['출고 후 ' + PERIOD + '일 안에 입금', esc(p.org || '') + ' · 담당 ' + esc(p.name || '') + '<br>담당자 전화(문자)와 메일(' + esc(p.mail || '') + ')로 안내를 보냅니다. 상품을 받은 뒤 <b>출고일로부터 ' + PERIOD + '일 안에</b> 무통장입금해 주세요. 세금계산서는 배송완료 후 주문내역에서 신청하면 발행됩니다.']); }
@@ -406,6 +406,9 @@
       (info.length ? '<dl class="s-oinfo"><dt class="s-oih">주문 정보</dt>' + info.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' : '') +
       '<p><a href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문조회') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
     h0.innerHTML = html; h0.querySelector('.s-odone').innerHTML = done;
+    // 등록증 안내 예시(2026-12-21): 주문조회 카드를 600px 폭 HTML로 그리고 칸 폭에 맞춰 zoom(그림보다 글자가 또렷함, 사용자 지시)
+    var gfit = function () { [].forEach.call(h0.querySelectorAll('.s-gm'), function (g) { g.style.zoom = Math.min(1, g.parentNode.clientWidth / 600); }); };
+    gfit(); window.addEventListener('resize', gfit);
     // 아래 카페24 '결제수단' 칸: 계좌가 두 번 나오고 입금 금액이 없음 -> 계좌 한 번 + 입금 금액 + 입금자명(2026-12-18 사용자 지시)
     try {
       var pd = [].filter.call(document.querySelectorAll('#mCafe24Order .pannelArea'), function (p) { var t = p.querySelector('.title h2'); return t && /결제수단/.test(t.textContent); })[0], td = pd && pd.querySelector('td'), md = td && td.querySelector('.methodDetail');
