@@ -275,7 +275,7 @@
     // 배치(사용자 지시 2026-12-18): 1줄 = 네이버페이 | 신용카드 | 무통장입금(3등분, 크게), 2줄 = 학교/기관 후불 | 연구비카드전용(PSYS) | 가상계좌 | 계좌이체(4등분). 기본 선택 = 네이버페이
     var has = function (k) { return k === 'np' || payRadio(k); };
     var opt = function (k) { var y = PAYS[k]; return '<label class="p-' + k + '"><input type="radio" name="s_pay" value="' + k + '"><b>' + (k === 'np' ? '<span class="s-nlogo" role="img" aria-label="N pay"></span>' : '') + '<span class="s-pnm">' + y[0] + '</span>' + (k === 'np' && !payRadio('np') ? '<u>승인 대기</u>' : '') + '</b><small>' + y[1] + '</small></label>'; };
-    var R1 = ['np', 'card', 'cash'].filter(has), R2 = ['post', 'psys', 'icash', 'tcash', 'cell'].filter(has);
+    var R1 = ['np', 'card', 'cash'].filter(has), R2 = ['post', 'psys', 'icash', 'tcash'].filter(has);
     box.innerHTML = '<h2>결제수단 <em>필수</em></h2>' +
       '<div class="s-pk s-pk3 s-pr1" style="--n:' + R1.length + '">' + R1.map(opt).join('') + '</div>' +
       (R2.length ? '<div class="s-pk s-pk3 s-pr2" style="--n:' + R2.length + '">' + R2.map(opt).join('') + '</div>' : '') +
