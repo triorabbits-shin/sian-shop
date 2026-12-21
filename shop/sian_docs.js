@@ -158,11 +158,11 @@
   }
 
   // 배송비는 모두 합쳐 한 줄: 배송비 | 건 | 공급사 수(사용자 지시 2026-12-14, 예: 두 곳이면 2) | 1건 단가 | 금액. 견적서·거래명세서의 항목과 금액은 같음 (사용자 지시 2026-12-13)
-  // 할인 줄은 따로 안 보이고 상품 금액에 나눠 넣음(사용자 지시 2026-12-21: 상품금액과 배송비만 표시). 금액 비율로 나누고 끝전은 마지막 상품에
+  // 줄 순서·이름(사용자 지시 2026-12-21): 상품 -> 회원추가할인 -> 배송비. 할인은 상품 금액에 섞지 않고 '회원추가할인' 한 줄
   function foldDc(rows) {
-    var dc = rows.filter(function (r) { return r.name === '할인' && !r.qty; }).reduce(function (t, r) { return t - r.sum; }, 0), R = rows.filter(function (r) { return !(r.name === '할인' && !r.qty); });
-    var G = R.filter(function (r) { return r.qty; }), tot = G.reduce(function (t, r) { return t + r.sum; }, 0); if (!dc || !tot) return R;
-    var left = dc; return R.map(function (r) { if (!r.qty) return r; var last = r === G[G.length - 1], cut = last ? left : Math.round(dc * r.sum / tot); left -= cut; var sum = r.sum - cut; return Object.assign({}, r, { sum: sum, unit: sum / r.qty }); });
+    var isDc = function (r) { return r.name === '할인' && !r.qty; }, dc = rows.filter(isDc).reduce(function (t, r) { return t + r.sum; }, 0);
+    var G = rows.filter(function (r) { return r.qty; }), O = rows.filter(function (r) { return !r.qty && !isDc(r); });
+    return G.concat(dc ? [{ name: '회원추가할인', qty: 0, sum: dc }] : [], O);
   }
   function shipRow(rows) { var n = Object.keys(rows.reduce(function (m, r) { if (r.sup) m[r.sup] = 1; return m; }, {})).length || 1; return rows.map(function (r) { return r.name === '배송비' && !r.qty ? Object.assign({}, r, { spec: '건', qty: n, unit: r.sum / n }) : r; }); }
 
