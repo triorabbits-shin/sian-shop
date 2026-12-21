@@ -427,6 +427,10 @@
       var t = document.createElement('span'); t.className = 's-pst'; t.textContent = /이미/.test(m[1]) ? k.replace(' 신청', '') + ' 신청 완료' : /중복/.test(m[1]) ? '세금계산서: 현금영수증을 신청해 발행 안 함' : m[1];
       x.parentNode.replaceChild(t, x);
     });
+    // 연구비카드(PSYS)는 카페24에 무통장으로 접수돼 현금영수증·세금계산서 신청 단추가 나옴 -> 카드 결제라 둘 다 숨기고 안내 글(사용자 지시 2026-12-21)
+    if (psys) { var pn = 0; [].forEach.call(document.querySelectorAll('a'), function (x) { if (!/^(현금영수증 신청|세금계산서 신청)$/.test(x.textContent.trim())) return;
+      if (!pn++) { var t = document.createElement('span'); t.className = 's-pst'; t.textContent = '연구비카드 결제는 카드매출전표가 증빙입니다(현금영수증·세금계산서 발행 안 함)'; x.parentNode.insertBefore(t, x); }
+      x.style.display = 'none'; }); }
     try { sessionStorage.removeItem('sian_last_order'); sessionStorage.removeItem('sian_try'); } catch (e) { }
   }
 

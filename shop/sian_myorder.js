@@ -65,6 +65,8 @@
       var btn = function (k, t) { return '<a href="#" class="s-pbtn" data-k="' + k + '">' + t + '</a>'; };
       var h = '<h3>증빙 서류</h3>' + rowH('견적서', '', '<span data-doc="est"></span>') + rowH('거래명세서', '', '<span data-doc="stmt"></span>');
       var alt = function (k) { var o = cb[k], m = o && (o.getAttribute('onclick') || '').match(/alert\('([^']+)'\)/); return m ? m[1] : ''; };   // 카페24가 이미 신청된 단추는 누르면 경고만 띄움(2026-12-20 확인) -> 상태 글로 바꿈
+      var psys = /\[결제\] 연구비카드\(PSYS\)/.test(ad);   // 연구비카드(PSYS): 카페24엔 무통장 접수라 현금 증빙 단추가 나오지만 카드 결제 -> 둘 다 안 보임(2026-12-21 사용자 지시)
+      if (psys) { delete cb['현금영수증 신청']; delete cb['현금영수증전표 인쇄']; delete cb['세금계산서 신청']; delete cb['세금계산서 인쇄']; h += rowH('카드매출전표', '연구비카드(PSYS) 결제 주문은 카드 결제라 카드매출전표가 증빙입니다(현금영수증·세금계산서 발행 안 됨)', ''); }
       var crDone = /이미/.test(alt('현금영수증 신청')), txNo = /중복/.test(alt('세금계산서 신청'));
       if (cb['세금계산서 신청'] && txNo) h += rowH('세금계산서', '현금영수증을 신청한 주문이라 발행하지 않습니다(둘 중 하나만)', '');
       else       if (cb['세금계산서 신청']) h += rowH('세금계산서', '현금 결제 주문 · 사업자등록번호·상호·담당 메일을 적어 신청', btn('세금계산서 신청', '신청하기'));
