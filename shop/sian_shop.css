@@ -819,8 +819,6 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 #sian-ord .s-obar{display:flex;justify-content:flex-end;margin:0 0 10px}#sian-ord .s-obar .sc-est{display:inline-block;margin:0;padding:6px 14px;border:1px solid var(--s-blue);border-radius:8px;background:#fff;color:var(--s-blue);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 /* 결제 상자 'NN% 할인' 글자 작게(2026-12-21) */
 .sc-r b .sc-pc{display:inline!important;font-size:.8em!important;color:inherit!important;font-weight:inherit!important;margin:0 2px 0 0!important;line-height:inherit!important}
-/* 주문완료 등록증 예시 그림 오른쪽 '주문서조회'(2026-12-21) */
-.s-td .s-guide{max-width:none}.s-td .s-gw{display:flex;align-items:center;gap:18px}.s-td .s-gw img{max-width:560px;flex:0 1 560px;min-width:0}.s-td .s-gl{font-size:22px;font-weight:800;color:var(--s-red);white-space:nowrap}@media (max-width:640px){.s-td .s-gw{flex-direction:column;align-items:flex-start;gap:6px}.s-td .s-gl{font-size:17px}}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
