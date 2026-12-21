@@ -468,9 +468,19 @@
     var bx = i.closest('.s-bizf'); if (bx) bizSend(bx);
   });
   document.addEventListener('input', function (e) {   // 사업자번호: -를 넣든 빼든 000-00-00000 꼴로 자동(2026-12-20 사용자 지시, 일치 확인은 숫자만)
-    var i = e.target; if (!(i.matches && i.matches('input[data-bf=no]'))) return;
+    var i = e.target; if (!(i.matches && (i.matches('input[data-bf=no]') || (i.id === 'cashreceipt_reg_no' && bizRc())))) return;   // 2026-12-21: 주문서 현금영수증 '사업자' 번호 칸도 같은 꼴
     var d = i.value.replace(/\D/g, '').slice(0, 10), f = d.length > 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
     if (f !== i.value) i.value = f;
+  }, true);
+  // 현금영수증 사업자 번호: 화면은 000-00-00000, 결제 단추를 누르는 순간 숫자만으로 돌려 카페24에 보냄(카페24 칸 검사가 숫자만 받을 수 있어서, 2026-12-21)
+  function bizRc() { var r = document.querySelector('input[name=cashreceipt_user_type2][value="1"]'); return !!(r && r.checked); }
+  document.addEventListener('click', function (e) {
+    if (!(e.target.closest && e.target.closest('#btn_payment'))) return;
+    var i = document.getElementById('cashreceipt_reg_no'); if (i && bizRc() && /-/.test(i.value)) i.value = i.value.replace(/\D/g, '');
+  }, true);
+  document.addEventListener('change', function (e) {   // 개인/사업자를 바꾸면 칸 꼴도 맞춤
+    if (!(e.target.name === 'cashreceipt_user_type2')) return; var i = document.getElementById('cashreceipt_reg_no'); if (!i) return;
+    i.value = bizRc() ? (function (d) { return d.length > 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : d; })(i.value.replace(/\D/g, '').slice(0, 10)) : i.value.replace(/-/g, '');
   }, true);
   document.addEventListener('click', function (e) {   // 칸을 덜 채웠으면 파일 고르기 전에 알림
     var l = e.target.closest && e.target.closest('.s-bupb'); if (!l) return;
@@ -501,7 +511,7 @@
       '<a class="s-ic" href="' + P + '/myshop/order/list.html">' + I.list + '주문조회</a>' +
       (on ? '<a class="s-bx s-my" href="' + P + '/myshop/index.html">' + I.user + '마이페이지<span class="s-myi" hidden></span></a><a class="s-bx" href="' + P + '/exec/front/Member/logout/">로그아웃</a>'
           : '<a class="s-bx" href="' + P + '/member/login.html">' + I.user + '로그인</a><a class="s-bx s-strong" href="' + P + '/member/agreement.html">회원가입</a>') +
-      '<a class="s-cartb" href="' + P + '/order/basket.html" aria-label="장바구니 이동">' + I.cart + '<b data-sian-cnt>0</b></a></div></div></div>';
+      '<a class="s-cartb" href="' + P + '/order/basket.html" aria-label="장바구니 이동">' + I.cart + '<b data-sian-cnt>' + (function () { try { var c = document.cookie.match(/(?:^|;\s*)basketcount_1=(\d+)/); return c ? c[1] : (localStorage.getItem('sian_cnt') || '0'); } catch (e) { return '0'; } })() + '</b></a></div></div></div>';   // 처음부터 아는 개수로(2026-12-21: 장바구니 수량을 바꿔 다시 읽힐 때 잠깐 0으로 보임)
     window.SIAN.cartCount = function () {
       var m = document.cookie.match(/(?:^|;\s*)basketcount_1=(\d+)/), el = document.querySelector('.EC-Layout-Basket-count');
       var n = window.SIAN._cnt != null ? window.SIAN._cnt : m ? m[1] : (el ? el.textContent.trim() : '0');   // 목록을 읽어 센 값이 있으면 그것(카페24 개수가 0으로 남는 경우, 2026-12-20) h.querySelectorAll('[data-sian-cnt]').forEach(function (b) { b.textContent = n || '0'; });
