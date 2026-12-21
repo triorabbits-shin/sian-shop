@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"a7e8fd6fe5","shop/guide_bottle.jpg":"f131b84adc","shop/seal.png":"738baa4b64","shop/search.json":"69cb072dd8","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"f2545f9b69","shop/sian_docs.js":"cee8e1428d","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"9f7a352782","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"ecb726ec12","shop/sian_orderform.js":"93b037a8bc","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"3ce98c86fd","shop/suggest.json":"207bb89573","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"a7e8fd6fe5","shop/guide_bottle.jpg":"f131b84adc","shop/seal.png":"738baa4b64","shop/search.json":"69cb072dd8","shop/sian_banner.js":"243b11cef4","shop/sian_basket.js":"f2545f9b69","shop/sian_docs.js":"cee8e1428d","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"9f7a352782","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"ecb726ec12","shop/sian_orderform.js":"03605f785e","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"3ce98c86fd","shop/suggest.json":"207bb89573","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -495,7 +495,7 @@
   function head() {
     var q = window.SIAN.kw();
     var h = document.createElement('div'); h.id = 'sian-head';
-    // 머리글 한 줄(사용자 지시 2026-12-07, 월드시약 머리글 모양): 로고 | 검색 | 회원 상태 | 문의함 | 장바구니(개수) | 주문조회 | 로그인·회원가입(로그인 뒤 마이페이지·로그아웃)
+    // 머리글 한 줄(사용자 지시 2026-12-07, 월드시약 머리글 모양): 로고 | 검색 | 회원 상태 | 문의함 | 장바구니(개수) | 주문내역(12-21 주문조회에서 바꿈) | 로그인·회원가입(로그인 뒤 마이페이지·로그아웃)
     // 로그인 여부 = 카페24 원래 머리글의 xans-layout-statelogon 유무, 장바구니 개수 = 쿠키 basketcount_1 (없으면 카페24 EC-Layout-Basket-count)
     var on = !!document.querySelector('.xans-layout-statelogon');
     var SV = function (d) { return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
@@ -508,7 +508,7 @@
       '</div>' +
       '<div class="s-icons">' +
       '<a class="s-ic" href="' + P + '/board/free/list.html?board_no=6">' + I.box + '문의함</a>' +
-      '<a class="s-ic" href="' + P + '/myshop/order/list.html">' + I.list + '주문조회</a>' +
+      '<a class="s-ic" href="' + P + '/myshop/order/list.html">' + I.list + '주문내역</a>' +
       (on ? '<a class="s-bx s-my" href="' + P + '/myshop/index.html">' + I.user + '마이페이지<span class="s-myi" hidden></span></a><a class="s-bx" href="' + P + '/exec/front/Member/logout/">로그아웃</a>'
           : '<a class="s-bx" href="' + P + '/member/login.html">' + I.user + '로그인</a><a class="s-bx s-strong" href="' + P + '/member/agreement.html">회원가입</a>') +
       '<a class="s-cartb" href="' + P + '/order/basket.html" aria-label="장바구니 이동">' + I.cart + '<b data-sian-cnt>' + (function () { try { var c = document.cookie.match(/(?:^|;\s*)basketcount_1=(\d+)/); return c ? c[1] : (localStorage.getItem('sian_cnt') || '0'); } catch (e) { return '0'; } })() + '</b></a></div></div></div>';   // 처음부터 아는 개수로(2026-12-21: 장바구니 수량을 바꿔 다시 읽힐 때 잠깐 0으로 보임)
