@@ -71,7 +71,7 @@
     var L = []; areas.forEach(function (a) { [].forEach.call(a.querySelectorAll('.ec-base-prdInfo'), function (b) {
       if (!b.offsetHeight) return; var h = b.querySelector('a[href*="product_no="]'), m = h && h.getAttribute('href').match(/product_no=(\d+)/), d = m && I[m[1]] || null, pr = ((b.querySelector('.proPrice') || {}).innerText || '').match(/[0-9,]+(?=\s*원)/g) || [], q = ((b.querySelector('.info') || {}).innerText || '').match(/수량\s*:\s*([0-9,]+)/);
       var sum = pr.length ? +pr[pr.length - 1].replace(/,/g, '') : 0, qty = q ? +q[1].replace(/,/g, '') : 1, op = b.querySelector('.option'), im = b.querySelector('.thumbnail img'), cls = d && d.cls || '';
-      L.push({ d: d, href: h ? h.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').trim(), img: im ? im.src : '', opt: op && op.offsetHeight ? op.textContent.trim() : '', qty: qty, sum: sum, was: Math.max(sum, (d && +d.was || 0) * qty), del: b.querySelector('.btnRemove'), k: d ? (d.hz === 'Y' || /HAL|BAN/.test(cls) ? 'hz' : 'ok') : 'etc', hal: /HAL/.test(cls), lim: /LIM/.test(cls) });
+      L.push({ b: b, d: d, href: h ? h.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').trim(), img: im ? im.src : '', opt: op && op.offsetHeight ? op.textContent.trim() : '', qty: qty, sum: sum, was: Math.max(sum, (d && +d.was || 0) * qty), del: b.querySelector('.btnRemove'), k: d ? (d.hz === 'Y' || /HAL|BAN/.test(cls) ? 'hz' : 'ok') : 'etc', hal: /HAL/.test(cls), lim: /LIM/.test(cls) });
     }); });
     ST.L = L;   // 등록증 게시판 글에 쓸 상품 목록(SIAN.bizInfo)
     var base = num($('total_product_base_price_id')), tot = function (X, k) { return X.reduce(function (t, x) { return t + x[k]; }, 0); }; if (!L.length || tot(L, 'sum') !== base) return;
@@ -85,7 +85,20 @@
     };
     var ord = document.createElement('div'); ord.id = 'sian-ord';
     ord.innerHTML = K.map(function (g) { return '<section class="sc-g ' + g.k + '"><h2>' + g.t + ' ' + g.X.length + (g.k === 'hz' ? '<small>사업자만 구매 가능</small>' : '') + '</h2><ul>' + g.X.map(row).join('') + '</ul><div class="sc-eq"></div></section>'; }).join('');
-    ord.addEventListener('click', function (e) { var t = e.target.closest('[data-del]'); if (t) L[+t.dataset.del].del.click(); });
+    // 견적서 PDF(사용자 지시 2026-12-21): 장바구니와 같은 단추. 주문서에 보이는 상품·배송비·결제금액 그대로(할인은 sian_docs가 상품 금액에 나눠 넣음)
+    ord.insertAdjacentHTML('afterbegin', '<div class="sc-bar s-obar"><button type="button" class="sc-est" data-a="est">견적서 PDF 받기</button></div>');
+    var est = function () {
+      Promise.all([S.docsLoad(), S.J('shop/cartinfo.json').catch(function () { return {}; })]).then(function (a) {
+        var X = a[0], rows = L.map(function (x) { return Object.assign(X.item(x.b, a[1]), { qty: x.qty, unit: x.sum / x.qty, sum: x.sum }); });
+        if (rows.some(function (r) { return !r.sum; })) { S.toast('가격문의 상품이 있어 견적서를 만들 수 없습니다. 문의해 주세요'); return; }
+        var sh = num($('total_ship_price_id')), la = $('total_local_ship_price_area'), lo = la && la.style.display !== 'none' ? num($('total_local_ship_price_id')) : 0, pay = num($('payment_total_order_sale_price_view'));
+        if (sh + lo) rows.push({ name: '배송비', qty: 0, sum: sh + lo });
+        var t = rows.reduce(function (s, r) { return s + r.sum; }, 0), dc = pay ? t - pay : 0; if (dc < 0) throw new Error('결제금액과 다름 ' + t + ' / ' + pay);
+        if (dc) rows.push({ name: '할인', qty: 0, sum: -dc });
+        X.open('est', { rows: rows, date: new Date(), to: '' });
+      }).catch(function (e) { console.error('sian est', e); S.toast('견적서를 준비하지 못했습니다. 잠시 뒤 다시 해 주세요'); });
+    };
+    ord.addEventListener('click', function (e) { var t = e.target.closest('[data-del]'); if (t) L[+t.dataset.del].del.click(); if (e.target.closest('[data-a=est]')) est(); });
     var fold = $('ec-jigsaw-area-orderProduct') || areas[0]; fold.parentNode.insertBefore(ord, fold);
     // 주문서 순서(사용자 지시 2026-12-16): 상품 목록 맨 위 -> 비회원 주문조회 비밀번호 -> 배송지 …
     var bns = document.querySelector('.billingNshipping'); if (bns && bns.parentNode === ord.parentNode) bns.parentNode.insertBefore(ord, bns);
