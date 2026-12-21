@@ -38,7 +38,7 @@
       var no = (location.search.match(/order_id=([0-9-]+)/) || [])[1] || ((c.innerText || '').match(RE) || [])[1] || '';
       // 입금이 확인된 주문은 카페24 결제수단 칸의 'OO까지 미입금시 주문이 자동취소됩니다' 문장을 '입금 확인'으로 바꿈(2026-12-21 사용자 지적: 입금 뒤에도 입금 요청이 남음)
       if (!/입금전/.test(thv(document, '주문처리상태'))) [].forEach.call(c.querySelectorAll('td'), function (td) {
-        var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), x; while ((x = w.nextNode())) if (/미입금시\s*주문이\s*자동취소/.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace(/[^\n]*미입금시\s*주문이\s*자동취소됩니다\.?/, ' 입금 확인 완료');
+        var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), x; while ((x = w.nextNode())) if (/미입금시\s*주문이\s*자동취소/.test(x.nodeValue)) { x.nodeValue = x.nodeValue.replace(/[^\n]*미입금시\s*주문이\s*자동취소됩니다\.?/, ' 입금 확인 완료'); var pv = x.previousSibling; if (pv && /\d+년\s*\d+월\s*\d+일/.test(pv.textContent)) pv.textContent = ''; }   // 앞의 입금 기한 날짜도 지움
       });
       var box = document.createElement('div'); box.id = 'sian-myorder';
       // 제출 이유(2026-12-19 사용자 지시): 주문의 추가정보로 유해화학물질 | 후불결제를 가림
