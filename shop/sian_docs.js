@@ -141,9 +141,11 @@
       if (alt === goods) rows.forEach(function (r) { r.unit = r.sum; r.sum *= r.qty; });
       else return null;
     }
-    var ship = num(row('배송비')) + num(row('지역별 배송비'));
+    // 2026-12-21: 주문상세 표에서 '배송비' 줄이 숨겨지고(displaynone) '총 주문금액 > 내역보기' 안의 <strong class=term>배송비</strong><span class=desc>로 옮겨짐 -> 둘 다 읽음
+    var term = function (label) { var t = [].slice.call(doc.querySelectorAll('strong.term')).filter(function (e) { return e.textContent.trim() === label; })[0], v = t && t.nextElementSibling; return v ? v.textContent.trim() : ''; };
+    var ship = (num(row('배송비')) + num(row('지역별 배송비'))) || (num(term('배송비')) + num(term('지역별 배송비')));
     if (ship) rows.push({ name: '배송비', qty: 0, sum: ship });
-    var h = [].slice.call(doc.querySelectorAll('h3')).filter(function (e) { return e.textContent.trim() === '총 할인금액'; })[0], dc = h && num((h.parentNode.querySelector('p') || {}).textContent);
+    var h = [].slice.call(doc.querySelectorAll('h3')).filter(function (e) { return e.textContent.trim() === '총 할인금액'; })[0], dc = (h && num((h.parentNode.querySelector('p') || {}).textContent)) || num(row('총 할인금액'));   // 2026-12-21: 총 할인금액이 표의 th 줄로 바뀜
     if (dc) rows.push({ name: '할인', qty: 0, sum: -dc });
     var d = (row('주문일자').match(/(\d{4})-(\d\d)-(\d\d)/) || []), no = (row('주문번호').match(/20\d{6}-\d{7}/) || [''])[0];
     return { rows: rows, order: no, date: d[1] ? new Date(+d[1], d[2] - 1, +d[3]) : new Date(), to: row('주문자'), state: (function () { var th = [].slice.call(doc.querySelectorAll('th')).filter(function (e) { return e.textContent.trim() === '주문처리상태' && !e.closest('.displaynone'); })[0], td = th && th.parentNode.querySelector('td'); if (!td) return ''; td = td.cloneNode(true); [].forEach.call(td.querySelectorAll('a,button'), function (x) { x.remove(); }); return td.textContent.replace(/\s+/g, ' ').trim(); })() };   // 상태 칸의 '주문취소'·'취소신청' 단추 글자는 빼고 읽음(2026-12-19: 배송완료 주문이 '취소된 주문'으로 잘못 막힘)
