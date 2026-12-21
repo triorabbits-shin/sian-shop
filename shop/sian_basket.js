@@ -96,7 +96,7 @@
       // 2026-12-17 사용자 결정: 유해·19세·용도제한·일반시약 줄은 체크한 상품 기준(선택을 바꾸면 다시 그림). 판매불가·재고납기문의는 주문에서 빠지므로 담긴 상품 기준(삭제 안내)
       // 문구는 장바구니에서 필요한 것만 짧게. 주문서에서 할 일(주문 목적·구매 정보 등)은 주문서에서 안내(사용자 지시 2026-12-14)
       var info = document.createElement('div'); head.appendChild(info);
-      var HZ_NOTE = '유해화학물질 구매시 <b>사업자만</b> 구매 가능합니다.<br>주문서에서 <b>본인인증(성인)</b>과 <b>사업자등록증</b>을 확인합니다.';   // 위쪽 '구매' 줄과 [구매하기] 아래에 같은 문구(사용자 지시 2026-12-17)
+      var HZ_NOTE = '유해화학물질은 <b>사업자만</b> 구매 가능합니다.<br>주문서에서 <b>본인인증(성인)</b>과 <b>사업자등록증</b>을 확인할 수 있습니다.';   // 2026-12-21 문구 수정(사용자 지시)   // 위쪽 '구매' 줄과 [구매하기] 아래에 같은 문구(사용자 지시 2026-12-17)
       var notes = function (c) {
         var N = function (X, f) { return X.filter(f).length; }, X = c.X, nBan = N(L, function (x) { return x.ban; }), nAsk = N(L, function (x) { return x.ask; }), nHz = N(X, function (x) { return x.hz && !x.ban; }), nHal = N(X, function (x) { return x.hal; }), nLim = N(X, function (x) { return x.lim; }), R = [], B = [], k = c.ns || ns;
         if (nBan) R.push(['판매불가 ' + nBan + '개', '주문할 수 없는 상품입니다. 삭제해 주세요.']);
