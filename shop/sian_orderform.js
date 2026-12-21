@@ -424,8 +424,12 @@
     // 이미 신청한 증빙(주문서에서 현금영수증 신청 등): 카페24 단추는 누르면 '이미 신청' 경고만 냄 -> 단추 대신 상태 글(사용자 지시 2026-12-20)
     [].forEach.call(document.querySelectorAll('a'), function (x) {
       var k = x.textContent.trim(), m = (x.getAttribute('onclick') || '').match(/alert\('([^']+)'\)/); if (!m || !/^(현금영수증 신청|세금계산서 신청)$/.test(k)) return;
-      var t = document.createElement('span'); t.className = 's-pst'; t.textContent = /이미/.test(m[1]) ? k.replace(' 신청', '') + ' 신청 완료' : /중복/.test(m[1]) ? '세금계산서: 현금영수증을 신청해 발행 안 함' : m[1];
-      x.parentNode.replaceChild(t, x);
+      // 2026-12-21 사용자 지시: 신청한 쪽은 'OO 발행 요청됨', 다른 쪽 단추는 흐리게 눌리지 않게 두고 옆에 이유
+      var t = document.createElement('span'); t.className = 's-pst';
+      if (/이미/.test(m[1])) { t.textContent = k.replace(' 신청', '') + ' 발행 요청됨'; x.parentNode.replaceChild(t, x); return; }
+      x.classList.add('s-dis'); x.removeAttribute('onclick'); x.removeAttribute('href'); x.setAttribute('aria-disabled', 'true');
+      t.className = 's-pnote'; t.textContent = /중복/.test(m[1]) ? (/세금계산서/.test(k) ? '현금영수증 발행 요청됨 · 세금계산서는 발행 안 함' : '세금계산서 발행 요청됨 · 현금영수증은 발행 안 함') : m[1];
+      x.parentNode.insertBefore(t, x.nextSibling);
     });
     // 연구비카드(PSYS)는 카페24에 무통장으로 접수돼 현금영수증·세금계산서 신청 단추가 나옴 -> 카드 결제라 둘 다 숨기고 안내 글(사용자 지시 2026-12-21)
     if (psys) { var pn = 0; [].forEach.call(document.querySelectorAll('a'), function (x) { if (!/^(현금영수증 신청|세금계산서 신청)$/.test(x.textContent.trim())) return;

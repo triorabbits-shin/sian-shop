@@ -68,10 +68,12 @@
       var psys = /\[결제\] 연구비카드\(PSYS\)/.test(ad);   // 연구비카드(PSYS): 카페24엔 무통장 접수라 현금 증빙 단추가 나오지만 카드 결제 -> 둘 다 안 보임(2026-12-21 사용자 지시)
       if (psys) { delete cb['현금영수증 신청']; delete cb['현금영수증전표 인쇄']; delete cb['세금계산서 신청']; delete cb['세금계산서 인쇄']; h += rowH('카드매출전표', '연구비카드(PSYS) 결제 주문은 카드 결제라 카드매출전표가 증빙입니다(현금영수증·세금계산서 발행 안 됨)', ''); }
       var crDone = /이미/.test(alt('현금영수증 신청')), txNo = /중복/.test(alt('세금계산서 신청'));
-      if (cb['세금계산서 신청'] && txNo) h += rowH('세금계산서', '현금영수증을 신청한 주문이라 발행하지 않습니다(둘 중 하나만)', '');
+      // 둘 중 하나를 신청하면 다른 쪽 단추는 흐리게 눌리지 않게 + 'OO 발행 요청됨' 글(2026-12-21 사용자 지시)
+      var dis = function (t) { return '<span class="s-pbtn s-dis" aria-disabled="true">' + t + '</span>'; };
+      if (cb['세금계산서 신청'] && txNo) h += rowH('세금계산서', '현금영수증 발행 요청됨 · 세금계산서는 발행하지 않습니다(둘 중 하나만)', dis('신청하기'));
       else       if (cb['세금계산서 신청']) h += rowH('세금계산서', '현금 결제 주문 · 사업자등록번호·상호·담당 메일을 적어 신청', btn('세금계산서 신청', '신청하기'));
-      else if (cb['세금계산서 인쇄']) h += rowH('세금계산서', '<i data-tax>신청 완료 · 확인 중…</i>', '<span data-taxbtn></span>');
-      if (cb['현금영수증 신청'] || cb['현금영수증전표 인쇄']) h += rowH('현금영수증', '현금 결제 주문 · 세금계산서와 둘 중 하나만 발행', cb['현금영수증전표 인쇄'] ? btn('현금영수증전표 인쇄', '인쇄') : crDone ? '<span class="s-pst">신청 완료</span>' : btn('현금영수증 신청', '신청하기'));
+      else if (cb['세금계산서 인쇄']) h += rowH('세금계산서', '<i data-tax>세금계산서 발행 요청됨 · 확인 중…</i>', '<span data-taxbtn></span>');
+      if (cb['현금영수증 신청'] || cb['현금영수증전표 인쇄']) h += rowH('현금영수증', crDone || cb['현금영수증전표 인쇄'] ? '현금영수증 발행 요청됨' : '현금 결제 주문 · 세금계산서와 둘 중 하나만 발행', cb['현금영수증전표 인쇄'] ? btn('현금영수증전표 인쇄', '인쇄') : crDone ? '<span class="s-pst">신청 완료</span>' : btn('현금영수증 신청', '신청하기'));
       if (cb['카드매출전표 인쇄']) h += rowH('카드매출전표', '카드 결제 주문은 카드매출전표가 증빙입니다(세금계산서 발행 안 됨)', btn('카드매출전표 인쇄', '인쇄'));
       pv.innerHTML = h;
       var help = [].filter.call(c.querySelectorAll('.ec-base-help h3'), function (x) { return x.textContent.trim() === '이용안내'; })[0];
@@ -81,16 +83,16 @@
       // 주문상세의 현금영수증 신청 단추는 창을 열어야 '이미 신청'을 알 수 있음 -> 신청 창을 미리 읽어 신청했으면 상태 글로(세금계산서는 중복 발행 안 됨 안내, 2026-12-20)
       var cm = cb['현금영수증 신청'] && !crDone && (cb['현금영수증 신청'].getAttribute('onclick') || '').match(/'([^']*issue\/cash\.html[^']*)'/);
       if (cm) fetch(cm[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
-        if (/중복발행/.test(t)) { var a0 = pv.querySelector('a[data-k="현금영수증 신청"]'); if (a0) { a0.closest('.s-pr').querySelector('span').textContent = '세금계산서를 신청한 주문이라 발행하지 않습니다(둘 중 하나만)'; a0.remove(); } return; }   // 세금계산서를 먼저 신청한 주문(0078 확인)
+        if (/중복발행/.test(t)) { var a0 = pv.querySelector('a[data-k="현금영수증 신청"]'); if (a0) { a0.closest('.s-pr').querySelector('span').textContent = '세금계산서 발행 요청됨 · 현금영수증은 발행하지 않습니다(둘 중 하나만)'; a0.outerHTML = dis('신청하기'); } return; }   // 세금계산서를 먼저 신청한 주문(0078 확인)
         if (!/이미 현금 ?영수증/.test(t)) return;
-        var a1 = pv.querySelector('a[data-k="현금영수증 신청"]'); if (a1) a1.outerHTML = '<span class="s-pst">신청 완료</span>';
-        var a2 = pv.querySelector('a[data-k="세금계산서 신청"]'); if (a2) { var row = a2.closest('.s-pr'); row.querySelector('span').textContent = '현금영수증을 신청한 주문이라 발행하지 않습니다(둘 중 하나만)'; a2.remove(); }
+        var a1 = pv.querySelector('a[data-k="현금영수증 신청"]'); if (a1) { a1.closest('.s-pr').querySelector('span').textContent = '현금영수증 발행 요청됨'; a1.outerHTML = '<span class="s-pst">신청 완료</span>'; }
+        var a2 = pv.querySelector('a[data-k="세금계산서 신청"]'); if (a2) { var row = a2.closest('.s-pr'); row.querySelector('span').textContent = '현금영수증 발행 요청됨 · 세금계산서는 발행하지 않습니다(둘 중 하나만)'; a2.outerHTML = dis('신청하기'); }
       }).catch(function () { });
       // 세금계산서 신청 뒤: 인쇄 화면이 "신청이 이미 완료 … 관리자의 인증처리 후 이메일로 발송"을 내면 아직 발행 전, 아니면 발행됨 -> [인쇄]
       var tp = cb['세금계산서 인쇄'], tm = tp && (tp.getAttribute('onclick') || '').match(/'([^']*print\/tax\.html[^']*)'/);
       if (tm) fetch(tm[1], { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
         var i = pv.querySelector('[data-tax]'); if (!i) return;
-        if (/신청이 이미 완료|인증처리/.test(t)) i.textContent = '신청 완료 · 관리자가 확인해 발행하면 담당 메일로 보내 드립니다';
+        if (/신청이 이미 완료|인증처리/.test(t)) i.textContent = '세금계산서 발행 요청됨 · 관리자가 확인해 발행하면 담당 메일로 보내 드립니다';
         else { i.textContent = '발행 완료 · 담당 메일로도 보냈습니다'; pv.querySelector('[data-taxbtn]').innerHTML = btn('세금계산서 인쇄', '인쇄'); pv.querySelector('[data-taxbtn] a').onclick = function (e) { e.preventDefault(); tp.click(); }; }
       }).catch(function () { });
       return;
