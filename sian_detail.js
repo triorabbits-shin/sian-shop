@@ -128,8 +128,8 @@ function hazardBar() {
 const DSRC = { P: "International Critical Tables (Perry's Chemical Engineers' Handbook 수록)", E: 'The Engineering ToolBox' };
 async function openDens(btn) {
   let t;
-  try { t = (await getJSON('density.json'))[D.dt]; } catch (e) { t = null; }
-  if (!t) { btn.textContent = '불러오지 못함'; return; }
+  for (const fresh of [false, true]) { try { t = (await getJSON('density.json', fresh))[D.dt]; break; } catch (e) { t = null; } }   // 브라우저가 저장해 둔 실패 응답이면 새로 받음
+  if (!t) { btn.textContent = '불러오지 못함'; setTimeout(() => { btn.textContent = '밀도표'; }, 2500); return; }
   document.getElementById('sian-dens')?.remove();
   const pm = /([\d.]+)%\)/.exec(D.content_v || '') || /^\D{0,2}([\d.]+)\s*%$/.exec(D.content || ''), p = pm ? +pm[1] : null, solid = !D.dens && !/\(/.test(D.content_v || '');
   const near = p === null || solid ? null : t.r.reduce((a, r) => Math.abs(r[0] - p) < Math.abs(a - p) ? r[0] : a, t.r[0][0]);
