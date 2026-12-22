@@ -513,8 +513,6 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-pk label.on{border-color:var(--s-navy);background:#eef4ff;box-shadow:inset 0 0 0 1px var(--s-navy)}
 .s-pdt .receiptWrap{display:none!important}/* 주문서 현금영수증 신청 칸(2026-12-22) */
 #mCafe24Order .s-auth[hidden]{display:none!important}
-.s-consent{display:block;margin:10px 0;font-size:12px;color:#4a5566;line-height:1.6}
-.s-consent b{color:var(--s-navy)}
 .s-pinfo{background:#f3f7ff;border:1px solid #cfdcf2;border-radius:10px;padding:10px 14px;font-size:13px;color:#3a4656}
 .s-pinfo>b{color:var(--s-navy)}
 .s-pinfo ul{margin:6px 0 0 18px;padding:0}
