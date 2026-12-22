@@ -426,7 +426,10 @@
     }, ln = function (X) { return '<span class="s-tl">' + X.filter(Boolean).map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>'; }, RC = '현금영수증 또는 세금계산서는 배송완료 후 <b>주문내역</b>에서 신청할 수 있습니다.';
     if (wait) todo.push(['입금', dep(vdue ? esc(vdue) + '까지' : '') + ln([pk === 'icash' ? '이 주문 전용 계좌입니다. 입금금액을 똑같이 보내 주세요.' : '입금자명과 금액이 위와 똑같아야 입금이 자동으로 확인됩니다.', vdue && '기한이 지나면 주문이 자동 취소됩니다.', RC])]);
     if (psys) todo.push(['청구서 결제', '주문서에 적은 휴대폰(문자)과 메일로 결제 청구서를 보냅니다. 청구서의 링크에서 연구비카드로 결제하면 출고합니다.']);
-    if (L.auth === 'later' && L.when !== 'now') todo.push(['사업자등록증 제출', '<figure class="s-guide s-gmw"><div class="s-gm" role="img" aria-label="주문내역 화면 예시: 사업자등록증 제출하기 단추"><div class="s-gm-h"><div class="s-gm-t"><div class="s-gm-st">입금전</div><div class="s-gm-dt">2026-12-19</div><div class="s-gm-no">(20261219-0000078)</div><div class="s-gm-more">상세보기 ›</div></div><div class="s-gm-b"><div class="s-gm-r">사업자등록증 제출하기</div><div>견적서 PDF</div><div>거래명세서 PDF</div></div></div><div class="s-gm-p"><img src="' + S.U('shop/guide_bottle.jpg') + '" alt=""><div><div class="s-gm-nm">메탄올 Methyl alcohol, 99.5% 500mL</div><div class="s-gm-pr">14,110원 (1개)</div></div></div><div class="s-gm-k">주문내역 페이지</div></div></figure>사업자등록증(고유번호증)을 확인한 뒤 출고합니다.<small>' + '<b>주문내역</b> 페이지' + (L.member ? '' : '(주문번호 · 비회원 주문 비밀번호)') + '에서 <b>사업자등록증 제출하기</b> 버튼을 눌러 올려 주세요.</small>' +
+    // 예시 카드에는 이번 주문의 번호·날짜·첫 상품을 넣음(2026-12-22: 예전 시험 주문번호가 고정으로 보였음)
+    var gno = (String(no || '').match(/^\d{8}-\d+$/) || [''])[0], gn = document.querySelector('#mCafe24Order .prdName, #frm_order_result .prdName'), ga = tx.match(/상품구매금액\s*[:：]\s*([\d,]+)\s*원/), gq = tx.match(/수량\s*[:：]\s*(\d+)\s*개/),
+      gp = [gn ? gn.textContent.replace(/\s+/g, ' ').trim() : '주문한 상품', ga ? ga[1] + '원' + (gq ? ' (' + gq[1] + '개)' : '') : ''];
+    if (L.auth === 'later' && L.when !== 'now') todo.push(['사업자등록증 제출', '<figure class="s-guide s-gmw"><div class="s-gm" role="img" aria-label="주문내역 화면 예시: 사업자등록증 제출하기 단추"><div class="s-gm-h"><div class="s-gm-t"><div class="s-gm-st">' + (wait || post || psys ? '입금전' : '상품준비중') + '</div><div class="s-gm-dt">' + (gno ? gno.replace(/^(\d{4})(\d\d)(\d\d)-.*$/, '$1-$2-$3') : '주문일') + '</div><div class="s-gm-no">(' + (gno || '주문번호') + ')</div><div class="s-gm-more">상세보기 ›</div></div><div class="s-gm-b"><div class="s-gm-r">사업자등록증 제출하기</div><div>견적서 PDF</div><div>거래명세서 PDF</div></div></div><div class="s-gm-p"><img src="' + S.U('shop/guide_bottle.jpg') + '" alt=""><div><div class="s-gm-nm">' + esc(gp[0]) + '</div><div class="s-gm-pr">' + esc(gp[1]) + '</div></div></div><div class="s-gm-k">주문내역 페이지</div></div></figure>사업자등록증(고유번호증)을 확인한 뒤 출고합니다.<small>' + '<b>주문내역</b> 페이지' + (L.member ? '' : '(주문번호 · 비회원 주문 비밀번호)') + '에서 <b>사업자등록증 제출하기</b> 버튼을 눌러 올려 주세요.</small>' +
       '<a class="s-bizgo" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역으로 가기' : '사업자등록증 제출하러 가기') + '</a>' +
       '']);   // 2026-12-21 그림은 글 앞에 두고 오른쪽 띄움(캡션 없음, 사용자 지시). 그 전: 단추는 비회원도 주문조회(list)로. 그림 = 제출 단추 주황 테두리 + 빈 곳에 남색 타원 '주문조회 페이지'(사용자 지시, 시안 E2)   // 주문완료에서 바로 올리지 않고 주문내역에서 제출하도록 안내 + 실제 화면 그림(2026-12-19 사용자 지시)
     if (post) todo.push(['출고 후 ' + PERIOD + '일 안에 입금', dep('상품을 받은 뒤 출고일로부터 ' + PERIOD + '일 안') + ln(['입금자명과 금액이 위와 똑같아야 입금이 자동으로 확인됩니다.', '배송지에 적은 휴대폰(문자)과 이메일로도 안내를 보냅니다.', RC])]);
@@ -438,8 +441,8 @@
       '<p><a href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문내역') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
     h0.innerHTML = html; h0.querySelector('.s-odone').innerHTML = done;
     // 등록증 안내 예시(2026-12-21): 주문조회 카드를 600px 폭 HTML로 그리고 칸 폭에 맞춰 zoom(그림보다 글자가 또렷함, 사용자 지시)
-    var gfit = function () { [].forEach.call(h0.querySelectorAll('.s-gm'), function (g) { g.style.zoom = Math.min(1, g.parentNode.clientWidth / 600); }); };
-    gfit(); window.addEventListener('resize', gfit);
+    var gfit = function () { [].forEach.call(h0.querySelectorAll('.s-gm'), function (g) { var w = g.parentNode.clientWidth; if (w) g.style.zoom = Math.min(1, w / 600); }); };   // 화면에 붙기 전에는 폭이 0이라 줄지 않고 상자 밖으로 넘침 -> 붙인 뒤 부름(2026-12-22)
+    window.addEventListener('resize', gfit);
     // 아래 카페24 '결제수단' 칸: 계좌가 두 번 나오고 입금 금액이 없음 -> 계좌 한 번 + 입금 금액 + 입금자명(2026-12-18 사용자 지시)
     try {
       var pd = [].filter.call(document.querySelectorAll('#mCafe24Order .pannelArea'), function (p) { var t = p.querySelector('.title h2'); return t && /결제수단/.test(t.textContent); })[0], td = pd && pd.querySelector('td'), md = td && td.querySelector('.methodDetail');
@@ -452,6 +455,7 @@
     } catch (e) { }
     var fr = document.getElementById('frm_order_result'), sh = document.getElementById('sian-head');   // 주문 완료는 #contents가 없음 -> 주문 결과 양식 앞(머리글 아래)
     if (fr) fr.parentNode.insertBefore(h0, fr); else if (sh) sh.parentNode.insertBefore(h0, sh.nextSibling); else c0.insertBefore(h0, c0.firstChild);
+    gfit(); setTimeout(gfit, 300);
     // 이미 신청한 증빙(주문서에서 현금영수증 신청 등): 카페24 단추는 누르면 '이미 신청' 경고만 냄 -> 단추 대신 상태 글(사용자 지시 2026-12-20)
     [].forEach.call(document.querySelectorAll('a'), function (x) {
       var k = x.textContent.trim(), m = (x.getAttribute('onclick') || '').match(/alert\('([^']+)'\)/); if (!m || !/^(현금영수증 신청|세금계산서 신청)$/.test(k)) return;
