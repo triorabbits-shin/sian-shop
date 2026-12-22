@@ -135,16 +135,17 @@
   function checks() {
     var bt = document.getElementById('btn_payment'); if (!document.getElementById('sian-osum')) return;
     var u = document.createElement('ul'); u.className = 'sc-ck2'; bt.parentNode.insertBefore(u, bt); var last = '';
-    var val = function (i) { var e = document.getElementById(i); return !!(e && String(e.value).trim()); }, on = function (i) { var e = document.getElementById(i); return !e || !e.offsetParent || e.checked; };
+    var val = function (i) { var e = document.getElementById(i); return !!(e && String(e.value).trim()); };
     var draw = function () {
       var X = [['배송지', val('rname') && val('raddr1') && val('rphone2_2') && val('rphone2_3') && (ST.pay !== 'post' || mailOk()), 'mCafe24Order'], ['주문 목적', !!ST.purpose, 's-purpose']];
       if (needBiz()) X.push(['본인인증(성인)', !!ST.adult, 's-auth'], ['사업자등록증', ST.biz === 'ok', 's-auth',   // 무엇이 빠졌는지 적음(2026-12-18 '주문완료 후 제출'을 골라도 '필요'로만 보여 헷갈림)
         ST.biz === 'ok' ? (ST.when === 'now' ? '완료' : '완료(나중 제출)') : ST.biz === 'when' ? '제출 시점 선택' : ST.biz === 'up' ? (ST.bizbad ? '다시 제출' : '파일 올리기') : '상호·번호 입력']);
-      X.push(['결제수단', !payReason(), 's-pay'], ['약관 동의', on('mallAgree') && on('personAgree'), 'ec-jigsaw-area-agreement']);
+      X.push(['결제수단', !payReason(), 's-pay'], ['약관 동의', agreed(), 'ec-jigsaw-area-agreement']);
       var h = X.map(function (x) { return '<li class="' + (x[1] ? 'y' : '') + '"><button type="button" data-to="' + x[2] + '">' + x[0] + '<b>' + (x[3] || (x[1] ? '완료' : '필요')) + '</b></button></li>'; }).join('');
       if (h !== last) { last = h; u.innerHTML = h; }
     };
     u.addEventListener('click', function (e) { var t = e.target.closest('[data-to]'), to = t && document.getElementById(t.dataset.to); if (to) to.scrollIntoView({ behavior: 'smooth', block: to.id === 'mCafe24Order' ? 'start' : 'center' }); });
+    var ag = document.getElementById('ec-jigsaw-area-agreement'); if (ag) ag.addEventListener('click', function () { setTimeout(applyLock, 50); });   // 모두 동의는 카페24가 나머지를 바꾼 뒤 읽음
     ST.draw = draw; draw(); setInterval(draw, 700);   // 주소 검색·주소록은 값만 바뀌고 신호가 없음
   }
   /* 결제가 끝나지 않고 주문서로 돌아옴: 안내 + 같은 주문이면 목적·본인인증·등록증·결제수단 되살림 */
@@ -167,6 +168,7 @@
     if (ST.biz !== 'ok') return [ST.biz === 'when' ? '사업자등록증 제출 시점을 선택해 주세요' : ST.biz === 'up' ? (ST.bizbad ? '사업자등록번호가 등록증과 다릅니다. 다시 제출하거나 \'주문완료 후 제출\'을 골라 주세요' : '사업자등록증을 올려 주세요') : (ST.bizerr || '상호(성명)를 적어 주세요'), 's-auth'];
     return null;
   }
+  var agreed = function () { return ['mallAgree', 'personAgree'].every(function (i) { var e = document.getElementById(i); return !e || !e.offsetParent || e.checked; }); };   // 화면에 보이는 필수 약관
   function payReason() {
     if (!ST.pay) return ['결제수단을 선택해 주세요', 's-pay'];
     if (ST.pay === 'np' && !payRadio('np')) return ['네이버페이는 승인이 끝나면 결제할 수 있습니다', 's-pay'];
@@ -179,6 +181,7 @@
     br = payReason() || (ST.pay === 'post' && !mailOk() && ['배송지에 이메일을 적어 주세요(후불 안내를 보냅니다)', 'oemail1']) || (!haz() && ST.pay === 'post' && bizReason()); if (br) return br;   // 후불만이면 인증 칸이 결제수단 아래에 있어 순서도 나중
     var ie = infoEl(); if (ie && ie.value.length > 250) return ['주문 확인 정보가 ' + (ie.value.length - 250) + '자 깁니다. 관리자에게 문의해 주세요', 's-pay'];
     var ta = document.getElementById('omessage'); if (!ie && ta && ta.value.length > MSGMAX) return ['입력한 내용이 ' + (ta.value.length - MSGMAX) + '자 깁니다. 배송 메시지를 줄여 주세요', haz() ? 's-auth' : 's-pay'];
+    if (!agreed()) return ['약관에 동의해야 주문할 수 있습니다', 'ec-jigsaw-area-agreement'];   // 2026-12-22 사용자 지적
     return null;
   }
   function applyLock() {
