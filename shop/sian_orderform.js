@@ -44,7 +44,7 @@
     head.innerHTML = '<div class="s-ct"><h1>주문서 작성</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li class="on"><b>02</b>주문서 작성</li><li><b>03</b>주문 완료</li></ol></div>';
     f.parentNode.insertBefore(head, f);
     applyLock();   // 정보를 읽기 전에도 결제부터 막음
-    S.J('shop/cartinfo.json').catch(function (e) { console.error('sian order', e); failNote('상품정보 읽기 실패'); return {}; }).then(function (I) {
+    S.J('shop/cartinfo.json').catch(function (e) { console.error('sian order', e); ST.infoErr = 1; failNote('상품정보 읽기 실패'); return {}; }).then(function (I) {   // 못 읽으면 유해 여부를 알 수 없어 결제를 잠금(2026-12-22 결제 점검)
       var seen = {}, lims = [];
       [].slice.call(f.querySelectorAll('a[href*="product_no="]')).forEach(function (a) {
         var m = (a.getAttribute('href') || '').match(/product_no=(\d+)/), no = m && m[1], d = no && I[no];
@@ -52,6 +52,7 @@
         var box = a.closest('.prdBox, li, tr'); if (!box || box.querySelector('.s-ctag')) return;
         seen[no + '|' + a.closest('li,tr,div').className] = 1;
         var cls = d.cls || '';
+        if (d.stock === '재고납기문의') ST.ask = 1;   // 장바구니와 같은 기준: 납기 확인 전에는 주문 안 됨(2026-12-22)
         if (d.hz === 'Y') ST.hz++;
         if (cls.indexOf('LIM') >= 0 && d.lim) lims.push(d.pk + ': ' + d.lim);
         var t = document.createElement('div'); t.className = 's-ctag';
@@ -167,7 +168,7 @@
     if (ST.biz !== 'ok') return [ST.biz === 'when' ? '사업자등록증 제출 시점을 선택해 주세요' : ST.biz === 'up' ? (ST.bizbad ? '사업자등록번호가 등록증과 다릅니다. 다시 제출하거나 \'주문완료 후 제출\'을 골라 주세요' : '사업자등록증을 올려 주세요') : (ST.bizerr || '상호(성명)를 적어 주세요'), 's-auth'];
     return null;
   }
-  var agreed = function () { return ['mallAgree', 'personAgree'].every(function (i) { var e = document.getElementById(i); return !e || !e.offsetParent || e.checked; }); };   // 화면에 보이는 필수 약관
+  var agreed = function () { return ['mallAgree', 'personAgree', 'directpay_card_agree_financial'].every(function (i) { var e = document.getElementById(i); return !e || !e.offsetParent || e.checked; }); };   // 화면에 보이는 필수 약관
   function payReason() {
     if (!ST.pay) return ['결제수단을 선택해 주세요', 's-pay'];
     if (ST.pay === 'np' && !payRadio('np')) return ['네이버페이는 승인이 끝나면 결제할 수 있습니다', 's-pay'];
@@ -178,9 +179,15 @@
   function blank() {
     var X = [['order_password', '비회원 주문조회 비밀번호를 입력해 주세요'], ['order_password_confirm', '비회원 주문조회 비밀번호를 한 번 더 입력해 주세요'], ['rname', '받는사람을 입력해 주세요'], ['raddr1', '주소를 입력해 주세요'], ['rphone2_2', '휴대전화를 입력해 주세요'], ['rphone2_3', '휴대전화를 입력해 주세요']];
     for (var i = 0; i < X.length; i++) { var e = document.getElementById(X[i][0]); if (e && e.offsetParent && !String(e.value).trim()) return [X[i][1], X[i][0]]; }
+    var vis = function (id) { var e = document.getElementById(id); return e && e.offsetParent ? String(e.value).trim() : null; }, p1 = vis('order_password'), p2 = vis('order_password_confirm'), a = vis('rphone2_2'), b = vis('rphone2_3');
+    if (p1 !== null && p2 !== null && p1 !== p2) return ['비회원 주문조회 비밀번호가 서로 다릅니다', 'order_password_confirm'];
+    if (a !== null && !/^[1-9]\d{2,3}$/.test(a)) return ['휴대전화 가운데 번호를 확인해 주세요', 'rphone2_2'];
+    if (b !== null && !/^\d{4}$/.test(b)) return ['휴대전화 끝 번호 4자리를 확인해 주세요', 'rphone2_3'];
     return null;
   }
   function reason() {
+    if (ST.infoErr) return ['상품 정보를 읽지 못했습니다. 화면을 새로고침해 주세요', 'sian-cart-head'];
+    if (ST.ask) return ['재고납기문의 상품이 있습니다. 납기를 먼저 문의해 주세요', 'sian-cart-head'];
     var bl = blank(); if (bl) return bl;
     if (!ST.purpose) return ['주문 목적을 선택해야 결제할 수 있습니다', 's-purpose'];
     var br = haz() && bizReason(); if (br) return br;
@@ -361,7 +368,7 @@
     var S = window.SIAN, cnt = ST.hz, post = !haz(), box = document.createElement('div'); box.id = 's-auth'; box.className = 's-auth';
     box.innerHTML = '<b>사업자 구매 확인 · ' + (post ? '학교/기관 후불결제' : '유해화학물질 ' + cnt + '개') + '</b>' +
       '<span>' + (post ? '학교/기관 후불결제는' : '유해화학물질은') + ' <strong>사업자만</strong> 구매할 수 있습니다(개인 구매 불가). 본인인증(성인)은 지금, 사업자등록증은 지금 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고됩니다.</span>' +
-      '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매담당자 본인 명의 휴대폰으로 인증합니다. 19세 미만은 주문할 수 없습니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
+      '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매담당자 본인 명의 휴대폰으로 인증합니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
       '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자번호를 적고, 사업자등록증 사진 또는 PDF를 올려 주세요(10MB 이하).</em>' +
       S.bizForm() + '<div class="s-gw"><label><input type="radio" name="s_bwhen" value="now"> 지금 제출</label><label><input type="radio" name="s_bwhen" value="after"> 주문완료 후 제출하겠습니다</label></div>' +
       '<div class="s-gr s-bnow" hidden>' + S.bizUp() + '</div><em class="s-gn"></em><em>적은 내용과 등록증은 구매자 확인과 판매 기록 보관을 위해서만 쓰며 5년간 보관합니다.</em></div></div>';
@@ -404,8 +411,8 @@
     var S = window.SIAN, esc = S.esc;
     var c0 = document.getElementById('contents') || document.body;
     var L = {}; try { L = JSON.parse(sessionStorage.getItem('sian_last_order') || '{}'); } catch (e) { }
-    if (L.t && Date.now() - L.t > 3600e3) L = {};
     var no = ((document.body.innerText || '').match(/\b(20\d{6}-\d{7})\b/) || [])[1] || '';
+    if (L.no ? L.no !== no : L.t && Date.now() - L.t > 3600e3) L = {};   // 새로고침해도 후불·연구비카드가 무통장으로 바뀌지 않게 주문번호와 함께 둠. 다른 주문이면 안 씀(2026-12-22)
     document.documentElement.classList.add('sian-order', 'sian-ores')   // sian-ores: 아래 카페24 주문 내용도 같은 카드 모양(2026-12-18);
     var h0 = document.createElement('div'); h0.id = 'sian-cart-head';
     var html = '<div class="s-ct"><h1>주문 완료</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li><b>02</b>주문서 작성</li><li class="on"><b>03</b>주문 완료</li></ol></div>' +
@@ -442,7 +449,7 @@
     h0.innerHTML = html; h0.querySelector('.s-odone').innerHTML = done;
     // 비회원(2026-12-22 사용자 지시): 이 탭을 닫기 전에는 비밀번호를 다시 묻지 않고 주문내역(SIAN.guestOrder, sian_shell.js). 등록증 단추는 이번 주문상세의 제출 칸으로
     if (L.t && !L.member && no) {
-      try { sessionStorage.setItem('sian_guest', JSON.stringify({ no: no, nm: L.nm || '', pw: L.gp || '' })); } catch (e) { }
+      if (L.gp) try { sessionStorage.setItem('sian_guest', JSON.stringify({ no: no, nm: L.nm || '', pw: L.gp || '' })); } catch (e) { }
       [].forEach.call(h0.querySelectorAll('.s-golist'), function (a) { a.addEventListener('click', function (e) { if (S.guestOrder(a.classList.contains('s-bizgo') ? S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc' : '')) e.preventDefault(); }); });
     }
     // 등록증 안내 예시(2026-12-21): 주문조회 카드를 600px 폭 HTML로 그리고 칸 폭에 맞춰 zoom(그림보다 글자가 또렷함, 사용자 지시)
@@ -454,7 +461,7 @@
       if (wait && md && bank[1]) {
         var who = (md.textContent.match(/입금자\s*[:：]\s*([^,\n]+)/) || [])[1] || '';
         [].slice.call(td.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
-        md.innerHTML = (pk === 'icash' ? '<b class="s-pmn">가상계좌</b> <b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (이 주문 전용 계좌)' : '<b class="s-pmn">무통장입금</b> <b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (예금주 주식회사 세마리토끼센츄리)') + '<br>입금 금액 <b class="s-amt">' + esc(amt || '') + '원</b>' + (vdue ? ' · 입금 기한 <b>' + esc(vdue) + '</b>까지(지나면 자동 취소)' : '') + (who ? ' · 입금자명 ' + esc(who.trim()) : '');
+        md.innerHTML = (pk === 'icash' ? '<b class="s-pmn">가상계좌</b> <b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (이 주문 전용 계좌)' : '<b class="s-pmn">무통장입금</b> <b>' + esc(bank[1] + ' ' + bank[2]) + '</b> (예금주 주식회사 세마리토끼 센츄리)') + '<br>입금 금액 <b class="s-amt">' + esc(amt || '') + '원</b>' + (vdue ? ' · 입금 기한 <b>' + esc(vdue) + '</b>까지(지나면 자동 취소)' : '') + (who ? ' · 입금자명 ' + esc(who.trim()) : '');
         if (!amt) md.innerHTML = md.innerHTML.replace(/<br>입금 금액 <b class="s-amt">원<\/b>( · )?/, '<br>');
       }
     } catch (e) { }
@@ -475,7 +482,7 @@
     if (psys) { var pn = 0; [].forEach.call(document.querySelectorAll('a'), function (x) { if (!/^(현금영수증 신청|세금계산서 신청)$/.test(x.textContent.trim())) return;
       if (!pn++) { var t = document.createElement('span'); t.className = 's-pst'; t.textContent = '연구비카드 결제는 카드매출전표가 증빙입니다(현금영수증·세금계산서 발행 안 함)'; x.parentNode.insertBefore(t, x); }
       x.style.display = 'none'; }); }
-    try { sessionStorage.removeItem('sian_last_order'); sessionStorage.removeItem('sian_try'); } catch (e) { }
+    try { if (no && L.t) { L.no = no; delete L.gp; sessionStorage.setItem('sian_last_order', JSON.stringify(L)); } else sessionStorage.removeItem('sian_last_order'); sessionStorage.removeItem('sian_try'); } catch (e) { }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();

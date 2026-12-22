@@ -38,7 +38,7 @@
       });
       // 할인 = 소비자가 − 판매가(검색 목록의 취소선 가격과 같은 값) + 회원 할인(사용자 지시 2026-12-14). 소비자가를 모르거나 판매가보다 싸면 할인 없음
       L.forEach(function (x) { x.was = x.sum ? Math.max(x.sum, (x.d && +x.d.was || 0) * x.qty) : 0; });
-      L.forEach(function (x) { x.on = !off[x.id] && !off['p' + x.no] && !x.ban && !x.ask; });
+      L.forEach(function (x) { x.on = !off[x.id] && !off['p' + x.no] && !x.ban && !x.ask && !(x.d && x.d.stock === '재고없음'); });
       // 주문목적 옵션(네이버페이 주문형, 2026-12-17): 카페24가 줄에 '[주문목적:주문목적 : 연구용]'으로 붙여 보여 줌 -> 값만 따로(x.pur), 원래 옵션 글자는 숨김. addOk = 상품에 옵션이 달려 있음(purpose_option.py)
       L.forEach(function (x) { var m = /\[주문목적\s*:\s*([^\]]*)\]/.exec(x.b.textContent || ''); x.pur = m ? m[1].replace(/\s+/g, ' ').trim() : ''; if (m) x.opt = ''; x.B = D[x.ix] || {}; x.addOk = x.B.has_option_add === 'T'; });
 
@@ -106,7 +106,7 @@
         // 유해화학물질은 따로 빨간 줄로 빼지 않고 '구매' 줄에 적음(사용자 지시 2026-12-17)
         if (nHz) B.push(['구매', '<span class="hzb">' + HZ_NOTE + '</span>']);
         else if (nOk) B.push(['구매', '개인 및 사업자 구매 가능, 비회원도 모두 구매 가능합니다.']);
-        B.push(['결제', '신용카드(연구비, 법인카드 포함), 네이버페이, 계좌이체, 무통장입금, 학교/기관 후불 결제(사업자 전용)를 주문서에서 고를 수 있습니다.']);
+        B.push(['결제', '신용카드(법인카드 포함), 연구비카드전용(PSYS), 네이버페이, 계좌이체, 가상계좌, 무통장입금, 학교/기관 후불결제(사업자 전용)를 주문서에서 고를 수 있습니다.']);
         B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
         if (k) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량에 따라 ' + k + '개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
         var box = function (t, Y) { return Y.length ? '<dl class="sc-if ' + t + '">' + Y.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };

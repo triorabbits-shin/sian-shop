@@ -370,7 +370,7 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 @media (max-width:900px){.s-atlas .s-in{grid-template-columns:1fr}}
 @media (max-width:900px){
  #sian-head .s-main .s-in{grid-template-columns:1fr;height:auto;padding:12px 16px;gap:10px}
- #sian-head .s-icons{display:none}
+ #sian-head .s-main .s-in{position:relative}#sian-head .s-icons{position:absolute;right:16px;top:12px}#sian-head .s-icons>:not(.s-cartb){display:none}
  .s-hero .s-in{grid-template-columns:1fr;padding:32px 16px}
  .s-hero h1{font-size:32px}
  .s-stats .s-in,.s-mks,.s-steps,.s-prods{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -829,6 +829,10 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 .s-todo .s-dep>b.m{font-size:19px;font-weight:800;color:var(--s-red)}.s-todo .s-dep>b.k{font-weight:800}
 .s-todo .s-tl,.s-todo .s-tl>span{display:block;line-height:1.7;word-break:keep-all}
 @media (max-width:600px){.s-todo .s-dep{grid-template-columns:92px minmax(0,1fr)}.s-todo .s-dep>i,.s-todo .s-dep>b{padding:7px 9px;font-size:14px}}
+/* 결제 점검(2026-12-22): 띄어쓰기 없는 긴 이름 줄바꿈 | 휴대폰 결제수단 글자 넘침 | 등록증 동의 칸 */
+:is(#sian-cart,#sian-ord,#sian-osum) .sc-nm{overflow-wrap:anywhere}
+.s-bup .s-bag{flex:0 0 100%;display:flex!important;gap:7px;align-items:flex-start;margin:0;font-size:13.5px;font-weight:400;line-height:1.5;color:#4a5566;cursor:pointer}.s-bup .s-bag input{flex:none;width:16px;height:16px;margin:2px 0 0}.s-bup.ok .s-bag{display:none!important}
+@media (max-width:760px){#s-pay .s-pr1 b{font-size:13px!important;letter-spacing:-.5px}#s-pay .s-pr1 .s-pnm{min-width:0;word-break:keep-all;overflow-wrap:anywhere}}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}

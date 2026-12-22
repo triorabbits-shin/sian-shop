@@ -46,7 +46,7 @@
       bv.why = /후불결제/.test(ad) ? '학교/기관 후불결제 주문은 결제 청구서를 기관 앞으로 발행하기 위해 사업자등록증(고유번호증)이 필요합니다. 확인한 뒤 출고합니다.'
         : /확인 전|\[본인인증\]/.test(ad) ? '유해화학물질은 사업자만 구매할 수 있어, 출고 전에 구매자(사업자) 확인을 위해 사업자등록증이 필요합니다. 확인한 뒤 출고합니다.' : '';
       var area = c.querySelector('.myshopArea') || c;
-      if (bv.why) {
+      if (bv.why && !/취소/.test(thv(c, '주문처리상태'))) {
         box.innerHTML = S.bizdoc(no, bv); area.insertBefore(box, area.firstChild);
         // 이미 낸 주문: 다시 내라고 하지 않고 '등록증 제출함 - 시각 제출완료'(2026-12-20 사용자 지시)
         S.bizSentAt(no, ad, thv(c, '주문일자')).then(function (r) { var u = r && box.querySelector('.s-bup'), m = u && u.querySelector('.s-bupm'); if (!m) return;   // 결과는 올리기 단추 옆에만(맨 위 줄 없음, 2026-12-20 사용자 지시)
@@ -118,7 +118,7 @@
           if (acc && /기업/.test(acc[1]) && /^\d{14}$/.test(acc[2])) acc[2] = acc[2].replace(/^(\d{3})(\d{6})(\d{2})(\d{3})$/, '$1-$2-$3-$4');   // 기업은행 3-6-2-3(토스 안내와 같게)
           var amt = ([].map.call(d.querySelectorAll('th'), function (x) { return x.textContent.trim() === '총 결제금액' ? x.parentNode.querySelector('td').textContent.replace(/\s+/g, '') : ''; }).filter(function (v) { return /[1-9]/.test(v); })[0] || '').replace(/[^\d,원]/g, '');   // 입금 금액(사용자 지시 12-19)
           var wait = /입금전|입금 ?대기/.test(st), pl = document.createElement('div'); pl.className = 's-opay';
-          pl.innerHTML = '결제수단 <b>' + S.esc(pm) + '</b>' + (wait && amt ? ' · 입금 금액 <b class="w">' + S.esc(amt) + '</b>' : '') + (acc && wait ? ' · ' + S.esc(acc[1] + ' ' + acc[2]) + (pm === '가상계좌' ? '(이 주문 전용)' : '') : '') + (due && wait ? ' · <span class="w">' + S.esc(due[1]) + '까지 입금</span>(지나면 자동 취소)' : '');
+          pl.innerHTML = '결제수단 <b>' + S.esc(pm) + '</b>' + (wait && amt ? ' · 입금 금액 <b class="w">' + S.esc(amt) + '</b>' : '') + (acc && wait ? ' · ' + S.esc(acc[1] + ' ' + acc[2]) + (pm === '가상계좌' ? '(이 주문 전용)' : '') : '') + (/후불결제/.test(t) ? ' · 학교/기관 후불결제(출고일로부터 30일 안에 입금)' : due && wait ? ' · <span class="w">' + S.esc(due[1]) + '까지 입금</span>(지나면 자동 취소)' : '');
           if (pm) head.appendChild(pl);
         }
         if (!/확인 전|\[본인인증\]|후불결제/.test(t)) return;

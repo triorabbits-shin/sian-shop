@@ -169,9 +169,18 @@
         });
         // 휴대폰 아래 고정 줄의 카페24 CART 단추도 같은 담기(장바구니 미리보기 펼침)로(2026-12-14)
         document.addEventListener('click', function (e) {
-          var t = e.target.closest && e.target.closest('.gFixed .actionCart'), c = t && sideEl.querySelector('.s-bb .c'); if (!c || c.disabled || !picks().length || c.textContent !== '장바구니 담기') return;
-          e.preventDefault(); e.stopImmediatePropagation(); c.click();
+          // 바로구매도 같은 단추로(2026-12-22 결제 점검: 카페24 BUY가 재고납기문의 잠금을 지나침). 우리 단추가 대신 누르는 것(isTrusted 아님)은 그대로 통과
+          if (!e.isTrusted || !e.target.closest) return;
+          var t = e.target.closest('.gFixed .actionCart, .gFixed .btnSubmit'); if (!t) return;
+          var X = [].filter.call(sideEl.querySelectorAll('.s-bb button'), function (x) { return x.style.display !== 'none'; }), c = X.filter(function (x) { return (x.className === 'c') === t.classList.contains('actionCart'); })[0] || X[0];
+          e.preventDefault(); e.stopImmediatePropagation(); if (c && !c.disabled) c.click();
         }, true);
+        (function () {   // 고정 줄 글자도 우리 단추와 같게: 문의 상품은 문의 단추 하나, 판매하지 않는 물질은 줄을 숨김
+          var fx = document.querySelector('.gFixed'); if (!fx) return;
+          var bu = fx.querySelector('#actionBuy'), ca = fx.querySelector('.actionCart'), q = (!me.price || ASK) && !BAN;
+          if (BAN) { fx.style.display = 'none'; return; }
+          if (bu) bu.textContent = q ? '재고납기문의' : '바로구매'; if (ca) { ca.textContent = '장바구니'; if (q) ca.style.display = 'none'; }
+        })();
         // 네이버페이는 주문서 결제수단으로만(결제형, 사용자 지시 2026-12-14). 상품 화면의 주문형 단추는 주문 목적·구매자 확인을 건너뛰므로 보이지 않음
         /* 제목 옆 '오늘발송'(사용자 지시 2026-12-14): 상자에 보이는 포장이 모두 지금 주문하면 오늘 나갈 때만. 수입 제품은 공급사(마감 시각)가 섞일 수 있어 하나라도 마감이 지났으면 안 보임. 1분마다 다시 봄 */
         var td = document.createElement('em'); td.className = 's-today'; td.textContent = '오늘발송'; sideEl.querySelector('.s-sh').appendChild(td);
