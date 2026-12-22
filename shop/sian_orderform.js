@@ -173,6 +173,9 @@
     if (!ST.pay) return ['결제수단을 선택해 주세요', 's-pay'];
     if (ST.pay === 'np' && !payRadio('np')) return ['네이버페이는 승인이 끝나면 결제할 수 있습니다', 's-pay'];
     if ((ST.pay === 'post' || ST.pay === 'cash') && !fv('pname')) return ['입금자명을 적어 주세요', 's-pay'];
+    var em = function (i) { var e = document.getElementById(i); return e && e.offsetParent && !e.disabled && !String(e.value).trim(); };   // 보이는 빈칸만(2026-12-22 결제 점검)
+    if (ST.pay === 'card' && em('directpay_card_code_select[]')) return ['카드를 선택해 주세요', 's-pay'];
+    if (ST.pay === 'tcash' && em('allat_account_nm')) return ['계좌이체 예금주명을 적어 주세요', 's-pay'];
     return null;
   }
   /* 배송지·비회원 비밀번호 빈칸(2026-12-22): 화면에 보이는 칸만 봄(회원 '최근 배송지'처럼 칸이 숨으면 막지 않고 카페24 검사에 맡김) */
@@ -315,7 +318,7 @@
       (R2.length ? '<div class="s-pk s-pk3 s-pr2" style="--n:' + R2.length + '">' + R2.map(opt).join('') + '</div>' : '') +
       '<div class="s-pdt" hidden></div><p class="s-bi-n s-pyn" hidden>입금자명은 통장에 찍히는 이름과 똑같이 적어 주세요. 이 이름과 금액으로 입금을 자동 확인합니다.</p><p class="s-bi-n s-rcn" hidden>현금영수증 또는 세금계산서는 배송완료 후 <b>주문내역</b>에서 신청할 수 있습니다.</p><p class="s-bi-n s-npn" hidden>결제하기를 누르면 네이버페이 창이 열립니다. 배송지는 이 주문서에 적은 주소를 그대로 씁니다.</p>' +
       '<div class="s-now">' +
-      '<p class="s-bi-n s-cdo">법인카드는 할부가 되지 않습니다. 연구비카드는 \'연구비카드전용(PSYS)\'을 골라 주세요.</p>' +
+      '<p class="s-bi-n s-cdo">연구비카드는 \'연구비카드전용(PSYS)\'을 골라 주세요.</p>' +
       '<div class="s-pinfo s-psys" hidden><b>연구비카드 결제 안내</b><ul><li>주문이 접수되면 주문서에 적은 <b>휴대폰(문자)과 메일</b>로 결제 청구서를 보냅니다.</li><li>청구서의 링크에서 연구비카드로 결제하면 주문이 확정되고 출고합니다.</li><li>연구비 시스템(RCMS 등) 증빙용 카드 매출전표는 결제 후 청구서 화면에서 받을 수 있습니다.</li></ul></div></div>' +
       '<div class="s-post" hidden>' +
       '<div class="s-pinfo"><b>학교/기관 후불결제 안내</b><ul>' +
