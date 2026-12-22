@@ -45,7 +45,7 @@
     }
     S.J('shop/search.json').then(function (rows) {
       var items = rows.map(function (r) { return { variant: r[19], pk: r[0], name: r[1], syn: r[2], cas: r[3], maker: r[4], grade: r[5], content: r[6], packing: r[7], state: r[8], hz: r[9], sup: r[10],
-        was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '', h: r[23] }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
+        was: r[11], price: r[12], rate: r[13], stock: r[14], ok: r[15], msds: r[16], no: r[17], murl: r[18], own: !!OWN[r[4]], cls: r[20] || '', lim: r[21] || '', ship: r[22] || '', h: r[23], cv: r[24] || '' }; }).filter(function (it) { return it.ship !== '택배불가'; });   // 택배불가 상품은 목록에서 뺌(사용자 결정 2026-11-29)
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.strict = it.hz === 'Y'; });
       items.forEach(function (it) { if (it.h == null) it.h = N([it.name, it.syn, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // r[23] = 미리 만든 N() 값(search_norm, 2026-12-08), 없을 때만 여기서   // 포장(용량)도 검색(2026-11-28)
       // 함유량 % 검색(사용자 지시 2026-12-11): '80%'(정수) = 함유량 정수 부분이 같은 상품(99.80% -> 99), 없으면 ±5%p(75~85%, 가까운 순) /
@@ -149,7 +149,7 @@
         var stk = !it.price ? '<span class="s-stk ' + dot + '"><span class="s-two">재고납기<br>문의</span></span>' : '<span class="s-stk ' + dot + '"><i></i>' + esc(!it.ok ? '재고없음' : it.stock) + '</span>';   // 재고납기문의는 점 없이 두 줄 가운데 정렬(사용자 지시 2026-12-11)
         var mds = it.murl ? '<a class="s-doc3" href="' + it.murl + '" target="_blank" title="MSDS 보기">📄 MSDS</a>' : '';   // MSDS 없으면 단추 없음(사용자 지시 2026-12-10)
         return '<tr><td class="s-gb"><div class="s-tags">' + tags + '</div><div class="s-code">' + esc(it.pk) + '</div></td><td class="s-nm">' + '<div class="s-l1">' + tn + '</div><div class="s-l2">' + sub + '</div></td>' +
-          '<td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-l s-big">' + esc(it.content && it.content !== '-' ? it.content : '') + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td>' + (SHIPCOL ? '<td class="s-c s-shipc">' + shipTag(it) + '</td>' : '') + '<td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
+          '<td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-l s-big">' + esc(it.cv || (it.content && it.content !== '-' ? it.content : '')) + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td>' + (SHIPCOL ? '<td class="s-c s-shipc">' + shipTag(it) + '</td>' : '') + '<td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
       }
       function table(key, title, list) {
         var size = 20, pages = Math.max(1, Math.ceil(list.length / size)); if (PAGE[key] > pages) PAGE[key] = pages;

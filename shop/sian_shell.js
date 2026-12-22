@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"2ef2d7c1a6","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"a7e8fd6fe5","shop/guide_bottle.jpg":"f131b84adc","shop/seal.png":"738baa4b64","shop/search.json":"1591ba7b50","shop/sian_banner.js":"52f4f354f7","shop/sian_basket.js":"5952c67408","shop/sian_docs.js":"cee8e1428d","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"783192f320","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"8dde474194","shop/sian_orderform.js":"137ef98ae7","shop/sian_pdetail.js":"87c4a125fa","shop/sian_search.js":"f585138331","shop/sian_shop.css":"e536da86b7","shop/suggest.json":"207bb89573","shop/family":"de035eb0cb","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"2ef2d7c1a6","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"a7e8fd6fe5","shop/guide_bottle.jpg":"f131b84adc","shop/seal.png":"738baa4b64","shop/search.json":"f8aba37ccf","shop/sian_banner.js":"52f4f354f7","shop/sian_basket.js":"5952c67408","shop/sian_docs.js":"cee8e1428d","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"783192f320","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"8dde474194","shop/sian_orderform.js":"137ef98ae7","shop/sian_pdetail.js":"a4dd1c4d07","shop/sian_search.js":"52977ba8cc","shop/sian_shop.css":"e536da86b7","shop/suggest.json":"207bb89573","shop/family":"e4834649ee","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -887,7 +887,7 @@
   /* 상품 문의(재고·납기·가격·규격) — 사용자 결정 2026-11-26: 문의 단추 -> 카페24 '상품 Q&A'(6번) 비밀글, 연락받을 번호(카페24 이메일 칸 옆에 한 칸 추가)를 본문 첫 줄 `[연락받을번호]`로 저장, 메일은 카페24 이메일 칸(writer_email).
      관리자가 답변하면 관리자 PC 프로그램(admin_ask.py)이 문자·메일로 회신. it = {pk, name, packing, no}, kind = 재고납기문의|가격문의|규격·COA 문의 */
   window.SIAN.ask = function (kind, it) {
-    try { sessionStorage.setItem('sian_ask', JSON.stringify({ kind: kind, pk: it.pk || '', name: it.name || '', packing: it.packing || '', cas: it.cas || '', content: it.content || '', state: it.state || '', no: it.no || '', t: Date.now() })); } catch (e) { }
+    try { sessionStorage.setItem('sian_ask', JSON.stringify({ kind: kind, pk: it.pk || '', name: it.name || '', packing: it.packing || '', cas: it.cas || '', content: it.content || '', cv: it.cv || '', state: it.state || '', no: it.no || '', t: Date.now() })); } catch (e) { }
     location.href = P + '/board/product/write.html?board_no=6' + (it.no ? '&product_no=' + it.no : '');
   };
   function askForm() {
@@ -911,7 +911,7 @@
     if (pb && a.pk) {
       var img = pb.querySelector('#iPrdImg'); if (img) { img.src = window.SIAN.U('shop/img/' + (/액체|기체/.test(a.state) ? 'liquid' : 'solid') + '.svg'); img.onerror = null; img.style.objectFit = 'contain'; }
       var nm = pb.querySelector('#sPrdName'); if (nm) nm.textContent = a.name;
-      var pr = pb.querySelector('.price'); if (pr) pr.innerHTML = '<span class="s-pinf">' + [['상품코드', a.pk], ['CAS', a.cas || '-'], ['함유량', a.content || '-'], ['용량', a.packing || '-']].map(function (x) { return '<span><b>' + x[0] + '</b> ' + esc(x[1]) + '</span>'; }).join('') + '</span>';
+      var pr = pb.querySelector('.price'); if (pr) pr.innerHTML = '<span class="s-pinf">' + [['상품코드', a.pk], ['CAS', a.cas || '-'], ['함유량', a.cv || a.content || '-'], ['용량', a.packing || '-']].map(function (x) { return '<span><b>' + x[0] + '</b> ' + esc(x[1]) + '</span>'; }).join('') + '</span>';
       var det = a.no ? P + '/product/detail.html?product_no=' + a.no : '';
       [].slice.call(pb.querySelectorAll('#aPrdLink, #aPrdNameLink, .thumbnail a')).forEach(function (l) { if (det) l.href = det; else l.removeAttribute('href'); });
       var v = pb.querySelector('#iPrdView'); if (v && !det) v.style.display = 'none';

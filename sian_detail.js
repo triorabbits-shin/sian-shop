@@ -80,7 +80,7 @@ function judgeBox(n) {
   };
   const anns = [...new Set(J.map(j => j.jd_ann).filter(Boolean))];
   return `<section class="card box jbox"><div class="jt">${esc(n[0])}</div>
-   <div class="js">CAS ${esc(D.cas || '-')} · 상품 함량 ${esc(D.content || '미표시')}${cv ? ` → 환산 약 ${esc(cv[1])}%` : ''}</div>
+   <div class="js">CAS ${esc(D.cas || '-')} · 상품 함량 ${esc(D.content_v || D.content || '미표시')}${cv && !D.content_v ? ` → 환산 약 ${esc(cv[1])}%` : ''}</div>
    <div class="jchips"><span class="${nHz ? 'y' : ''}">유해화학물질 ${nHz ? `<b>${nHz}</b>` : '해당 없음'}</span><span class="${ban ? 'y' : ''}">금지물질 ${ban ? '<b>해당</b>' : '해당 없음'}</span></div>
    ${meter}
    <div class="jlist">${[...J].sort((a, b) => (order[a.jd_res] ?? 9) - (order[b.jd_res] ?? 9)).map(item).join('')}</div>
@@ -118,7 +118,7 @@ function hazardBar() {
 function propsBox(n, p) {
   const m = M || {};
   const tile = ([k, v, cls]) => `<div class="${cls || ''}"><div class="k">${k}</div><div class="v">${v ? esc(v) : '<span class="res-n">-</span>'}</div></div>`;
-  const basic = [['CAS No.', D.cas], ['자체코드', CODE], ['제조사', D.maker], ['등급', D.grade], ['포장', D.packing], ['함유량', D.content]];   // 재고·상품가·배송안내는 물성과 관계없어 뺌(2026-11-23)
+  const basic = [['CAS No.', D.cas], ['자체코드', CODE], ['제조사', D.maker], ['등급', D.grade], ['포장', D.packing], ['함유량', D.content_v || D.content]];   // 재고·상품가·배송안내는 물성과 관계없어 뺌(2026-11-23)
   const phys = [['성상', m['성상']], ['색상', m['색상']], ['냄새', m['냄새']], ['비중', m['비중']], ['녹는점', m['녹는점']], ['끓는점', m['끓는점']], ['인화점', m['인화점']], ['pH', m['ph']]];
   // 중요 물성 8개 추가(사용자 지시 2026-12-12): 기본 8개도 같이 값이 있을 때만 보임('자료없음' 숨김). 분자식·분자량은 MSDS에 없으면 공단 자료
   const kc = (SUB && SUB.keco) || {}, has = v => v && /[0-9A-Za-z가-힣]/.test(v) && !/^(자료\s*없음|해당\s*없음|확인\s*불가|없음|N\/?A)/i.test(v.trim());

@@ -83,7 +83,7 @@
           if (me.ship === '택배불가') return me.ship;
           var t = !c || /^재고(없음|납기문의)$/.test(stockTxt(me)) ? '재고·납기 확인 후 발송' : (h < 12 ? '오전 ' : '오후 ') + (h > 12 ? h - 12 : h) + '시' + (m ? ' ' + m + '분' : '') + ' 전 주문\u00a0시\u00a0오늘발송';
           return (me.ship ? me.ship + ' · ' : '') + t; };
-        var info = [['자체코드', me.pk], ['CAS No.', me.cas || '-'], ['상품명', (S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name], ['함유량', me.content || '-'], ['포장', me.packing || '-'],
+        var info = [['자체코드', me.pk], ['CAS No.', me.cas || '-'], ['상품명', (S.cleanTitle && S.cleanTitle(me.name, me.content, me.packing)) || me.name], ['함유량', me.cv || me.content || '-'], ['포장', me.packing || '-'],
           ['기타', [me.maker, me.grade].filter(Boolean).join(' / ') || '-'], ['재고', stockTxt(me).replace(/^재고 /, '')], ['배송정보', shipGuide(), /오늘발송/.test(shipGuide()) ? '영업일 기준' : '']];   // 순서 사용자 지시 2026-12-12: 자체코드 | CAS No. | 상품명 | 함유량 | 포장 | 기타(제조사 / 등급) | 재고 | 배송안내
         // 맨 위 상자 = 카페24 대표이미지 | 상품명 | 영문명 | #동의어 3개(사용자 지시 2026-12-12, 예전: 병 그림·제조사). 동의어는 상세 자료가 온 뒤 SIAN.propsMove 가 채움
         var og = document.querySelector('meta[property="og:image"]'), pic = og && /\/web\/product\//.test(og.content) ? og.content : '';
@@ -141,7 +141,7 @@
           });
           sumUp(); if (mb) mb.onclick = function () { addAll(mb); };
         }
-        var AK = { pk: me.pk, name: me.name, packing: me.packing, cas: me.cas, content: me.content, state: me.state, no: (location.search.match(/product_no=(\d+)/) || location.pathname.match(/\/(\d+)\/category\//) || [])[1] || me.no };   // 문의 글에 이 상품 연결
+        var AK = { pk: me.pk, name: me.name, packing: me.packing, cas: me.cas, content: me.content, cv: me.cv, state: me.state, no: (location.search.match(/product_no=(\d+)/) || location.pathname.match(/\/(\d+)\/category\//) || [])[1] || me.no };   // 문의 글에 이 상품 연결
         box.querySelectorAll('[data-ask]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); S.ask(a.dataset.ask, AK); }; });
         box.querySelectorAll('[data-msave]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); if (S.msdsSave) S.msdsSave(a.dataset.msave, 'MSDS_' + me.pk); }; });
         var off = !me.price || !me.ok || me.stock === '재고없음';
