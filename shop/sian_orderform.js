@@ -10,7 +10,7 @@
    - 결과는 주문서 추가항목 구매목적 | 본인인증(성인) | 사업자 | 사업자등록증 칸(2026-12-18), 나머지 [결제] [구매정보] [점검]은 주문확인정보 칸 -> 관리자 주문 상세 */
 (function () {
   if (window.SIAN_ORDER) return; window.SIAN_ORDER = 1;
-  var ST = { purpose: '', pay: '', hz: 0, auth: '', adult: 0, biz: '', member: false, post: {} }, PAYLABEL = null;
+  var ST = { purpose: '', pay: '', hz: 0, auth: '', adult: 0, biz: '', member: false, post: {}, skip: {} }, PAYLABEL = null;
   /* 등록증 게시판 글에 넣을 구매 정보(사용자 지시 2026-12-15): 구매자 = 받는사람 칸(주문자와 같음), 연락처 = 휴대전화, 상품 = 주문상품 목록(수량·금액) */
   var bizInfoF = function () {   // authGate()에서 SIAN.bizInfo로 등록(쉘이 SIAN을 새로 만들므로 그 뒤에)
     var g = function (i) { var e = document.getElementById(i); return e ? String(e.value || '').trim() : ''; };
@@ -44,7 +44,9 @@
     head.innerHTML = '<div class="s-ct"><h1>주문서 작성</h1><ol class="s-steps2"><li><b>01</b>장바구니</li><li class="on"><b>02</b>주문서 작성</li><li><b>03</b>주문 완료</li></ol></div>';
     f.parentNode.insertBefore(head, f);
     applyLock();   // 정보를 읽기 전에도 결제부터 막음
-    S.J('shop/cartinfo.json').catch(function (e) { console.error('sian order', e); ST.infoErr = 1; failNote('상품정보 읽기 실패'); return {}; }).then(function (I) {   // 못 읽으면 유해 여부를 알 수 없어 결제를 잠금(2026-12-22 결제 점검)
+    // 상품정보를 못 읽어도(15초 넘게 걸려도) 주문은 받음(2026-12-22 사용자 지시: 유해라도 막지 않고 최대한 결제되게). [점검] 기록 -> 관리자메뉴 '주문 확인 필요'에서 출고 전 확인
+    var step = function (k, fn, nm) { try { fn(); } catch (e) { console.error('sian order', e); ST.skip[k] = 1; failNote(nm + ' 오류'); } };   // 한 칸이 깨지면 그 칸의 조건은 빼고 주문을 받음
+    Promise.race([S.J('shop/cartinfo.json'), new Promise(function (_, no) { setTimeout(function () { no(new Error('cartinfo 15s')); }, 15000); })]).catch(function (e) { console.error('sian order', e); ST.noinfo = 1; return {}; }).then(function (I) {
       var seen = {}, lims = [];
       [].slice.call(f.querySelectorAll('a[href*="product_no="]')).forEach(function (a) {
         var m = (a.getAttribute('href') || '').match(/product_no=(\d+)/), no = m && m[1], d = no && I[no];
@@ -52,7 +54,7 @@
         var box = a.closest('.prdBox, li, tr'); if (!box || box.querySelector('.s-ctag')) return;
         seen[no + '|' + a.closest('li,tr,div').className] = 1;
         var cls = d.cls || '';
-        if (d.stock === '재고납기문의') ST.ask = 1;   // 장바구니와 같은 기준: 납기 확인 전에는 주문 안 됨(2026-12-22)
+        if (d.stock === '재고납기문의') ST.ask = 1;   // 막지 않고 [점검]에 남김(2026-12-22 사용자 지시)
         if (d.hz === 'Y') ST.hz++;
         if (cls.indexOf('LIM') >= 0 && d.lim) lims.push(d.pk + ': ' + d.lim);
         var t = document.createElement('div'); t.className = 's-ctag';
@@ -67,10 +69,12 @@
       if (lims.length) R.push(['용도제한 ' + lims.length + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
       var n = document.createElement('div'); n.innerHTML = box('r', R) + box('b', [['주문 목적', '시험용, 연구용, 검사용 중 하나를 선택해야 결제할 수 있습니다.']]); head.appendChild(n);
       try { goods(I); } catch (e) { console.error('sian order', e); failNote('상품 표시 오류'); }
-      purpose(lims);
-      payKind();
-      if (haz()) authGate();
-      checks(); retry();
+      step('purpose', function () { purpose(lims); }, '주문 목적 칸');
+      step('pay', payKind, '결제수단 칸');
+      if (haz()) step('auth', authGate, '구매자 확인 칸');
+      step('etc', function () { checks(); retry(); }, '주문서 화면');
+      if (ST.noinfo) failNote('상품정보 읽기 실패');
+      if (ST.ask) failNote('재고납기문의 상품 포함');
       applyLock();
     });
   }
@@ -189,12 +193,10 @@
     return null;
   }
   function reason() {
-    if (ST.infoErr) return ['상품 정보를 읽지 못했습니다. 화면을 새로고침해 주세요', 'sian-cart-head'];
-    if (ST.ask) return ['재고납기문의 상품이 있습니다. 납기를 먼저 문의해 주세요', 'sian-cart-head'];
     var bl = blank(); if (bl) return bl;
-    if (!ST.purpose) return ['주문 목적을 선택해야 결제할 수 있습니다', 's-purpose'];
-    var br = haz() && bizReason(); if (br) return br;
-    br = payReason() || (ST.pay === 'post' && !mailOk() && ['배송지에 이메일을 적어 주세요(후불 안내를 보냅니다)', 'oemail1']) || (!haz() && ST.pay === 'post' && bizReason()); if (br) return br;   // 후불만이면 인증 칸이 결제수단 아래에 있어 순서도 나중
+    if (!ST.purpose && !ST.skip.purpose) return ['주문 목적을 선택해야 결제할 수 있습니다', 's-purpose'];
+    var br = haz() && !ST.skip.auth && bizReason(); if (br) return br;
+    br = (!ST.skip.pay && payReason()) || (ST.pay === 'post' && !mailOk() && ['배송지에 이메일을 적어 주세요(후불 안내를 보냅니다)', 'oemail1']) || (!haz() && ST.pay === 'post' && !ST.skip.auth && bizReason()); if (br) return br;   // 후불만이면 인증 칸이 결제수단 아래에 있어 순서도 나중
     var ie = infoEl(); if (ie && ie.value.length > 250) return ['주문 확인 정보가 ' + (ie.value.length - 250) + '자 깁니다. 관리자에게 문의해 주세요', 's-pay'];
     var ta = document.getElementById('omessage'); if (!ie && ta && ta.value.length > MSGMAX) return ['입력한 내용이 ' + (ta.value.length - MSGMAX) + '자 깁니다. 배송 메시지를 줄여 주세요', haz() ? 's-auth' : 's-pay'];
     if (!agreed()) return ['약관에 동의해야 주문할 수 있습니다', 'ec-jigsaw-area-agreement'];   // 2026-12-22 사용자 지적
@@ -358,7 +360,7 @@
       applyLock();
     }
     box.addEventListener('change', sync); box.addEventListener('input', sync);
-    var dnp = box.querySelector('[name=s_pay][value=np]'); if (dnp && payRadio('np') && !ST.pay) { dnp.checked = true; sync(); }   // 기본 = 네이버페이(승인된 경우만)
+    var dnp = ['card', 'np'].filter(payRadio).map(function (k) { return box.querySelector('[name=s_pay][value=' + k + ']'); }).filter(Boolean)[0]; if (dnp && !ST.pay) { dnp.checked = true; sync(); }   // 기본 = 신용카드(2026-12-22 사용자 결정, 전에는 네이버페이)
   }
 
   /* 유해화학물질과 후불결제(2026-12-22)는 사업자만 구매(개인 불가), 주문할 때 본인인증(성인) + 사업자등록증 제출(사용자 지시 2026-12-12). 등록증은 지금 또는 주문완료 후(같은 날 변경), 둘 다 채워야 결제가 열림.
