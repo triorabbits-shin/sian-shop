@@ -215,8 +215,7 @@
           var need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1], ['등록증', 1]] : []);
           if (infoEl()) need.forEach(function (n) { if (n[1] && !hasLine(n[0])) { if (n[0] === '구매목적') msgLine('구매목적', ST.purpose + ' (고지 확인)'); if (!hasLine(n[0])) failNote(n[0] + ' 기록 실패'); } });
         } catch (x) { console.error('sian order', x); }
-        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, nm: ST.member ? '' : ((document.getElementById('rname') || {}).value || '').trim(), biz: ST.bizv || null, hz: ST.hz, t: Date.now(),
-            rows: (ST.L || []).map(function (x) { var d = x.d || {}; return { pk: d.pk || '', hz: d.hz || '', name: d.nm || x.name, pack: d.pack || '', qty: x.qty, sum: x.sum, href: x.href }; }), ship: idNum('total_ship_price_id') + (((document.getElementById('total_local_ship_price_area') || { style: { display: 'none' } }).style.display !== 'none') ? idNum('total_local_ship_price_id') : 0), total: idNum('payment_total_order_sale_price_view') }));
+        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, nm: ST.member ? '' : ((document.getElementById('oname') || {}).value || (document.getElementById('rname') || {}).value || '').trim(), biz: ST.bizv || null, hz: ST.hz, gp: ST.member ? '' : (document.getElementById('order_password') || {}).value || '', t: Date.now() }));
           sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when, up: !!(document.getElementById('s-auth') || {}).sianUp })); } catch (x) { }
       }, true);
     }
@@ -232,7 +231,6 @@
   var FAILS = [];
   function failNote(x) { try { if (FAILS.indexOf(x) < 0) FAILS.push(x); msgLine('점검', FAILS.join(', ')); } catch (e) { console.error('sian order', e); } }
   // 2026-12-18 사용자 지시: 관리자 주문 상세에서 읽기 쉽게 항목을 나눔(카페24 주문서 추가항목 이름으로 찾음). 칸이 없으면 예전처럼 주문확인정보에 [태그]
-  function idNum(i) { return +String((document.getElementById(i) || {}).textContent || '').replace(/[^0-9]/g, '') || 0; }
   var FIELD = { '구매목적': '구매목적', '본인인증': '본인인증(성인)', '구매자확인': '사업자', '등록증': '사업자등록증' };
   function fieldEl(label) {
     return [].filter.call(document.querySelectorAll('input[name^="oa_content["]'), function (e) {
@@ -440,13 +438,12 @@
       '<ol>' + step.map(function (x) { return '<li class="' + x[1] + '">' + x[0] + '</li>'; }).join('') + '</ol>' +
       (todo.length ? '<div class="s-todo"><b>주문을 마치려면 해 주실 일 ' + todo.length + '가지</b>' + todo.map(function (x, i) { return '<div class="s-td"><i>' + (i + 1) + '</i><div><strong>' + x[0] + '</strong><span>' + x[1] + '</span></div></div>'; }).join('') + '</div>' : '') +
       (info.length ? '<dl class="s-oinfo"><dt class="s-oih">주문 정보</dt>' + info.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' : '') +
-      '<p><a class="s-golist" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문내역') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
+      '<p><a class="s-golist" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문내역') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 이 창을 닫은 뒤에는 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
     h0.innerHTML = html; h0.querySelector('.s-odone').innerHTML = done;
-    // 비회원(2026-12-22 사용자 지시): 이 탭을 닫기 전에는 비밀번호 없이 주문내역 창(SIAN.guestOrders, sian_shell.js)
+    // 비회원(2026-12-22 사용자 지시): 이 탭을 닫기 전에는 비밀번호를 다시 묻지 않고 주문내역(SIAN.guestOrder, sian_shell.js). 등록증 단추는 이번 주문상세의 제출 칸으로
     if (L.t && !L.member && no) {
-      S.guestSave({ no: no, t: L.t, nm: L.nm || '', pay: (PAYS[pk] || [''])[0], purpose: L.purpose || '', later: L.auth === 'later', post: post, wait: !!(wait || post || psys), biz: L.biz || null, rows: L.rows || [], ship: L.ship || 0, total: L.total || 0,
-        dep: wait || post ? [bank[1] || '', bank[2] || '', pk === 'icash' ? '' : payer.trim(), post ? '출고일로부터 ' + PERIOD + '일 안' : vdue ? vdue + '까지' : ''] : null });
-      [].forEach.call(h0.querySelectorAll('.s-golist'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); S.guestOrders(a.classList.contains('s-bizgo') ? no : ''); }); });
+      try { sessionStorage.setItem('sian_guest', JSON.stringify({ no: no, nm: L.nm || '', pw: L.gp || '' })); } catch (e) { }
+      [].forEach.call(h0.querySelectorAll('.s-golist'), function (a) { a.addEventListener('click', function (e) { if (S.guestOrder(a.classList.contains('s-bizgo') ? S.P + '/myshop/order/detail.html?order_id=' + no + '#s-bizdoc' : '')) e.preventDefault(); }); });
     }
     // 등록증 안내 예시(2026-12-21): 주문조회 카드를 600px 폭 HTML로 그리고 칸 폭에 맞춰 zoom(그림보다 글자가 또렷함, 사용자 지시)
     var gfit = function () { [].forEach.call(h0.querySelectorAll('.s-gm'), function (g) { var w = g.parentNode.clientWidth; if (w) g.style.zoom = Math.min(1, w / 600); }); };   // 화면에 붙기 전에는 폭이 0이라 줄지 않고 상자 밖으로 넘침 -> 붙인 뒤 부름(2026-12-22)
