@@ -135,7 +135,7 @@ async function openDens(btn) {
   const near = p === null || solid ? null : t.r.reduce((a, r) => Math.abs(r[0] - p) < Math.abs(a - p) ? r[0] : a, t.r[0][0]);
   const w = document.createElement('div'); w.id = 'sian-dens'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '밀도표');
   w.innerHTML = `<style>#sian-dens{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px;font-size:14px;line-height:1.5;color:#1e293b;text-align:left}
-#sian-dens .b{background:#fff;border-radius:14px;max-width:min(860px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#sian-dens .b{background:#fff;border-radius:14px;max-width:min(960px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 #sian-dens .h{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:16px}#sian-dens .h small{font-weight:400;color:#64748b;font-size:13px}
 #sian-dens .h button{border:0;background:none;font-size:18px;line-height:1;padding:8px;cursor:pointer;color:#475569}#sian-dens .t{overflow:auto;padding:0 18px}
 #sian-dens table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}#sian-dens th,#sian-dens td{padding:7px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #eef2f7}
