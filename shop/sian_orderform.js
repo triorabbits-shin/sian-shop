@@ -242,7 +242,7 @@
     ta.value = lines.join('\n'); ta.dispatchEvent(new Event('change', { bubbles: true }));
   }
   // 결제수단: 우리 이름 | 설명 | 결제 단추 글. 카페24 원래 선택칸은 payRadio가 찾음
-  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '<span class="s-npb" role="img" aria-label="N pay"></span> 결제'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금, 사업자 전용', '후불로 주문하기'], cell: ['휴대폰 결제', '통신사 요금에 합산', '휴대폰으로 결제하기'] };   // cell = 카페24 휴대폰 결제(카페24에서 켜야 칸이 보임, 2026-12-19 사용자 지시)
+  var PAYS = { card: ['신용카드', '개인, 법인카드', '신용카드로 결제하기'], psys: ['연구비카드전용(PSYS)', '청구서(문자·메일)로 결제', '주문하고 청구서 받기'], np: ['네이버페이', '네이버 로그인 후 바로 결제', '<span class="s-npb" role="img" aria-label="N pay"></span> 결제'], tcash: ['계좌이체', '실시간 계좌이체', '계좌이체로 결제하기'], cash: ['무통장입금', '주문 후 입금', '주문하고 입금하기'], icash: ['가상계좌', '주문 전용 계좌로 입금', '가상계좌로 주문하기'], post: ['학교/기관 후불결제', '받고 나서 입금(사업자)', '후불로 주문하기'], cell: ['휴대폰 결제', '통신사 요금에 합산', '휴대폰으로 결제하기'] };   // cell = 카페24 휴대폰 결제(카페24에서 켜야 칸이 보임, 2026-12-19 사용자 지시)
   function payRadio(k) {
     return [].filter.call(document.querySelectorAll('input[name=addr_paymethod]'), function (r) {
       if (k === 'np') { var l = r.id && document.querySelector('label[for="' + r.id + '"]'); return /naver|npay/i.test(r.value) || /네이버\s*페이/.test(l && l.textContent || ''); }
@@ -318,7 +318,7 @@
       [].forEach.call(box.querySelectorAll('.s-cdo'), function (e) { e.hidden = ST.pay !== 'card'; }); box.querySelector('.s-psys').hidden = ST.pay !== 'psys';
       var pr = ST.pay && payRadio(ST.pay); if (pr && !pr.checked) pr.click();
       if (!haz()) { if (ST.pay === 'post') authGate(); var ab = document.getElementById('s-auth'); if (ab) { ab.hidden = ST.pay !== 'post'; ab.sianSync(); } }   // 후불만: 결제수단 바로 아래에 본인인증·등록증 칸
-      box.querySelector('.s-rcn').hidden = ['cash', 'icash', 'tcash'].indexOf(ST.pay) < 0; noCash();
+      box.querySelector('.s-rcn').hidden = ['cash', 'icash', 'tcash'].indexOf(ST.pay) < 0; noCash(); setTimeout(noCash, 300);   // 결제수단을 바꾸면 카페24가 잠시 뒤 '신청'으로 되돌림
       dt.hidden = !ST.pay || ST.pay === 'np' || ST.pay === 'psys' || (ST.pay === 'post' && bankOpt.length === 1);
       if (((ST.pay === 'post' || ST.pay === 'cash') && bankOpt.length === 1) || (ST.pay === 'psys' && bankOpt.length)) { var bs = document.getElementById('bankaccount'); if (bs && bs.value !== bankOpt[0].value) { bs.value = bankOpt[0].value; bs.dispatchEvent(new Event('change')); } }
       if (ST.pay === 'post') {
