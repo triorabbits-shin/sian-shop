@@ -49,7 +49,7 @@
       items.forEach(function (it) { it.ban = it.cls.indexOf('BAN') >= 0; it.strict = it.hz === 'Y'; });
       items.forEach(function (it) { if (it.h == null) it.h = N([it.name, it.syn, it.pk, it.maker, it.grade, it.content, it.packing].join('\n')); });   // r[23] = 미리 만든 N() 값(search_norm, 2026-12-08), 없을 때만 여기서   // 포장(용량)도 검색(2026-11-28)
       // 함유량 % 검색(사용자 지시 2026-12-11): '80%'(정수) = 함유량 정수 부분이 같은 상품(99.80% -> 99), 없으면 ±5%p(75~85%, 가까운 순) /
-      // '99.8%'(소수) = 같은 값만(99.8 = 99.80, 없으면 0건). 범위 '35~38%'는 범위 안이면 맞음, '≥99.5%'·'99+%'·'>99%'는 적힌 숫자. % 아닌 함유량(0.1N 등)·빈칸은 빠짐
+      // '99.8%'(소수) = 같은 값만(99.8 = 99.80, 없으면 0건). 범위 '35~38%'는 범위 안이면 맞음, '≥99.5%'·'99+%'·'>99%'는 적힌 숫자. % 아닌 함유량은 정확히 환산된 값(칸 24 cv, '1,000ppm (0.1%)')이 있으면 그 %로 찾고(사용자 지시 2026-12-22), 없으면(5N 등·빈칸) 빠짐
       var PCTW = Q.split(/\s+/).filter(function (w) { return /^\d+(\.\d+)?%$/.test(w); });
       var PCTQ = PCTW.map(function (w) { var v = w.slice(0, -1); return { v: parseFloat(v), dec: v.indexOf('.') >= 0 }; }), PCTNEAR = false;
       function pctOf(c) {
@@ -58,12 +58,12 @@
         m = c.match(/(\d+(?:\.\d+)?)\s*\+?\s*%/); return m ? [parseFloat(m[1]), parseFloat(m[1])] : null;
       }
       function pctHit(it, q, near) {
-        var r = pctOf(it.content); if (!r) return false;
+        var r = pctOf(it.cv || it.content); if (!r) return false;
         if (q.dec) return !near && r[0] - 1e-9 <= q.v && q.v <= r[1] + 1e-9;
         var lo = Math.floor(r[0]), hi = Math.floor(r[1]);
         return near ? hi >= q.v - 5 && lo <= q.v + 5 : lo <= q.v && q.v <= hi;
       }
-      function pctDist(it) { var r = pctOf(it.content) || [0, 0], lo = Math.floor(r[0]), hi = Math.floor(r[1]), d = 0; PCTQ.forEach(function (q) { d += q.v < lo ? lo - q.v : q.v > hi ? q.v - hi : 0; }); return d; }
+      function pctDist(it) { var r = pctOf(it.cv || it.content) || [0, 0], lo = Math.floor(r[0]), hi = Math.floor(r[1]), d = 0; PCTQ.forEach(function (q) { d += q.v < lo ? lo - q.v : q.v > hi ? q.v - hi : 0; }); return d; }
       var toks = Q.split(/\s+/).filter(function (w) { return PCTW.indexOf(w) < 0; }).map(N).filter(Boolean), ql = N(Q);
       // 숫자만 검색어(사용자 지시 2026-12-11): 다른 숫자의 일부가 아닌 온전한 숫자로만 맞춤(7 = 7·7.0, 3705·17·0.7은 아님, 1000 = 1,000). 하이픈 든 상품코드 꼴(2059-3705)은 지금처럼 글자로. CAS 숫자(877-24-7의 7)는 안 셈(CAS는 따로 검색)
       var NUMQ = Q.split(/\s+/).filter(function (w) { return /^\d+(\.\d+)?$/.test(w); }).map(function (w) { return N(w); });
@@ -246,7 +246,7 @@
         var subN = {}; hits.forEach(function (x) { subN[x.subKey] = (subN[x.subKey] || 0) + 1; });
         var subR = Object.keys(subN).sort(function (a, b) { return subN[b] - subN[a] || (a < b ? -1 : 1); }), subI = {}; subR.forEach(function (k, i) { subI[k] = i; });
         var sup = function (x) { return /^SJ_/.test(x.pk) ? 0 : /^DSP_/.test(x.pk) ? 1 : /^DJ_/.test(x.pk) ? 2 : 3; };
-        var cnt = function (x) { var m = String(x.content || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : -1; };
+        var cnt = function (x) { var v = x.cv && pctOf(x.cv); if (v) return v[0]; var m = String(x.content || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : -1; };
         // 포장 정렬(사용자 결정 2026-12-05, 포장이 함유량보다 먼저): ① 무게 mg·g·kg 와 부피 mL·L 를 같은 크기로 보고(1g = 1mL) 작은 것부터, 크기가 같으면 무게 먼저(500g · 500mL · 1kg · 1L, 사용자 지시 2026-12-13) ② gal ③ 그 밖(3.8L*4ea 같은 묶음 포장·ea 등)은 글자 순
         var PKU = { mg: [0, 0.001, 0], g: [0, 1, 0], kg: [0, 1000, 0], ml: [0, 1, 1], l: [0, 1000, 1], gal: [2, 1, 0] };
         var pkp = function (x) { var m = String(x.packing || '').toLowerCase().replace(/\s/g, '').match(/^(\d+(?:\.\d+)?)(mg|g|kg|ml|l|gal)$/); return m ? [PKU[m[2]][0], +(parseFloat(m[1]) * PKU[m[2]][1]).toFixed(6), PKU[m[2]][2]] : [3, 0, 0]; };
