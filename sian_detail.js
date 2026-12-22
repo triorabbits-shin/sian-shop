@@ -135,17 +135,36 @@ async function openDens(btn) {
   const near = p === null || solid ? null : t.r.reduce((a, r) => Math.abs(r[0] - p) < Math.abs(a - p) ? r[0] : a, t.r[0][0]);
   const w = document.createElement('div'); w.id = 'sian-dens'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '밀도표');
   w.innerHTML = `<style>#sian-dens{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px;font-size:14px;line-height:1.5;color:#1e293b;text-align:left}
-#sian-dens .b{background:#fff;border-radius:14px;max-width:min(960px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#sian-dens .b{position:relative;background:#fff;border-radius:14px;max-width:min(960px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 #sian-dens .h{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:16px}#sian-dens .h small{font-weight:400;color:#64748b;font-size:13px}
-#sian-dens .h button{border:0;background:none;font-size:18px;line-height:1;padding:8px;cursor:pointer;color:#475569}#sian-dens .t{overflow:auto;padding:0 18px}
+#sian-dens .h button{border:0;background:none;font-size:18px;line-height:1;padding:8px;cursor:pointer;color:#475569}#sian-dens .t{overflow:auto;padding:0 18px;flex:1 1 auto;min-height:0}
 #sian-dens table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}#sian-dens th,#sian-dens td{padding:7px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #eef2f7}
 #sian-dens thead th{position:sticky;top:0;background:#fff;z-index:1;border-bottom:1px solid #cbd5e1}#sian-dens th:first-child{position:sticky;left:0;background:#fff;text-align:left}#sian-dens thead th:first-child{z-index:2}
-#sian-dens .n th,#sian-dens .n td{background:#eaf1fe;font-weight:700}#sian-dens .f{padding:12px 18px;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0}</style>
+#sian-dens .n th,#sian-dens .n td{background:#eaf1fe;font-weight:700}#sian-dens .f{padding:12px 18px;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0}
+#sian-dens .rz{position:absolute;z-index:3;touch-action:none}#sian-dens .rz[data-d=e],#sian-dens .rz[data-d=w]{top:14px;bottom:14px;width:7px;cursor:ew-resize}#sian-dens .rz[data-d=n],#sian-dens .rz[data-d=s]{left:14px;right:14px;height:7px;cursor:ns-resize}
+#sian-dens .rz[data-d*=e]{right:0}#sian-dens .rz[data-d*=w]{left:0}#sian-dens .rz[data-d*=n]{top:0}#sian-dens .rz[data-d*=s]{bottom:0}#sian-dens .rz.c{width:18px;height:18px}
+#sian-dens .rz[data-d=se],#sian-dens .rz[data-d=nw]{cursor:nwse-resize}#sian-dens .rz[data-d=ne],#sian-dens .rz[data-d=sw]{cursor:nesw-resize}
+#sian-dens .rz[data-d=se]{background:linear-gradient(135deg,transparent 50%,#94a3b8 50% 56%,transparent 56% 68%,#94a3b8 68% 74%,transparent 74%)}#sian-dens .rz[data-d=ne]{width:9px;height:9px}@media (pointer:coarse){#sian-dens .rz{display:none}}</style>
 <div class="b"><div class="h"><span>${esc(t.ko)} 물 용액 밀도표 <small>g/cm³</small></span><button type="button" aria-label="닫기">✕</button></div>
 <div class="t" tabindex="0"><table><thead><tr><th>농도(질량 %)</th>${t.t.map(x => `<th>${x}℃</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr${r[0] === near ? ' class="n"' : ''}><th>${r[0]}%</th>${t.t.map((_, i) => `<td>${r[i + 1] ? r[i + 1].toFixed(4) : '-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-<div class="f">${near === null ? '' : `파란 줄: 이 상품 농도(${p}%)와 가장 가까운 농도<br>`}순수한 물 용액의 문헌 값이며, 실제 제품은 조금 다를 수 있습니다. 출처: ${DSRC[t.s]}</div></div>`;
+<div class="f">${near === null ? '' : `파란 줄: 이 상품 농도(${p}%)와 가장 가까운 농도<br>`}순수한 물 용액의 문헌 값이며, 실제 제품은 조금 다를 수 있습니다. 출처: ${DSRC[t.s]}</div>${['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'].map(d => `<i class="rz${d[1] ? ' c' : ''}" data-d="${d}"></i>`).join('')}</div>`;
   const was = document.activeElement, key = e => { if (e.key === 'Escape') close(); }, close = () => { w.remove(); document.removeEventListener('keydown', key); if (was && was.focus) was.focus(); };
-  w.addEventListener('click', e => { if (e.target === w || e.target.closest('.h button')) close(); });
+  // 네 변·모서리를 끌어 크기 조절(사용자 지시 2026-12-22). 끌고 난 직후의 click은 바깥을 누른 것으로 보지 않음
+  const box = w.querySelector('.b'); let dragged = 0;
+  w.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.rz'); if (!h || e.button) return;
+    e.preventDefault(); h.setPointerCapture(e.pointerId);
+    const d = h.dataset.d, r = box.getBoundingClientRect(), x = e.clientX, y = e.clientY, lim = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+    const mv = ev => {
+      let L = r.left, T = r.top, R = r.right, B = r.bottom; const dx = ev.clientX - x, dy = ev.clientY - y;
+      if (d.includes('e')) R = lim(R + dx, L + 300, innerWidth - 4); if (d.includes('w')) L = lim(L + dx, 4, R - 300);
+      if (d.includes('s')) B = lim(B + dy, T + 220, innerHeight - 4); if (d.includes('n')) T = lim(T + dy, 4, B - 220);
+      Object.assign(box.style, { position: 'fixed', left: L + 'px', top: T + 'px', width: R - L + 'px', height: B - T + 'px', maxWidth: 'none', maxHeight: 'none' });
+    };
+    const up = () => { dragged = Date.now(); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  });
+  w.addEventListener('click', e => { if (Date.now() - dragged < 300) return; if (e.target === w || e.target.closest('.h button')) close(); });
   document.addEventListener('keydown', key); document.body.appendChild(w); w.querySelector('.h button').focus();
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dbtn'); if (b) openDens(b); });

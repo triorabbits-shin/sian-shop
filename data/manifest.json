@@ -350,13 +350,13 @@
   "product/SJ_18.json": "39f6f3e862f8",
   "product/SJ_19.json": "3660c30b520b",
   "product/SJ_20.json": "4bfd2a5ce5c4",
-  "product/SJ_21.json": "d2b3ec12f493",
+  "product/SJ_21.json": "26c3b96290b8",
   "product/SJ_22.json": "fcdae10d828a",
   "product/SJ_23.json": "8f80a67346bf",
   "product/SJ_24.json": "19101f20163c",
   "product/SJ_25.json": "5b2de7ce92d1",
   "product/SJ_26.json": "f410184da5d7",
-  "product/SJ_27.json": "3f0b80e8edae",
+  "product/SJ_27.json": "e81ccb5c6e0d",
   "product/SJ_28.json": "fda4ae9637c5",
   "product/SJ_29.json": "dd7961e740fe",
   "product/SJ_30.json": "be13ad2ba921",
@@ -376,7 +376,7 @@
   "product/SJ_44.json": "85d6bccff0fe",
   "product/SJ_45.json": "eaeb4cdaacc7",
   "product/SJ_46.json": "58316d747fd7",
-  "product/SJ_47.json": "02de49990e54",
+  "product/SJ_47.json": "ddf0adff9d12",
   "product/SJ_48.json": "a26629f66279",
   "product/SJ_49.json": "7b23b8193a0e",
   "product/SJ_50.json": "7c010152c9c1",
@@ -395,7 +395,7 @@
   "product/SJ_63.json": "423c83ba546b",
   "search/DJ.json": "0a6289d6a4a4",
   "search/DSP.json": "6b425055ad85",
-  "search/SJ.json": "b7e56293f561",
+  "search/SJ.json": "5ee64b8ca16a",
   "substance/0.json": "ba018ad41f27",
   "substance/1.json": "a8de57f75f1d",
   "substance/2.json": "0b7b3a01f830",
@@ -414,6 +414,6 @@
   },
   "substance": 8
  },
- "updated": "2026-12-22 16:43:03",
- "version": "25f4841bb0ce"
+ "updated": "2026-12-22 16:45:27",
+ "version": "52b1533ffe46"
 }
