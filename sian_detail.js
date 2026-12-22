@@ -124,23 +124,52 @@ function hazardBar() {
 }
 
 // 물성·특성 (2026-11-23): 상품 기본 정보 + MSDS 물성 + 이명(동의어)을 한 섹션에
+// 밀도표 팝업: 물 용액의 농도별·온도별 밀도(content_pct.tables_json -> data/density.json)
+const DSRC = { P: "International Critical Tables (Perry's Chemical Engineers' Handbook 수록)", E: 'The Engineering ToolBox' };
+async function openDens(btn) {
+  let t;
+  try { t = (await getJSON('density.json'))[D.dt]; } catch (e) { t = null; }
+  if (!t) { btn.textContent = '불러오지 못함'; return; }
+  document.getElementById('sian-dens')?.remove();
+  const pm = /([\d.]+)%\)/.exec(D.content_v || '') || /^\D{0,2}([\d.]+)\s*%$/.exec(D.content || ''), p = pm ? +pm[1] : null, solid = !D.dens && !/\(/.test(D.content_v || '');
+  const near = p === null || solid ? null : t.r.reduce((a, r) => Math.abs(r[0] - p) < Math.abs(a - p) ? r[0] : a, t.r[0][0]);
+  const w = document.createElement('div'); w.id = 'sian-dens'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '밀도표');
+  w.innerHTML = `<style>#sian-dens{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px;font-size:14px;line-height:1.5;color:#1e293b;text-align:left}
+#sian-dens .b{background:#fff;border-radius:14px;max-width:min(860px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#sian-dens .h{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:16px}#sian-dens .h small{font-weight:400;color:#64748b;font-size:13px}
+#sian-dens .h button{border:0;background:none;font-size:18px;line-height:1;padding:8px;cursor:pointer;color:#475569}#sian-dens .t{overflow:auto;padding:0 18px}
+#sian-dens table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}#sian-dens th,#sian-dens td{padding:7px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #eef2f7}
+#sian-dens thead th{position:sticky;top:0;background:#fff;z-index:1;border-bottom:1px solid #cbd5e1}#sian-dens th:first-child{position:sticky;left:0;background:#fff;text-align:left}#sian-dens thead th:first-child{z-index:2}
+#sian-dens .n th,#sian-dens .n td{background:#eaf1fe;font-weight:700}#sian-dens .f{padding:12px 18px;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0}</style>
+<div class="b"><div class="h"><span>${esc(t.ko)} 물 용액 밀도표 <small>g/cm³</small></span><button type="button" aria-label="닫기">✕</button></div>
+<div class="t" tabindex="0"><table><thead><tr><th>농도(질량 %)</th>${t.t.map(x => `<th>${x}℃</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr${r[0] === near ? ' class="n"' : ''}><th>${r[0]}%</th>${t.t.map((_, i) => `<td>${r[i + 1] ? r[i + 1].toFixed(4) : '-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<div class="f">${near === null ? '' : `파란 줄: 이 상품 농도(${p}%)와 가장 가까운 농도<br>`}순수한 물 용액의 문헌 값이며, 실제 제품은 조금 다를 수 있습니다. 출처: ${DSRC[t.s]}</div></div>`;
+  const was = document.activeElement, key = e => { if (e.key === 'Escape') close(); }, close = () => { w.remove(); document.removeEventListener('keydown', key); if (was && was.focus) was.focus(); };
+  w.addEventListener('click', e => { if (e.target === w || e.target.closest('.h button')) close(); });
+  document.addEventListener('keydown', key); document.body.appendChild(w); w.querySelector('.h button').focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dbtn'); if (b) openDens(b); });
+
 function propsBox(n, p) {
   const m = M || {};
   const tile = ([k, v, cls]) => `<div class="${cls || ''}"><div class="k">${k}</div><div class="v">${v ? esc(v) : '<span class="res-n">-</span>'}</div></div>`;
   const basic = [['CAS No.', D.cas], ['자체코드', CODE], ['제조사', D.maker], ['등급', D.grade], ['포장', D.packing], ['함유량', D.content_v || D.content]];   // 재고·상품가·배송안내는 물성과 관계없어 뺌(2026-11-23)
-  const phys = [['성상', m['성상']], ['색상', m['색상']], ['냄새', m['냄새']], ['비중', m['비중']], ['녹는점', m['녹는점']], ['끓는점', m['끓는점']], ['인화점', m['인화점']], ['pH', m['ph']]];
+  const phys = [['성상', m['성상']], ['색상', m['색상']], ['냄새', m['냄새']], null, ['녹는점', m['녹는점']], ['끓는점', m['끓는점']], ['인화점', m['인화점']], ['pH', m['ph']]];
   // 중요 물성 8개 추가(사용자 지시 2026-12-12): 기본 8개도 같이 값이 있을 때만 보임('자료없음' 숨김). 분자식·분자량은 MSDS에 없으면 공단 자료
   const kc = (SUB && SUB.keco) || {}, has = v => v && /[0-9A-Za-z가-힣]/.test(v) && !/^(자료\s*없음|해당\s*없음|확인\s*불가|없음|N\/?A)/i.test(v.trim());
   // 분자식·구조식 그림을 한 칸에(사용자 지시 2026-12-12). 정확한 것만: pubchem_check.py가 확정한 SUB.pc = {f, cid}
   const pc = (SUB && SUB.pc) || {}, sub = f => esc(f).replace(/([A-Za-z)\]])(\d+(?:\.\d+)?)/g, '$1<sub>$2</sub>');
   const mw = /^\s*(\d+(?:\.\d+)?)\s*(?:g\/mol)?\s*$/.exec(m['분자량'] || ''), cid = pc.cid && !(mw && pc.mw && Math.abs(mw[1] - pc.mw) > Math.max(.06, pc.mw * .0015)) ? pc.cid : 0;   // 이 상품 MSDS 분자량이 그림과 다르면 그림을 뺌(모두 일치하는 것만)
   const fTile = pc.f ? `<div class="pf${cid ? ' im' : ''}"><div class="k">분자식</div><div class="v">${sub(pc.f)}</div>${cid ? `<img src="${BASE}struct/${cid}.svg" alt="${esc(pc.f)} 구조식" loading="lazy" onerror="this.remove()">` : ''}</div>` : '';
+  // 비중이 MSDS에 없으면 농도로 구한 용액 밀도, 밀도표가 있는 물질이면 작은 '밀도표' 단추(사용자 지시 2026-12-22)
+  const sg = has(m['비중']), dv = sg ? esc(m['비중']) : D.dens ? `${esc(D.dens)}<small class="dsrc">밀도표로 계산</small>` : '';
+  const dTile = dv || D.dt ? `<div><div class="k">${sg ? '비중' : '밀도'}${D.dt ? '<button type="button" class="dbtn">밀도표</button>' : ''}</div><div class="v">${dv || '물 용액 밀도표 참고'}</div></div>` : '';
   phys.push(...[['분자량', has(m['분자량']) ? m['분자량'] : kc.mw], ['용해도', m['용해도']], ['증기압', m['증기압']], ['증기밀도', m['증기밀도']], ['자연발화온도', m['자연발화온도']], ['폭발한계(상한/하한)', m['폭발']], ['점도', m['점도']]]);
   const syn = n[1] ? n[1].split(' | ') : [];
   return `<section class="card box props"><h2>물성·특성</h2>
    <div class="ptiles">${basic.map(tile).join('')}</div>
    <div class="psub">물리·화학적 특성 <small>${M ? 'MSDS 9번' : 'MSDS 없음'}${has(kc.formula) || has(kc.mw) ? ' · 한국환경공단' : ''}</small></div>
-   <div class="ptiles phys2">${[...phys.slice(0, 3).filter(x => has(x[1])).map(tile), fTile, ...phys.slice(3).filter(x => has(x[1])).map(tile)].join('')}</div>
+   <div class="ptiles phys2">${[...phys.slice(0, 3).filter(x => has(x[1])).map(tile), fTile, dTile, ...phys.slice(4).filter(x => has(x[1])).map(tile)].join('')}</div>
    <div class="psub">이명(동의어)${n[2] & 2 ? '<span class="sug">제안 동의어</span>' : ''}${src(n[2] & 2 ? '상품명작업/(제안)노출동의어' : '상품명작업/노출동의어')}</div>
    <div class="syntags">${syn.length ? syn.map(s => `<span>${esc(s)}</span>`).join('') : '<span class="res-n">-</span>'}</div></section>`;
 }
@@ -233,7 +262,7 @@ function draw() {
 (async () => {
   try {
     MANIFEST = await getJSON('manifest.json', true);
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'sian_detail.css?v=8d43f0221e'; document.head.appendChild(css);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'sian_detail.css?v=85358cea19'; document.head.appendChild(css);
     const pre = prefixOf(CODE), n = MANIFEST.shards.product[pre];
     if (!n) { ROOT.textContent = ''; return; }
     const prod = await getJSON(`product/${pre}_${String(shard(CODE, n)).padStart(2, '0')}.json`);

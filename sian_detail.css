@@ -69,6 +69,9 @@
 #sian-detail .ptiles .v{font-weight:700;margin-top:1px}
 #sian-detail .ptiles.phys2{grid-template-columns:repeat(4,1fr)}
 #sian-detail .ptiles.phys2 .v{font-weight:600}
+#sian-detail .ptiles .dbtn{margin-left:6px;padding:1px 7px;border:1px solid #c7d2e3;border-radius:999px;background:#fff;color:#1d4ed8;font-size:11px;line-height:1.5;cursor:pointer}
+#sian-detail .ptiles .dbtn:hover{background:#eaf1fe}
+#sian-detail .ptiles .dsrc{display:block;font-size:11px;font-weight:400;color:var(--sub)}
 #sian-detail .psub{font-size:13px;font-weight:800;color:var(--navy);margin:16px 0 8px}
 #sian-detail .psub small{font-weight:400;color:var(--sub);margin-left:4px}
 #sian-detail .syntags{display:flex;flex-wrap:wrap;gap:6px}
