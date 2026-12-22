@@ -824,6 +824,13 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 #sian-osum #btn_payment:not(.s-locked) *{color:#fff!important}
 /* 현금영수증·세금계산서 둘 중 하나 신청 뒤 다른 쪽 단추(2026-12-21) */
 .s-dis{opacity:.4;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}.s-pnote{display:inline-block;margin:0 6px;color:#64748b;font-size:13px}
+/* 주문완료 입금 표(2026-12-22) */
+.s-todo .s-dep{display:grid;grid-template-columns:110px minmax(0,1fr);max-width:560px;margin:8px 0 10px;background:#fff;border-top:2px solid var(--s-navy)}
+.s-todo .s-dep>i,.s-todo .s-dep>b{all:unset;box-sizing:border-box;display:flex;align-items:center;min-height:38px;padding:7px 12px;border-bottom:1px solid #dde3ea;font-size:15px;line-height:1.5;color:#222}
+.s-todo .s-dep>i{background:#f3f6fb;color:#4a5566;font-weight:700}
+.s-todo .s-dep>b.m{font-size:19px;font-weight:800;color:var(--s-red)}.s-todo .s-dep>b.k{font-weight:800}
+.s-todo .s-tl,.s-todo .s-tl>span{display:block;line-height:1.7;word-break:keep-all}
+@media (max-width:600px){.s-todo .s-dep{grid-template-columns:92px minmax(0,1fr)}.s-todo .s-dep>i,.s-todo .s-dep>b{padding:7px 9px;font-size:14px}}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
