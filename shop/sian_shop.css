@@ -511,8 +511,8 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-pk label small{font-size:12px;color:var(--s-sub)}
 .s-pk label input{accent-color:var(--s-navy);align-self:flex-start}
 .s-pk label.on{border-color:var(--s-navy);background:#eef4ff;box-shadow:inset 0 0 0 1px var(--s-navy)}
-.s-postlogin{background:#fff5f5;border:1px solid #f3c9c9;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:13px}
-.s-postlogin a{color:var(--s-blue);font-weight:800;margin-left:4px}
+.s-pdt .receiptWrap{display:none!important}/* 주문서 현금영수증 신청 칸(2026-12-22) */
+#mCafe24Order .s-auth[hidden]{display:none!important}
 .s-consent{display:block;margin:10px 0;font-size:12px;color:#4a5566;line-height:1.6}
 .s-consent b{color:var(--s-navy)}
 .s-pinfo{background:#f3f7ff;border:1px solid #cfdcf2;border-radius:10px;padding:10px 14px;font-size:13px;color:#3a4656}
