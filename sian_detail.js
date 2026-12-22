@@ -54,8 +54,12 @@ function judgeBox(n) {
   const isPct = /\d/.test(D.content || '') && !/mol|ppm|mg|\d\s*[MN](?![A-Za-z])/i.test(D.content);
   const cv = isPct ? null : J.map(j => String(j.jd_why || '').match(/^([\d.]+) [≥<>≤] [\d.]+ \((.+)\)$/)).filter(Boolean)[0];
   const pure = !isPct && J.some(j => /순수 물질/.test(j.jd_why || ''));
-  const c = isPct ? num(D.content) : cv ? parseFloat(cv[1]) : null;
-  const mine = isPct ? D.content : cv ? `판정 계산값 약 ${cv[1]}% (${cv[2]})` : pure ? '순수 물질로 봄(함량 표기 없음)' : (D.content || '함량 미표시');
+  // 묽은 용액의 정확한 환산값('0.1mol/L (약 0.36%)', content_pct.py)이면 기준과 비교해 보여 줌. ppm은 금속 농도라 CAS 물질(바탕 산일 수 있음)과 비교하지 않음(2026-12-22)
+  const ev = isPct ? null : String(D.content_v || '').match(/\(약 ([\d.]+)%\)$/), ep = ev ? parseFloat(ev[1]) : null;
+  const below = j => ep != null && j.jd_res === '확인필요' && (j.jd_disp === '유해화학물질' || j.jd_disp === '판매금지') && parseFloat(j.jd_pct) > 0 && ep < parseFloat(j.jd_pct) * .95;
+  const c = isPct ? num(D.content) : cv ? parseFloat(cv[1]) : ep;
+  const RES = j => below(j) ? '미해당' : j.jd_res;
+  const mine = isPct ? D.content : cv ? `판정 계산값 약 ${cv[1]}% (${cv[2]})` : pure ? '순수 물질로 봄(함량 표기 없음)' : (D.content_v || D.content || '함량 표기 없음');
   const hit = J.filter(j => j.jd_res === '해당' || j.jd_res === '시행예정');
   const nHz = hit.filter(j => j.jd_disp === '유해화학물질').length, ban = hit.some(j => j.jd_disp === '판매금지');
   const LO = -2, HI = 2, pos = v => Math.min(100, Math.max(0, (Math.log10(Math.max(v, 0.01)) - LO) / (HI - LO) * 100));   // 0.01% ~ 100%
@@ -75,15 +79,15 @@ function judgeBox(n) {
   const item = j => {
     const on = j.jd_res === '해당' || j.jd_res === '시행예정';
     const why = j.jd_pct !== '' && j.jd_pct != null ? `함량기준 ${esc(j.jd_pct)}% 이상 → 이 상품 ${esc(mine)}` : esc(j.jd_crit || j.jd_why || '');
-    return `<div class="jitem ${on ? 'on' : 'off'}"><div class="h"><b>${esc(j.jd_kind || j.jd_cls)}</b><span class="r">${on ? '● ' : ''}${esc(j.jd_res)}</span>
+    return `<div class="jitem ${on ? 'on' : 'off'}"><div class="h"><b>${esc(j.jd_kind || j.jd_cls)}</b><span class="r">${on ? '● ' : ''}${esc(RES(j))}</span>
       ${j.jd_unq ? `<small>${esc(j.jd_unq)}</small>` : ''}</div><div class="d">${why}${j.jd_eff ? ` (시행 ${esc(j.jd_eff)})` : ''}</div></div>`;
   };
   const anns = [...new Set(J.map(j => j.jd_ann).filter(Boolean))];
   return `<section class="card box jbox"><div class="jt">${esc(n[0])}</div>
-   <div class="js">CAS ${esc(D.cas || '-')} · 상품 함량 ${esc(D.content_v || D.content || '미표시')}</div>
+   <div class="js">CAS ${esc(D.cas || '-')} · 상품 함량 ${esc(D.content_v || D.content || '표기 없음')}</div>
    <div class="jchips"><span class="${nHz ? 'y' : ''}">유해화학물질 ${nHz ? `<b>${nHz}</b>` : '해당 없음'}</span><span class="${ban ? 'y' : ''}">금지물질 ${ban ? '<b>해당</b>' : '해당 없음'}</span></div>
    ${meter}
-   <div class="jlist">${[...J].sort((a, b) => (order[a.jd_res] ?? 9) - (order[b.jd_res] ?? 9)).map(item).join('')}</div>
+   <div class="jlist">${[...J].sort((a, b) => (order[RES(a)] ?? 9) - (order[RES(b)] ?? 9)).map(item).join('')}</div>
    <div class="note">미터: 빨간 선 = 법정 기준, ● = 이 상품 함량, 분홍 = 해당 구간(로그 눈금)${anns.length ? ' · ' + anns.map(esc).join(' · ') : ''} ${src('결과엑셀/유해물질판정상세')}</div>
    <div class="note">${ws('문구')}최종 구매 전 최신 고시·MSDS를 다시 확인합니다.</div></section>`;
 }
