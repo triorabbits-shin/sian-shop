@@ -215,7 +215,7 @@
           var need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1], ['등록증', 1]] : []);
           if (infoEl()) need.forEach(function (n) { if (n[1] && !hasLine(n[0])) { if (n[0] === '구매목적') msgLine('구매목적', ST.purpose + ' (고지 확인)'); if (!hasLine(n[0])) failNote(n[0] + ' 기록 실패'); } });
         } catch (x) { console.error('sian order', x); }
-        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, biz: ST.bizv || null, hz: ST.hz, t: Date.now() }));
+        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, nm: ST.member ? '' : ((document.getElementById('rname') || {}).value || '').trim(), biz: ST.bizv || null, hz: ST.hz, t: Date.now() }));
           sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when, up: !!(document.getElementById('s-auth') || {}).sianUp })); } catch (x) { }
       }, true);
     }
@@ -399,6 +399,29 @@
     box.addEventListener('sian-bizup', function (e) { box.sianUp = (e && e.detail) || true; sync(); });   // 올리기 성공하면 '지금 제출' 완료
   }
 
+  /* 비회원 주문조회(2026-12-22 사용자 지시: 로그인창 없이 주문내역): 카페24는 비회원에게 주문번호만으로 내역을 열지 않음(비밀번호 확인 필수, 12-22 확인).
+     -> 카페24 비회원 조회 화면(member_passport_order.html, 같은 도메인)을 작은 창에 열고 주문자명·주문번호를 채움. 손님은 비밀번호만 넣음(비밀번호는 우리가 읽거나 저장하지 않음). 통과하면 주문내역으로 */
+  function guestOrder(no, nm) {
+    var P = window.SIAN.P, w = document.createElement('div'); w.id = 'sian-guest'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '비회원 주문조회');
+    w.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,39,71,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    w.innerHTML = '<div style="position:relative;width:460px;max-width:100%;height:520px;max-height:100%;background:#fff;border-radius:14px;overflow:hidden"><button type="button" aria-label="닫기" style="position:absolute;right:8px;top:8px;z-index:2;width:40px;height:40px;border:0;background:none;font-size:24px;line-height:1;color:#0f2747;cursor:pointer">×</button><iframe title="비회원 주문조회" style="width:100%;height:100%;border:0"></iframe></div>';
+    var f = w.querySelector('iframe'), close = function () { w.remove(); document.removeEventListener('keydown', key); }, key = function (e) { if (e.key === 'Escape') close(); };
+    w.querySelector('button').onclick = close; w.onclick = function (e) { if (e.target === w) close(); }; document.addEventListener('keydown', key);
+    f.onload = function () {
+      var d, u; try { d = f.contentDocument; u = f.contentWindow.location; } catch (e) { location.href = P + '/myshop/order/list.html'; return; }
+      if (!u || u.href === 'about:blank') return;
+      if (!/member_passport_order/.test(u.pathname)) { location.href = /\/(protected|member)\//.test(u.pathname) ? u.href : P + '/myshop/order/list.html'; return; }   // 통과 -> 주문내역, '로그인으로 돌아가기' -> 로그인
+      var st = d.createElement('style'); st.textContent = '#ecpp_back,#ecpp_home{display:none!important}'; d.head.appendChild(st);
+      var a = d.getElementById('order_name'), b = d.getElementById('order_id'), c = d.getElementById('order_password'), typed = false;
+      [a, b].forEach(function (x) { if (x) x.addEventListener('keydown', function () { typed = true; }); });
+      var fill = function () { if (typed) return; [[a, nm], [b, no]].forEach(function (x) { if (x[0] && x[1] && x[0].value !== x[1]) { x[0].value = x[1]; x[0].dispatchEvent(new Event('input', { bubbles: true })); x[0].dispatchEvent(new Event('change', { bubbles: true })); } }); };
+      fill(); setTimeout(fill, 400); setTimeout(fill, 1200);   // 브라우저 자동 채움이 주문번호 칸에 로그인 아이디를 넣는 것을 되돌림
+      if (c) c.focus();
+    };
+    f.src = P + '/protected/member_passport_order.html?noMemberOrder=T&returnUrl=' + encodeURIComponent('/myshop/order/list.html');
+    document.body.appendChild(w);
+  }
+
   /* 주문 완료: 단계 03 + 후불·사업자등록증 안내 */
   function orderResult() {
     var S = window.SIAN, esc = S.esc;
@@ -430,7 +453,7 @@
     var gno = (String(no || '').match(/^\d{8}-\d+$/) || [''])[0], gn = document.querySelector('#mCafe24Order .prdName, #frm_order_result .prdName'), ga = tx.match(/상품구매금액\s*[:：]\s*([\d,]+)\s*원/), gq = tx.match(/수량\s*[:：]\s*(\d+)\s*개/),
       gp = [gn ? gn.textContent.replace(/\s+/g, ' ').trim() : '주문한 상품', ga ? ga[1] + '원' + (gq ? ' (' + gq[1] + '개)' : '') : ''];
     if (L.auth === 'later' && L.when !== 'now') todo.push(['사업자등록증 제출', '<figure class="s-guide s-gmw"><div class="s-gm" role="img" aria-label="주문내역 화면 예시: 사업자등록증 제출하기 단추"><div class="s-gm-h"><div class="s-gm-t"><div class="s-gm-st">' + (wait || post || psys ? '입금전' : '상품준비중') + '</div><div class="s-gm-dt">' + (gno ? gno.replace(/^(\d{4})(\d\d)(\d\d)-.*$/, '$1-$2-$3') : '주문일') + '</div><div class="s-gm-no">(' + (gno || '주문번호') + ')</div><div class="s-gm-more">상세보기 ›</div></div><div class="s-gm-b"><div class="s-gm-r">사업자등록증 제출하기</div><div>견적서 PDF</div><div>거래명세서 PDF</div></div></div><div class="s-gm-p"><img src="' + S.U('shop/guide_bottle.jpg') + '" alt=""><div><div class="s-gm-nm">' + esc(gp[0]) + '</div><div class="s-gm-pr">' + esc(gp[1]) + '</div></div></div><div class="s-gm-k">주문내역 페이지</div></div></figure>사업자등록증(고유번호증)을 확인한 뒤 출고합니다.<small>' + '<b>주문내역</b> 페이지' + (L.member ? '' : '(주문번호 · 비회원 주문 비밀번호)') + '에서 <b>사업자등록증 제출하기</b> 버튼을 눌러 올려 주세요.</small>' +
-      '<a class="s-bizgo" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역으로 가기' : '사업자등록증 제출하러 가기') + '</a>' +
+      '<a class="s-bizgo s-golist" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역으로 가기' : '사업자등록증 제출하러 가기') + '</a>' +
       '']);   // 2026-12-21 그림은 글 앞에 두고 오른쪽 띄움(캡션 없음, 사용자 지시). 그 전: 단추는 비회원도 주문조회(list)로. 그림 = 제출 단추 주황 테두리 + 빈 곳에 남색 타원 '주문조회 페이지'(사용자 지시, 시안 E2)   // 주문완료에서 바로 올리지 않고 주문내역에서 제출하도록 안내 + 실제 화면 그림(2026-12-19 사용자 지시)
     if (post) todo.push(['출고 후 ' + PERIOD + '일 안에 입금', dep('상품을 받은 뒤 출고일로부터 ' + PERIOD + '일 안') + ln(['입금자명과 금액이 위와 똑같아야 입금이 자동으로 확인됩니다.', '배송지에 적은 휴대폰(문자)과 이메일로도 안내를 보냅니다.', RC])]);
     var info = L.t ? [['결제수단', (PAYS[pk] || [''])[0]], ['주문 목적', esc(L.purpose || '')]].concat(L.auth ? [['본인인증(성인)', L.adult ? '완료 ' + stamp(L.adult) : ''], ['사업자등록증', L.when === 'now' ? '보냄 — 확인 뒤 출고' : '아직 안 보냄']] : []) : [];
@@ -438,8 +461,9 @@
       '<ol>' + step.map(function (x) { return '<li class="' + x[1] + '">' + x[0] + '</li>'; }).join('') + '</ol>' +
       (todo.length ? '<div class="s-todo"><b>주문을 마치려면 해 주실 일 ' + todo.length + '가지</b>' + todo.map(function (x, i) { return '<div class="s-td"><i>' + (i + 1) + '</i><div><strong>' + x[0] + '</strong><span>' + x[1] + '</span></div></div>'; }).join('') + '</div>' : '') +
       (info.length ? '<dl class="s-oinfo"><dt class="s-oih">주문 정보</dt>' + info.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' : '') +
-      '<p><a href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문내역') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
+      '<p><a class="s-golist" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문내역') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
     h0.innerHTML = html; h0.querySelector('.s-odone').innerHTML = done;
+    if (L.t && !L.member && no) [].forEach.call(h0.querySelectorAll('.s-golist'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); guestOrder(no, L.nm || ''); }); });
     // 등록증 안내 예시(2026-12-21): 주문조회 카드를 600px 폭 HTML로 그리고 칸 폭에 맞춰 zoom(그림보다 글자가 또렷함, 사용자 지시)
     var gfit = function () { [].forEach.call(h0.querySelectorAll('.s-gm'), function (g) { var w = g.parentNode.clientWidth; if (w) g.style.zoom = Math.min(1, w / 600); }); };   // 화면에 붙기 전에는 폭이 0이라 줄지 않고 상자 밖으로 넘침 -> 붙인 뒤 부름(2026-12-22)
     window.addEventListener('resize', gfit);
