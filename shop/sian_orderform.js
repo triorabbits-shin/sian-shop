@@ -6,11 +6,11 @@
    - 결제 실패·취소로 돌아오면(30분 안, 같은 상품) 적은 내용을 되살리고 안내 줄을 보임
    - 후불결제 (2026-12-22 사용자 지시: 비회원도 가능, 사업자만. 본인인증(성인) + 사업자등록증을 결제수단 아래에서 받고, 유해화학물질 때문에 위에서 받는 주문이면 위에서 한 번만. 무통장 입금만, 새로 받는 것은 입금은행·입금자명뿐: 기관명 = 등록증 칸 상호, 담당자·전화·메일 = 배송지 받는사람·휴대전화·이메일, 후불만 이메일 필수. 출고 후 30일 안 입금)
    - 현금영수증은 주문서에서 신청받지 않음(2026-12-22 사용자 지시): 카페24 칸은 숨기고 '신청안함'으로 보냄, 배송완료 후 주문내역에서 신청한다는 안내만
-   - 유해화학물질·환각물질(2026-12-10 사용자 지시로 같게): 사업자만 구매, 주문서에서 본인인증(성인) + 사업자등록증 제출을 둘 다 해야 결제(2026-12-12 사용자 지시) -> 등록증 확인 전 출고 안 함. 담기는 목록에서 바로
+   - 유해화학물질(유해물질 판정 기준만, 환각물질 따로 보지 않음 2026-12-22 사용자 지시): 사업자만 구매, 주문서에서 본인인증(성인) + 사업자등록증 제출을 둘 다 해야 결제(2026-12-12 사용자 지시) -> 등록증 확인 전 출고 안 함. 담기는 목록에서 바로
    - 결과는 주문서 추가항목 구매목적 | 본인인증(성인) | 사업자 | 사업자등록증 칸(2026-12-18), 나머지 [결제] [구매정보] [점검]은 주문확인정보 칸 -> 관리자 주문 상세 */
 (function () {
   if (window.SIAN_ORDER) return; window.SIAN_ORDER = 1;
-  var ST = { purpose: '', pay: '', hz: 0, hal: 0, auth: '', adult: 0, biz: '', member: false, post: {} }, PAYLABEL = null;
+  var ST = { purpose: '', pay: '', hz: 0, auth: '', adult: 0, biz: '', member: false, post: {} }, PAYLABEL = null;
   /* 등록증 게시판 글에 넣을 구매 정보(사용자 지시 2026-12-15): 구매자 = 받는사람 칸(주문자와 같음), 연락처 = 휴대전화, 상품 = 주문상품 목록(수량·금액) */
   var bizInfoF = function () {   // authGate()에서 SIAN.bizInfo로 등록(쉘이 SIAN을 새로 만들므로 그 뒤에)
     var g = function (i) { var e = document.getElementById(i); return e ? String(e.value || '').trim() : ''; };
@@ -21,7 +21,7 @@
   var MSGMAX = 255;   // 카페24 주문 메시지 칸 한도(maxlength 255, 2026-12-14 확인). 넘으면 뒤가 잘리므로 결제를 막고 줄이게 함
   var PERIOD = 30;   // 후불 입금 기한(출고일 기준, 사용자 결정 2026-11-25)
 
-  var haz = function () { return !!(ST.hz || ST.hal); }, needBiz = function () { return haz() || ST.pay === 'post'; };   // 본인인증·등록증이 필요한 주문: 유해·환각물질 또는 후불
+  var haz = function () { return !!ST.hz; }, needBiz = function () { return haz() || ST.pay === 'post'; };   // 본인인증·등록증이 필요한 주문: 유해화학물질(유해물질 판정 기준만, 2026-12-22 사용자 지시) 또는 후불
 
   /* 후불 정보(2026-12-22 사용자 지시: 겹치는 칸 없앰): 주문에는 후불 표시만 남기고 기관명·담당자·연락처는 따로 저장하지 않음 -> admin_notify.parse가 사업자 칸·배송지에서 읽음. ST.post는 주문완료 화면 안내에만 씀 */
   var fv = function (i) { var e = document.getElementById(i); return e ? String(e.value || '').trim() : ''; };
@@ -52,18 +52,17 @@
         var box = a.closest('.prdBox, li, tr'); if (!box || box.querySelector('.s-ctag')) return;
         seen[no + '|' + a.closest('li,tr,div').className] = 1;
         var cls = d.cls || '';
-        if (d.hz === 'Y') ST.hz++; if (cls.indexOf('HAL') >= 0) ST.hal++;
+        if (d.hz === 'Y') ST.hz++;
         if (cls.indexOf('LIM') >= 0 && d.lim) lims.push(d.pk + ': ' + d.lim);
         var t = document.createElement('div'); t.className = 's-ctag';
         t.innerHTML = (d.hz === 'Y' ? '<span class="s-tag hz">◆ 유해화학물질</span>' : '<span class="s-tag ok">◇ 일반시약</span>') +
-          (cls.indexOf('HAL') >= 0 ? '<span class="s-tag hal">19세 이상</span>' : '') + (cls.indexOf('LIM') >= 0 ? '<span class="s-tag lim">용도제한</span>' : '') +
+          (cls.indexOf('LIM') >= 0 ? '<span class="s-tag lim">용도제한</span>' : '') +
           '<span>' + esc(d.pk) + '</span>' + (d.cas ? '<span>CAS ' + esc(d.cas) + '</span>' : '') + (d.murl ? '<a href="' + d.murl + '" target="_blank">MSDS</a>' : '');
         (box.querySelector('.description') || box).appendChild(t);
       });
       // 위쪽 안내: 장바구니와 같은 모양(2026-12-14). 주문서에서 할 일만
       var R = [], box = function (k, X) { return X.length ? '<dl class="sc-if ' + k + '">' + X.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
-      if (ST.hz || ST.hal) R.push(['유해화학물질 ' + (ST.hz || ST.hal) + '개', '사업자만 구매 가능합니다. 구매담당자 본인인증(성인)과 사업자등록증(고유번호증)을 확인한 뒤 출고합니다.']);
-      if (ST.hal) R.push(['19세 이상 ' + ST.hal + '개', '19세 미만은 구매할 수 없습니다.']);
+      if (ST.hz) R.push(['유해화학물질 ' + ST.hz + '개', '사업자만 구매 가능합니다. 구매담당자 본인인증(성인)과 사업자등록증(고유번호증)을 확인한 뒤 출고합니다.']);
       if (lims.length) R.push(['용도제한 ' + lims.length + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
       var n = document.createElement('div'); n.innerHTML = box('r', R) + box('b', [['주문 목적', '시험용, 연구용, 검사용 중 하나를 선택해야 결제할 수 있습니다.']]); head.appendChild(n);
       try { goods(I); } catch (e) { console.error('sian order', e); failNote('상품 표시 오류'); }
@@ -84,14 +83,14 @@
     var L = []; areas.forEach(function (a) { [].forEach.call(a.querySelectorAll('.ec-base-prdInfo'), function (b) {
       if (!b.offsetHeight) return; var h = b.querySelector('a[href*="product_no="]'), m = h && h.getAttribute('href').match(/product_no=(\d+)/), d = m && I[m[1]] || null, pr = ((b.querySelector('.proPrice') || {}).innerText || '').match(/[0-9,]+(?=\s*원)/g) || [], q = ((b.querySelector('.info') || {}).innerText || '').match(/수량\s*:\s*([0-9,]+)/);
       var sum = pr.length ? +pr[pr.length - 1].replace(/,/g, '') : 0, qty = q ? +q[1].replace(/,/g, '') : 1, op = b.querySelector('.option'), im = b.querySelector('.thumbnail img'), cls = d && d.cls || '';
-      L.push({ b: b, d: d, href: h ? h.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').trim(), img: im ? im.src : '', opt: op && op.offsetHeight ? op.textContent.trim() : '', qty: qty, sum: sum, was: Math.max(sum, (d && +d.was || 0) * qty), del: b.querySelector('.btnRemove'), k: d ? (d.hz === 'Y' || /HAL|BAN/.test(cls) ? 'hz' : 'ok') : 'etc', hal: /HAL/.test(cls), lim: /LIM/.test(cls) });
+      L.push({ b: b, d: d, href: h ? h.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').trim(), img: im ? im.src : '', opt: op && op.offsetHeight ? op.textContent.trim() : '', qty: qty, sum: sum, was: Math.max(sum, (d && +d.was || 0) * qty), del: b.querySelector('.btnRemove'), k: d ? (d.hz === 'Y' || /BAN/.test(cls) ? 'hz' : 'ok') : 'etc', lim: /LIM/.test(cls) });
     }); });
     ST.L = L;   // 등록증 게시판 글에 쓸 상품 목록(SIAN.bizInfo)
     var base = num($('total_product_base_price_id')), tot = function (X, k) { return X.reduce(function (t, x) { return t + x[k]; }, 0); }; if (!L.length || tot(L, 'sum') !== base) return;
     var K = [['hz', '유해화학물질'], ['ok', '일반시약'], ['etc', '기타 상품']].map(function (g) { return { k: g[0], t: g[1], X: L.filter(function (x) { return x.k === g[0]; }) }; }).filter(function (g) { return g.X.length; });
     var row = function (x) {
       var d = x.d || {}, M = [d.maker, d.pk, d.cas && 'CAS ' + d.cas, d.grade !== '-' && d.grade].filter(Boolean).map(esc); if (d.murl) M.push('<a href="' + esc(d.murl) + '" target="_blank">MSDS</a>'); if (x.opt) M.push(esc(x.opt));
-      return '<li class="sc-i"><a class="sc-im" href="' + esc(x.href) + '" target="_blank">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '') + '</a><div class="sc-n">' + (x.hal || x.lim ? '<p class="sc-t">' + (x.hal ? '<span class="s-tag hal">19세 이상</span>' : '') + (x.lim ? '<span class="s-tag lim">용도제한</span>' : '') + '</p>' : '') +
+      return '<li class="sc-i"><a class="sc-im" href="' + esc(x.href) + '" target="_blank">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '') + '</a><div class="sc-n">' + (x.lim ? '<p class="sc-t"><span class="s-tag lim">용도제한</span></p>' : '') +
         '<a class="sc-nm" href="' + esc(x.href) + '" target="_blank">' + esc(x.name) + '</a><p class="sc-m">' + M.join(' | ') + '</p>' + (x.lim && d.lim ? '<p class="sc-m sc-lim"><b>용도제한</b> ' + esc(d.lim) + '</p>' : '') + '</div><span class="sc-qn">' + x.qty + '개</span>' +
         '<div class="sc-p">' + (x.was > x.sum ? '<span class="sc-was"><del>' + won(x.was) + '</del><em>' + Math.floor((x.was - x.sum) / x.was * 100) + '%</em></span>' : '') + '<b>' + won(x.sum) + '</b>' + (x.qty > 1 ? '<small>개당 ' + won(Math.round(x.sum / x.qty)) + '</small>' : '') + '</div>' +
         '<div class="sc-a">' + (x.del && L.length > 1 ? '<button type="button" data-del="' + L.indexOf(x) + '" title="삭제" aria-label="삭제">×</button>' : '') + '</div></li>';
@@ -216,7 +215,7 @@
           var need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1], ['등록증', 1]] : []);
           if (infoEl()) need.forEach(function (n) { if (n[1] && !hasLine(n[0])) { if (n[0] === '구매목적') msgLine('구매목적', ST.purpose + ' (고지 확인)'); if (!hasLine(n[0])) failNote(n[0] + ' 기록 실패'); } });
         } catch (x) { console.error('sian order', x); }
-        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, biz: ST.bizv || null, hz: ST.hz, hal: ST.hal, t: Date.now() }));
+        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, biz: ST.bizv || null, hz: ST.hz, t: Date.now() }));
           sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when, up: !!(document.getElementById('s-auth') || {}).sianUp })); } catch (x) { }
       }, true);
     }
@@ -352,15 +351,15 @@
     var dnp = box.querySelector('[name=s_pay][value=np]'); if (dnp && payRadio('np') && !ST.pay) { dnp.checked = true; sync(); }   // 기본 = 네이버페이(승인된 경우만)
   }
 
-  /* 유해·환각물질과 후불결제(2026-12-22)는 사업자만 구매(개인 불가), 주문할 때 본인인증(성인) + 사업자등록증 제출(사용자 지시 2026-12-12). 등록증은 지금 또는 주문완료 후(같은 날 변경), 둘 다 채워야 결제가 열림.
+  /* 유해화학물질과 후불결제(2026-12-22)는 사업자만 구매(개인 불가), 주문할 때 본인인증(성인) + 사업자등록증 제출(사용자 지시 2026-12-12). 등록증은 지금 또는 주문완료 후(같은 날 변경), 둘 다 채워야 결제가 열림.
      ① 본인인증: 카페24 성인인증 화면을 작은 창(#sian-auth, sian_shell.js)으로 열고 통과하면 localStorage에 시각이 남음(비회원도 가능, 주문할 때마다)
      ② 사업자등록증: 상호(성명)·사업자번호(2026-12-14)를 적고 제출 시점(지금 | 주문완료 후)을 고름. 문자·카카오톡·메일로 받음(메일은 등록증 파일의 사업자번호와 맞춰 확인, admin_bizdoc.py)
      주문 메시지 줄 이름 [본인인증] 대기 는 admin_notify.py가 읽으므로 그대로 둠 */
   function authGate() {
     window.SIAN.bizInfo = bizInfoF;
     var pay = document.getElementById('btn_payment'); if (!pay || document.getElementById('s-auth')) return;
-    var S = window.SIAN, hal = ST.hal > 0, cnt = ST.hz || ST.hal, post = !haz(), box = document.createElement('div'); box.id = 's-auth'; box.className = 's-auth';
-    box.innerHTML = '<b>사업자 구매 확인 · ' + (post ? '학교/기관 후불결제' : '유해화학물질 ' + cnt + '개' + (hal ? ' (19세 미만 구매 불가 상품 포함)' : '')) + '</b>' +
+    var S = window.SIAN, cnt = ST.hz, post = !haz(), box = document.createElement('div'); box.id = 's-auth'; box.className = 's-auth';
+    box.innerHTML = '<b>사업자 구매 확인 · ' + (post ? '학교/기관 후불결제' : '유해화학물질 ' + cnt + '개') + '</b>' +
       '<span>' + (post ? '학교/기관 후불결제는' : '유해화학물질은') + ' <strong>사업자만</strong> 구매할 수 있습니다(개인 구매 불가). 본인인증(성인)은 지금, 사업자등록증은 지금 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고됩니다.</span>' +
       '<div class="s-gs" data-g="adult"><i>1</i><div><strong>본인인증(성인)</strong><em>구매담당자 본인 명의 휴대폰으로 인증합니다. 19세 미만은 주문할 수 없습니다.</em><div class="s-gr"><button type="button">휴대폰 본인인증</button><em class="s-gn"></em></div></div></div>' +
       '<div class="s-gs" data-g="biz"><i>2</i><div><strong>사업자등록증(고유번호증) 제출</strong><em>상호와 사업자번호를 적고, 사업자등록증 사진 또는 PDF를 올려 주세요(10MB 이하).</em>' +

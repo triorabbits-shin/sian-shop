@@ -43,15 +43,14 @@
       return S.J('shop/family/' + String(crc32(key) % IX.n).padStart(2, '0') + '.json').then(function (F) {
         var fam = F[key] || [], me = fam.filter(function (x) { return x.pk === pk; })[0]; if (!me) return;
         var has = function (x, f) { return (x.cls || '').indexOf(f) >= 0; };
-        var BAN = has(me, 'BAN'), HAL = has(me, 'HAL'), STRICT = BAN;   // 2026-12-10 사용자 지시: 유해·환각물질도 여러 포장 담기, 확인은 결제할 때
+        var BAN = has(me, 'BAN'), STRICT = BAN;   // 2026-12-10 사용자 지시: 유해화학물질도 여러 포장 담기, 확인은 결제할 때
         // 구매 조건 안내 (2026-11-25, 화학물질관리법 제28조의2·제29조의2, 청소년 보호법 제28조)
         var cond = [];
         if (BAN) cond.push('<div class="s-cond hz"><b>판매하지 않는 물질</b>금지물질로 판정되어 판매하지 않습니다(화학물질관리법 제18조제1항).</div>');
         if (me.hz === 'Y') cond.push('<div class="s-cond hz"><b>유해화학물질</b>사업자만 구매할 수 있습니다(개인 구매 불가). 주문할 때 구매담당자가 휴대폰 본인인증(성인)을 하고, 사업자등록증(고유번호증)은 주문할 때 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고됩니다.</div>');
-        if (HAL) cond.push('<div class="s-cond hal"><b>19세 미만 구매 불가</b>환각물질(청소년유해약물)이라 19세 미만에게는 판매하지 않습니다. 사업자만 구매할 수 있으며, 구매담당자 본인인증(성인)과 사업자등록증을 제시합니다(청소년 보호법 제28조).</div>');
         if (has(me, 'LIM') || me.lim) cond.push('<div class="s-cond lim"><b>' + (has(me, 'LIM') ? '용도제한' : '확인 필요') + '</b>' + esc(me.lim) + (has(me, 'LIM') ? ' 이 용도로는 취급할 수 없습니다(화학물질관리법 제29조의2제1항제4호).' : '') + '</div>');
         if (!cond.length) cond.push('<div class="s-cond"><b>구매 조건 안내</b>시험용·연구용·검사용으로만 판매합니다. 주문할 때 주문 목적을 선택합니다.</div>');
-        else cond = ['<div class="s-cgrp"><div class="s-cgh"><b>판매자 고지</b>' + (me.hz === 'Y' || has(me, 'LIM') || has(me, 'PER') ? '<span>(화학물질관리법 제29조의2제1항) ① 시험용·연구용·검사용 시약은 해당 용도로만 사용 ② 취급 시 유해화학물질 취급기준 준수 ③ 이 상품은 유해화학물질등에 해당' + (has(me, 'LIM') ? ' ④ 아래 용도제한 용도로 취급 금지' : '') + '</span>' : '') + '</div>' + cond.join('') + '</div>'];   // 판매자 고지가 맨 위 제목, 그 안에 유해화학물질·19세 미만·용도제한 등을 묶음(사용자 지시 2026-12-12). 제한이 없으면 '구매 조건 안내'만
+        else cond = ['<div class="s-cgrp"><div class="s-cgh"><b>판매자 고지</b>' + (me.hz === 'Y' || has(me, 'LIM') || has(me, 'PER') ? '<span>(화학물질관리법 제29조의2제1항) ① 시험용·연구용·검사용 시약은 해당 용도로만 사용 ② 취급 시 유해화학물질 취급기준 준수 ③ 이 상품은 유해화학물질등에 해당' + (has(me, 'LIM') ? ' ④ 아래 용도제한 용도로 취급 금지' : '') + '</span>' : '') + '</div>' + cond.join('') + '</div>'];   // 판매자 고지가 맨 위 제목, 그 안에 유해화학물질·용도제한 등을 묶음(사용자 지시 2026-12-12). 제한이 없으면 '구매 조건 안내'만
         var RET = '용기는 약품종류, 사이즈에 따라 이미지와 다르게 배송될 수 있습니다.';
         if (!BAN) cond.push('<div class="s-cond ret"><b>구매 안내</b>' + RET + '</div>');   // 모든 판매 상품. 용기 문구만(사용자 지시 2026-12-14), 반품은 아래 '배송/교환/환불 안내' 탭에 있음
         // '배송/교환/환불 안내' 탭(카페24 공통 글)의 교환·반품 부분을 쇼핑몰에 맞는 쉬운 말로(사용자 지시 2026-12-13, 서면·계약·재화·청약철회 같은 말 뺌. 디지털 콘텐츠·복제 항목은 시약과 무관해 뺌).

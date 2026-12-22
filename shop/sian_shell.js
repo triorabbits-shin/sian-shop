@@ -3,7 +3,7 @@
   if (window.SIAN_SHELL) return; window.SIAN_SHELL = 1;
   var B = '/web/sian/';   // 카페24 웹FTP(같은 쇼핑몰 주소, 2026-12-14 사용자 결정. 예전 GitHub Pages는 첫 연결이 약 3초). 올리기 = cafe24_site.py
   // 파일 주소는 U(경로)로만: 내용 해시를 ?v=로 붙임(카페24 앞단이 같은 주소를 2시간 저장). .json은 카페24가 압축하지 않아 .txt 이름으로 올림. VER = 파일(또는 폴더)별 해시, build가 넣음
-  var VER = {"shop/cartinfo.json":"fb951ed4d1","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"a7e8fd6fe5","shop/guide_bottle.jpg":"f131b84adc","shop/seal.png":"738baa4b64","shop/search.json":"69cb072dd8","shop/sian_banner.js":"52f4f354f7","shop/sian_basket.js":"630c1db28d","shop/sian_docs.js":"cee8e1428d","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"9f7a352782","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"8dde474194","shop/sian_orderform.js":"a25d9407c5","shop/sian_pdetail.js":"ae13ebacc8","shop/sian_search.js":"7f8ce7fa18","shop/sian_shop.css":"2d8c45762f","shop/suggest.json":"207bb89573","shop/family":"6503063409","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
+  var VER = {"shop/cartinfo.json":"e5bfa9320a","shop/favicon.png":"5f586fe398","shop/guide_bizdoc.png":"a7e8fd6fe5","shop/guide_bottle.jpg":"f131b84adc","shop/seal.png":"738baa4b64","shop/search.json":"894d700b91","shop/sian_banner.js":"52f4f354f7","shop/sian_basket.js":"5952c67408","shop/sian_docs.js":"cee8e1428d","shop/sian_hideopt.js":"aa6b469431","shop/sian_home.js":"9f7a352782","shop/sian_mol3d.js":"f6ebeab551","shop/sian_myorder.js":"8dde474194","shop/sian_orderform.js":"97988048c9","shop/sian_pdetail.js":"87c4a125fa","shop/sian_search.js":"f585138331","shop/sian_shop.css":"7a91e58ac1","shop/suggest.json":"207bb89573","shop/family":"64d93fe2e0","shop/img":"31a349905a","shop/banner":"9bddeb11a4","mol3d":"c815c35d8d"};
   function U(p) { return B + p.replace(/\.json$/, '.txt') + '?v=' + (VER[p] || VER[p.replace(/\/[^\/]*$/, '')] || '1'); }
   // JSON 읽기: 주소에 해시가 있어 브라우저 저장분을 그대로 씀. 깨졌거나 실패하면 새로 한 번 더
   function J(p) { var g = function (c) { return fetch(U(p), { cache: c }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); }; return g('force-cache').catch(function () { return g('reload'); }); }
@@ -175,7 +175,7 @@
     var t = f.querySelector('.s-qmin'); if (!t) { t = document.createElement('span'); t.className = 's-qmin'; f.style.position = f.style.position || 'relative'; f.appendChild(t); }
     t.textContent = '2글자 이상 입력해 주세요.'; clearTimeout(t._h); t._h = setTimeout(function () { t.remove(); }, 2500); k.focus();
   }, true);
-  /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해·환각물질도 바로 담음, 본인인증(성인)·사업자등록증은 주문서에서(사용자 지시 2026-12-10, 2026-12-12 사업자만 + 둘 다) */
+  /* 장바구니 담기(카페24 상세의 장바구니 단추와 같은 요청). items = [{no, variant, name, price, qty}]. 유해화학물질도 바로 담음, 본인인증(성인)·사업자등록증은 주문서에서(사용자 지시 2026-12-10, 2026-12-12 사업자만 + 둘 다) */
   // 담기 전에 장바구니에 이미 있는 수량까지 더해 재고 한도(SIAN.qmax)를 넘지 않게(사용자 지시 2026-12-11). 넘는 만큼은 줄이고, 더 담을 수 없으면 빼고 안내
   // 묶음별 배송비(장바구니·주문서 공용, 2026-12-14): G = 묶음마다 상품코드 배열. 배송비는 공급사마다 한 번이라 같은 공급사가 위 묶음에 있으면 아래 묶음은 '함께 발송'. 계산할 수 없으면 null
   window.SIAN.shipSplit = function (G, ship) {
@@ -924,8 +924,7 @@
       '<li>금지물질은 판매하지 않습니다(같은 법 제18조제1항).</li></ul></section>' +
       '<section><h3>3. 유해화학물질 구매자 확인</h3><ul>' +
       '<li>유해화학물질은 <b>사업자만</b> 구매할 수 있습니다(개인 구매 불가).</li>' +
-      '<li><b>주문할 때마다</b> 주문서에서 구매담당자가 휴대폰 본인인증(성인)을 하고, 사업자등록증(고유번호증)은 주문할 때 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고합니다.</li>' +
-      '<li>환각물질(톨루엔·초산에틸·메틸알코올 등)은 「청소년 보호법」 제28조에 따라 <b>19세 미만에게 판매하지 않습니다</b>.</li></ul></section>' +
+      '<li><b>주문할 때마다</b> 주문서에서 구매담당자가 휴대폰 본인인증(성인)을 하고, 사업자등록증(고유번호증)은 주문할 때 또는 주문완료 후 제출합니다. 등록증 확인이 끝나야 출고합니다.</li></ul></section>' +
       '<section><h3>4. 학교/기관 후불결제</h3><ul><li>학교·공공기관·연구기관 등 공적기관은 회원·비회원 모두 주문서에서 <b>학교/기관 후불결제</b>를 선택할 수 있습니다(사업자 전용, 본인인증과 사업자등록증 제출 필요, 무통장 입금, 출고일로부터 30일 이내).</li>' +
       '<li>주문 후 담당자 메일·문자로 안내를 드리며, 사업자등록증(고유번호증)은 주문할 때 또는 주문내역에서 제출합니다. 현금영수증 또는 세금계산서는 배송완료 후 주문내역에서 신청합니다.</li></ul></section>';
     c.insertBefore(n, c.firstChild);

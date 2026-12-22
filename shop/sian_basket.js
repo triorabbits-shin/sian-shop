@@ -34,7 +34,7 @@
         var opt = [].slice.call(b.querySelectorAll('.optionGroup li .name')).map(function (e) { var k = e.cloneNode(true); k.querySelectorAll('.displaynone').forEach(function (x) { x.remove(); }); k.querySelectorAll('a[href="#none"]').forEach(function (x) { x.remove(); }); return k.innerHTML.trim(); }).filter(Boolean).join('<br>');
         var has = function (k) { return cls.indexOf(k) >= 0; };
         return { b: b, ix: ix, ck: ck, q: q, qty: qty, sum: sum, d: d, href: a ? a.getAttribute('href') : '#', name: ((b.querySelector('.prdName a') || b.querySelector('.prdName') || {}).textContent || '').replace(/\s+/g, ' ').trim(), img: im && /\.(jpe?g|png|gif|webp)/i.test(im.src) ? im.src : '', opt: opt, id: String(B.basket_prd_no || no), no: String(B.product_no || no), variant: B.item_code || '', plain: B.has_option === 'F' && B.is_set_product !== 'T' && !(+B.custom_data_idx > 0), cat: +B.main_cate_no || 0,
-          ban: has('BAN'), hal: has('HAL'), lim: has('LIM'), ask: !!d && d.stock === '재고납기문의', hz: !!d && (d.hz === 'Y' || has('HAL') || has('BAN')), max: d && S.qmax ? S.qmax(d.stock) : 999, unit: B.product_sale_price || Math.round(sum / qty) };
+          ban: has('BAN'), lim: has('LIM'), ask: !!d && d.stock === '재고납기문의', hz: !!d && (d.hz === 'Y' || has('BAN')), max: d && S.qmax ? S.qmax(d.stock) : 999, unit: B.product_sale_price || Math.round(sum / qty) };
       });
       // 할인 = 소비자가 − 판매가(검색 목록의 취소선 가격과 같은 값) + 회원 할인(사용자 지시 2026-12-14). 소비자가를 모르거나 판매가보다 싸면 할인 없음
       L.forEach(function (x) { x.was = x.sum ? Math.max(x.sum, (x.d && +x.d.was || 0) * x.qty) : 0; });
@@ -56,7 +56,7 @@
 
       function row(x, i) {
         var d = x.d || {}, out = d.stock === '재고없음', T = [];
-        if (x.ban) T.push('<span class="s-tag hz">판매불가</span>'); if (x.hal) T.push('<span class="s-tag hal">19세 이상</span>'); if (x.lim) T.push('<span class="s-tag lim">용도제한</span>');
+        if (x.ban) T.push('<span class="s-tag hz">판매불가</span>'); if (x.lim) T.push('<span class="s-tag lim">용도제한</span>');
         var M = [d.maker, d.pk, d.cas && 'CAS ' + d.cas, d.grade !== '-' && d.grade].filter(Boolean).map(esc);
         if (d.stock) M.push('<span class="' + (out || x.ask ? 'st0' : '') + '">' + (x.ask ? '' : '재고 ') + esc(d.stock) + '</span>'); if (d.murl) M.push('<a href="' + esc(d.murl) + '" target="_blank">MSDS</a>'); if (x.opt) M.push(x.opt); if (x.pur) M.push('<span class="sc-pur">' + esc(x.pur) + '</span>');
         M.push('<button type="button" class="sc-w" data-a="wish">관심상품</button>');
@@ -93,15 +93,14 @@
         });
       };
       // 위쪽 안내(사용자 지시 2026-12-14): 상품에 맞는 줄만. 빨강 = 주문 전에 꼭 볼 것, 파랑 = 결제·서류·배송
-      // 2026-12-17 사용자 결정: 유해·19세·용도제한·일반시약 줄은 체크한 상품 기준(선택을 바꾸면 다시 그림). 판매불가·재고납기문의는 주문에서 빠지므로 담긴 상품 기준(삭제 안내)
+      // 2026-12-17 사용자 결정: 유해·용도제한·일반시약 줄은 체크한 상품 기준(선택을 바꾸면 다시 그림). 판매불가·재고납기문의는 주문에서 빠지므로 담긴 상품 기준(삭제 안내)
       // 문구는 장바구니에서 필요한 것만 짧게. 주문서에서 할 일(주문 목적·구매 정보 등)은 주문서에서 안내(사용자 지시 2026-12-14)
       var info = document.createElement('div'); head.appendChild(info);
       var HZ_NOTE = '유해화학물질은 <b>사업자만</b> 구매 가능합니다.<br>주문서에서 <b>본인인증(성인)</b>과 <b>사업자등록증</b>을 확인할 수 있습니다.';   // 2026-12-21 문구 수정(사용자 지시)   // 위쪽 '구매' 줄과 [구매하기] 아래에 같은 문구(사용자 지시 2026-12-17)
       var notes = function (c) {
-        var N = function (X, f) { return X.filter(f).length; }, X = c.X, nBan = N(L, function (x) { return x.ban; }), nAsk = N(L, function (x) { return x.ask; }), nHz = N(X, function (x) { return x.hz && !x.ban; }), nHal = N(X, function (x) { return x.hal; }), nLim = N(X, function (x) { return x.lim; }), R = [], B = [], k = c.ns || ns;
+        var N = function (X, f) { return X.filter(f).length; }, X = c.X, nBan = N(L, function (x) { return x.ban; }), nAsk = N(L, function (x) { return x.ask; }), nHz = N(X, function (x) { return x.hz && !x.ban; }), nLim = N(X, function (x) { return x.lim; }), R = [], B = [], k = c.ns || ns;
         if (nBan) R.push(['판매불가 ' + nBan + '개', '주문할 수 없는 상품입니다. 삭제해 주세요.']);
         if (nAsk) R.push(['재고납기문의 ' + nAsk + '개', '바로 주문할 수 없습니다. 상품 화면에서 문의해 주세요.']);
-        if (nHal) R.push(['19세 이상 ' + nHal + '개', '19세 미만은 구매할 수 없습니다.']);
         if (nLim) R.push(['용도제한 ' + nLim + '개', '상품에 적힌 용도로는 사용할 수 없습니다.']);
         var nOk = N(X, function (x) { return x.d && !x.hz && !x.ask; });
         // 유해화학물질은 따로 빨간 줄로 빼지 않고 '구매' 줄에 적음(사용자 지시 2026-12-17)
@@ -127,7 +126,7 @@
       // ③ 두 번 누름·다른 창 동시 처리 잠금 ④ 어느 단계든 실패하면 네이버페이 대신 [구매하기](우리 주문서, 목적 저장됨) 안내
       var NP = document.getElementById('NaverChk_Button'), npb = main.querySelector('.sc-np'), npf = null;
       var native = !!NP && [].some.call(document.scripts, function (e) { return !e.src && /CheckoutButton\.apply/.test(e.textContent); });
-      var npSafe = function (x) { return !!x.d && !(x.hz || x.hal || x.ban || x.lim || x.ask || x.d.lim) && x.sum > 0 && x.addOk; }, npCut = function (x) { return x.cat === 159 && !native; };
+      var npSafe = function (x) { return !!x.d && !(x.hz || x.ban || x.lim || x.ask || x.d.lim) && x.sum > 0 && x.addOk; }, npCut = function (x) { return x.cat === 159 && !native; };
       var npOk = function () { var X = L.filter(function (x) { return x.on; }); return S.NPAY !== 0 && !member && X.length > 0 && X.every(npSafe) && !X.some(npCut) && L.every(function (x) { return x.on || npCut(x); }); };
       var npFail = function (msg) { S.toast(msg || '네이버페이 준비에 실패했습니다. [구매하기]로 주문해 주세요'); };
       var bpost = function (f) {   // 카페24 장바구니 서버 호출 -> 결과 JSON(result < 0 이면 실패)

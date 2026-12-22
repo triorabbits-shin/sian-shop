@@ -223,7 +223,6 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-prod .s-pr b{font-size:17px;color:var(--s-text)}
 .s-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px}
 .s-tag.hz{background:#fff1f1;color:var(--s-red)}
-.s-tag.hal{background:#fff4e5;color:#b45309;margin-left:3px}
 #sian-notice{max-width:1100px;margin:20px auto 28px;padding:20px 24px;border:2px solid var(--s-navy);border-radius:14px;background:#fff;font:14px/1.7 "Noto Sans KR",sans-serif;color:#1b2430;text-align:left}
 #sian-notice h2{font-size:20px;color:var(--s-navy);margin:0 0 10px}
 #sian-notice h3{font-size:15px;color:var(--s-navy);margin:14px 0 4px}
@@ -498,7 +497,6 @@ html.sian-on #wrap{overflow:clip}   /* 카페24 #wrap 의 overflow:hidden 이 �
 .s-pnot li{margin:2px 0}
 
 .s-cnote>div+div{margin-top:8px}
-.s-ctag .s-tag.hal,.s-tag.hal{background:#fff4e5;color:#b45309}
 .s-ctag .s-tag.lim,.s-tag.lim{background:#f1f0ff;color:#5b3fd1}
 /* 결제 방식·후불·본인인증 선택·사업자등록증 (2026-11-25) */
 .s-pay{border:2px solid var(--s-navy);border-radius:14px;background:#fff;margin-bottom:14px;padding:16px 20px;font:14px "Noto Sans KR",sans-serif}
@@ -925,8 +923,6 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 .s-hzn{margin-top:8px;font-size:12px;color:var(--s-red)}
 
 .s-cond+.s-cond{margin-top:8px}
-.s-cond.hal{background:#fff8ec;border-color:#f6d9a8}
-.s-cond.hal b{color:#b45309}
 .s-cond.lim{background:#f6f4ff;border-color:#d9d2ff}
 .s-cond.lim b{color:#5b3fd1}
 .s-notice{margin-top:8px;font-size:12px;color:#5b6575;line-height:1.6;padding:8px 12px;border-left:3px solid #cfd6e0;background:#fafbfd}
@@ -1063,7 +1059,6 @@ html.sian-pd-on .xans-product-additional>.tabProduct{margin-bottom:24px!importan
 .s-cgh>b{display:block;font-size:16px;color:var(--s-navy);margin-bottom:2px}
 .s-cgrp .s-cond,.s-cgrp .s-cond+.s-cond{margin:10px 0 0;border-width:1px 1px 1px 4px;border-radius:8px;padding:10px 14px}
 .s-cgrp .s-cond.hz{background:#fff5f5;border-left-color:#d93a3a}
-.s-cgrp .s-cond.hal{background:#fff8ec;border-left-color:#e08a1e}
 .s-cgrp .s-cond.lim{background:#f6f4ff;border-left-color:#7a63e0}
 @media (max-width:900px){.s-cgrp{padding:12px 9px 9px}}
 #sian-pd .s-info{position:relative;margin-top:40px}   /* 맨 위 상자와 상품 정보 사이 20 -> 40px(2배, 사용자 지시 2026-12-12) */
