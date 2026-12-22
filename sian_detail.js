@@ -55,7 +55,7 @@ function judgeBox(n) {
   const cv = isPct ? null : J.map(j => String(j.jd_why || '').match(/^([\d.]+) [≥<>≤] [\d.]+ \((.+)\)$/)).filter(Boolean)[0];
   const pure = !isPct && J.some(j => /순수 물질/.test(j.jd_why || ''));
   const c = isPct ? num(D.content) : cv ? parseFloat(cv[1]) : null;
-  const mine = isPct ? D.content : cv ? `약 ${cv[1]}% (${cv[2]})` : pure ? '순수 물질로 봄(함량 표기 없음)' : (D.content || '함량 미표시');
+  const mine = isPct ? D.content : cv ? `판정 계산값 약 ${cv[1]}% (${cv[2]})` : pure ? '순수 물질로 봄(함량 표기 없음)' : (D.content || '함량 미표시');
   const hit = J.filter(j => j.jd_res === '해당' || j.jd_res === '시행예정');
   const nHz = hit.filter(j => j.jd_disp === '유해화학물질').length, ban = hit.some(j => j.jd_disp === '판매금지');
   const LO = -2, HI = 2, pos = v => Math.min(100, Math.max(0, (Math.log10(Math.max(v, 0.01)) - LO) / (HI - LO) * 100));   // 0.01% ~ 100%
@@ -69,7 +69,7 @@ function judgeBox(n) {
   const meter = tv.length ? `<div class="jmeter"><div class="bar">
       ${low != null ? `<div class="fill" style="left:${pos(low)}%"></div>` : ''}
       ${tv.map(p => `<div class="tick" style="left:${pos(p)}%"><span${near(p) ? ` style="transform:translateX(${p <= c ? '-100%' : '0'})"` : ''}>${esc([...new Set(ticks[p])].join('·'))} ${p}%</span></div>`).join('')}
-      ${c != null ? `<div class="dot" style="left:${pos(c)}%"><span${tv.some(near) ? ` style="transform:translateX(${tv.filter(near).every(p => p <= c) ? '0' : '-100%'})"` : ''}>이 상품 ${esc(String(c))}%</span></div>` : ''}</div>
+      ${c != null ? `<div class="dot" style="left:${pos(c)}%"><span${tv.some(near) ? ` style="transform:translateX(${tv.filter(near).every(p => p <= c) ? '0' : '-100%'})"` : ''}>${cv ? '판정 계산값' : '이 상품'} ${esc(String(c))}%</span></div>` : ''}</div>
      <div class="scale">${['0.01%', '0.1%', '1%', '10%', '100%'].map((t, i) => `<span style="left:${i * 25}%">${t}</span>`).join('')}</div></div>` : '';
   const order = { '해당': 0, '시행예정': 1, '확인필요': 2, '용도제한': 3, '허가필요': 3, '주의정보': 4, '미해당': 5 };
   const item = j => {
@@ -80,7 +80,7 @@ function judgeBox(n) {
   };
   const anns = [...new Set(J.map(j => j.jd_ann).filter(Boolean))];
   return `<section class="card box jbox"><div class="jt">${esc(n[0])}</div>
-   <div class="js">CAS ${esc(D.cas || '-')} · 상품 함량 ${esc(D.content_v || D.content || '미표시')}${cv && !D.content_v ? ` → 환산 약 ${esc(cv[1])}%` : ''}</div>
+   <div class="js">CAS ${esc(D.cas || '-')} · 상품 함량 ${esc(D.content_v || D.content || '미표시')}</div>
    <div class="jchips"><span class="${nHz ? 'y' : ''}">유해화학물질 ${nHz ? `<b>${nHz}</b>` : '해당 없음'}</span><span class="${ban ? 'y' : ''}">금지물질 ${ban ? '<b>해당</b>' : '해당 없음'}</span></div>
    ${meter}
    <div class="jlist">${[...J].sort((a, b) => (order[a.jd_res] ?? 9) - (order[b.jd_res] ?? 9)).map(item).join('')}</div>
