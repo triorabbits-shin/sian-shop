@@ -65,10 +65,11 @@ function judgeBox(n) {
   });
   const tv = Object.keys(ticks).map(Number).sort((a, b) => a - b);
   const low = tv.find(p => c != null && c >= p);
+  const near = p => c != null && Math.abs(pos(p) - pos(c)) < 18;   // 글자가 겹치면 서로 반대쪽으로 붙임(2026-12-22)
   const meter = tv.length ? `<div class="jmeter"><div class="bar">
       ${low != null ? `<div class="fill" style="left:${pos(low)}%"></div>` : ''}
-      ${tv.map(p => `<div class="tick" style="left:${pos(p)}%"><span>${esc([...new Set(ticks[p])].join('·'))} ${p}%</span></div>`).join('')}
-      ${c != null ? `<div class="dot" style="left:${pos(c)}%"><span>이 상품 ${esc(String(c))}%</span></div>` : ''}</div>
+      ${tv.map(p => `<div class="tick" style="left:${pos(p)}%"><span${near(p) ? ` style="transform:translateX(${p <= c ? '-100%' : '0'})"` : ''}>${esc([...new Set(ticks[p])].join('·'))} ${p}%</span></div>`).join('')}
+      ${c != null ? `<div class="dot" style="left:${pos(c)}%"><span${tv.some(near) ? ` style="transform:translateX(${tv.filter(near).every(p => p <= c) ? '0' : '-100%'})"` : ''}>이 상품 ${esc(String(c))}%</span></div>` : ''}</div>
      <div class="scale">${['0.01%', '0.1%', '1%', '10%', '100%'].map((t, i) => `<span style="left:${i * 25}%">${t}</span>`).join('')}</div></div>` : '';
   const order = { '해당': 0, '시행예정': 1, '확인필요': 2, '용도제한': 3, '허가필요': 3, '주의정보': 4, '미해당': 5 };
   const item = j => {
