@@ -46,6 +46,11 @@ function buyBox(n, p) {
 
 // 유해화학물질 판정 (2026-11-23 다시 그림): 요약 배지 + 로그 눈금 미터(법정 기준선·이 상품 함량) + 분류별 카드 + 범례·근거고시
 const SHORT = { '인체급성유해성물질': '급성', '인체만성유해성물질': '만성', '생태유해성물질': '생태', '사고대비물질': '사고대비', '금지물질': '금지', '제한물질': '제한', '허가물질': '허가' };
+// 판정기준 끝의 '(5N = 5 mol/L × 분자량 … (밀도 1로 계산))'은 실제 밀도로 구한 함유량이 있으면 그 값으로 바꿔 보여 줌(2026-12-22)
+function basisText() {
+  const b = String(D.hazard_basis || '');
+  return /\(약 [\d.]+%\)$/.test(D.content_v || '') ? b.replace(/\([^\n]*\(밀도 [\d.]+로 계산\)\)\s*$/, `(이 상품 ${D.content_v})`) : b;
+}
 function judgeBox(n) {
   const J = D.judge || [];
   if (!J.length) return '';
@@ -57,9 +62,9 @@ function judgeBox(n) {
   // 묽은 용액의 정확한 환산값('0.1mol/L (약 0.36%)', content_pct.py)이면 기준과 비교해 보여 줌. ppm은 금속 농도라 CAS 물질(바탕 산일 수 있음)과 비교하지 않음(2026-12-22)
   const ev = isPct ? null : String(D.content_v || '').match(/\(약 ([\d.]+)%\)$/), ep = ev ? parseFloat(ev[1]) : null;
   const below = j => ep != null && j.jd_res === '확인필요' && (j.jd_disp === '유해화학물질' || j.jd_disp === '판매금지') && parseFloat(j.jd_pct) > 0 && ep < parseFloat(j.jd_pct) * .95;
-  const c = isPct ? num(D.content) : cv ? parseFloat(cv[1]) : ep;
+  const c = isPct ? num(D.content) : ep != null ? ep : cv ? parseFloat(cv[1]) : null;   // 실제 밀도로 구한 %가 있으면 판정 계산값(밀도 1)보다 먼저
   const RES = j => below(j) ? '미해당' : j.jd_res;
-  const mine = isPct ? D.content : cv ? `판정 계산값 약 ${cv[1]}% (${cv[2]})` : pure ? '순수 물질로 봄(함량 표기 없음)' : (D.content_v || D.content || '함량 표기 없음');
+  const mine = isPct ? D.content : ev ? D.content_v : cv ? `판정 계산값 약 ${cv[1]}% (${cv[2]})` : pure ? '순수 물질로 봄(함량 표기 없음)' : (D.content_v || D.content || '함량 표기 없음');
   const hit = J.filter(j => j.jd_res === '해당' || j.jd_res === '시행예정');
   const nHz = hit.filter(j => j.jd_disp === '유해화학물질').length, ban = hit.some(j => j.jd_disp === '판매금지');
   const LO = -2, HI = 2, pos = v => Math.min(100, Math.max(0, (Math.log10(Math.max(v, 0.01)) - LO) / (HI - LO) * 100));   // 0.01% ~ 100%
@@ -73,7 +78,7 @@ function judgeBox(n) {
   const meter = tv.length ? `<div class="jmeter"><div class="bar">
       ${low != null ? `<div class="fill" style="left:${pos(low)}%"></div>` : ''}
       ${tv.map(p => `<div class="tick" style="left:${pos(p)}%"><span${near(p) ? ` style="transform:translateX(${p <= c ? '-100%' : '0'})"` : ''}>${esc([...new Set(ticks[p])].join('·'))} ${p}%</span></div>`).join('')}
-      ${c != null ? `<div class="dot" style="left:${pos(c)}%"><span${tv.some(near) ? ` style="transform:translateX(${tv.filter(near).every(p => p <= c) ? '0' : '-100%'})"` : ''}>${cv ? '판정 계산값' : '이 상품'} ${esc(String(c))}%</span></div>` : ''}</div>
+      ${c != null ? `<div class="dot" style="left:${pos(c)}%"><span${tv.some(near) ? ` style="transform:translateX(${tv.filter(near).every(p => p <= c) ? '0' : '-100%'})"` : ''}>${cv && !ev ? '판정 계산값' : '이 상품'} ${esc(String(c))}%</span></div>` : ''}</div>
      <div class="scale">${['0.01%', '0.1%', '1%', '10%', '100%'].map((t, i) => `<span style="left:${i * 25}%">${t}</span>`).join('')}</div></div>` : '';
   const order = { '해당': 0, '시행예정': 1, '확인필요': 2, '용도제한': 3, '허가필요': 3, '주의정보': 4, '미해당': 5 };
   const item = j => {
@@ -111,7 +116,7 @@ function hazardBar() {
     return `<div class="hzbar y"><span class="main">⚠ ${ban ? '판매금지 물질' : '유해화학물질'}</span>
       ${kinds.map(k => `<span class="t">${esc(k)}</span>`).join('')}${more}
       <a class="go" href="#judge" onclick="var j=document.getElementById('judge');if(!j)return true;j.hidden=!j.hidden;this.textContent=j.hidden?'▾ 상세정보보기':'▴ 상세정보접기';return false">▾ 상세정보보기</a>
-      <div class="why">${esc(lines(D.hazard_basis).join(' · '))}</div></div>`;
+      <div class="why">${esc(lines(basisText()).join(' · '))}</div></div>`;
   }
   if (J.length) return `<div class="hzbar n"><span class="main">✓ 유해화학물질 해당 없음</span>${more}<a class="go" href="#judge" onclick="var j=document.getElementById('judge');if(!j)return true;j.hidden=!j.hidden;this.textContent=j.hidden?'▾ 상세정보보기':'▴ 상세정보접기';return false">▾ 상세정보보기</a></div>`;
   if (SUB && SUB.keco) return `<div class="hzbar n"><span class="main">✓ 유해화학물질 해당 없음</span>${more}<span class="why2">공단 물질분류에 판매 관련 지정 없음</span></div>`;
@@ -184,7 +189,7 @@ function infoTab(n, p) {
   return `<section class="card box">
    ${D.hazard_yn === 'Y' ? `<h3 style="font-size:15px;margin:18px 0 6px">유해화학물질등 판매자 법정 고지</h3>
     <dl class="kv"><dt>유해화학물질 해당 여부</dt><dd>${ws('문구')}이 제품은 유해화학물질등에 해당합니다.</dd><dt>유해화학물질 구분</dt><dd>${val(kinds.join(' · '), '유해물질판정상세/해당 분류')}</dd>
-     <dt>함량기준</dt><dd>${esc(D.hazard_basis)}${src('공급사상품목록/유해물질판정기준')}</dd></dl>` : ''}
+     <dt>함량기준</dt><dd>${esc(basisText())}${src('공급사상품목록/유해물질판정기준')}</dd></dl>` : ''}
    ${m.ghs_signal || pict.length || m.ghs_class ? `<h3 style="font-size:15px;margin:18px 0 6px">분류표시 (MSDS 2번)</h3>
     <div>신호어 <b class="res-y">${esc(m.ghs_signal || '-')}</b> · UN No. ${esc(m.un_no || '-')}</div>
     <div class="ghs">${pict.map(g => `<img src="${BASE}ghs/${g}.svg" alt="${g}" title="${g}">`).join('')}</div>
