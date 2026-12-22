@@ -360,7 +360,7 @@
       applyLock();
     }
     box.addEventListener('change', sync); box.addEventListener('input', sync);
-    var dnp = ['card', 'np'].filter(payRadio).map(function (k) { return box.querySelector('[name=s_pay][value=' + k + ']'); }).filter(Boolean)[0]; if (dnp && !ST.pay) { dnp.checked = true; sync(); }   // 기본 = 신용카드(2026-12-22 사용자 결정, 전에는 네이버페이)
+    var dnp = ['np', 'card'].filter(payRadio).map(function (k) { return box.querySelector('[name=s_pay][value=' + k + ']'); }).filter(Boolean)[0]; if (dnp && !ST.pay) { dnp.checked = true; sync(); }   // 기본 = 네이버페이(2026-12-22 사용자 확정), 못 쓰면 신용카드
   }
 
   /* 유해화학물질과 후불결제(2026-12-22)는 사업자만 구매(개인 불가), 주문할 때 본인인증(성인) + 사업자등록증 제출(사용자 지시 2026-12-12). 등록증은 지금 또는 주문완료 후(같은 날 변경), 둘 다 채워야 결제가 열림.
