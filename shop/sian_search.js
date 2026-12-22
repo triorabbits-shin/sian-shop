@@ -149,7 +149,7 @@
         var stk = !it.price ? '<span class="s-stk ' + dot + '"><span class="s-two">재고납기<br>문의</span></span>' : '<span class="s-stk ' + dot + '"><i></i>' + esc(!it.ok ? '재고없음' : it.stock) + '</span>';   // 재고납기문의는 점 없이 두 줄 가운데 정렬(사용자 지시 2026-12-11)
         var mds = it.murl ? '<a class="s-doc3" href="' + it.murl + '" target="_blank" title="MSDS 보기">📄 MSDS</a>' : '';   // MSDS 없으면 단추 없음(사용자 지시 2026-12-10)
         return '<tr><td class="s-gb"><div class="s-tags">' + tags + '</div><div class="s-code">' + esc(it.pk) + '</div></td><td class="s-nm">' + '<div class="s-l1">' + tn + '</div><div class="s-l2">' + sub + '</div></td>' +
-          '<td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-l s-big">' + esc(it.cv || (it.content && it.content !== '-' ? it.content : '')) + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td>' + (SHIPCOL ? '<td class="s-c s-shipc">' + shipTag(it) + '</td>' : '') + '<td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
+          '<td class="s-l s-big">' + esc(it.packing || '-') + '</td><td class="s-l s-big">' + (it.cv ? esc(it.cv).replace(' (', '<br><span style="white-space:nowrap">(') + '</span>' : esc(it.content && it.content !== '-' ? it.content : '')) + '</td><td class="s-pr2">' + pr + '</td><td class="s-c">' + stk + '</td>' + (SHIPCOL ? '<td class="s-c s-shipc">' + shipTag(it) + '</td>' : '') + '<td class="s-c">' + qty + '</td><td class="s-c">' + buy + '</td><td class="s-c">' + mds + '</td></tr>';
       }
       function table(key, title, list) {
         var size = 20, pages = Math.max(1, Math.ceil(list.length / size)); if (PAGE[key] > pages) PAGE[key] = pages;
