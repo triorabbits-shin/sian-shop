@@ -829,6 +829,19 @@ html.sian-ores #mCafe24Order .info li,html.sian-ores #mCafe24Order .info li span
 .s-todo .s-dep>b.m{font-size:19px;font-weight:800;color:var(--s-red)}.s-todo .s-dep>b.k{font-weight:800}
 .s-todo .s-tl,.s-todo .s-tl>span{display:block;line-height:1.7;word-break:keep-all}
 @media (max-width:600px){.s-todo .s-dep{grid-template-columns:92px minmax(0,1fr)}.s-todo .s-dep>i,.s-todo .s-dep>b{padding:7px 9px;font-size:14px}}
+/* 비회원 주문내역 창(SIAN.guestOrders, 2026-12-22) */
+#sian-gord{position:fixed;inset:0;z-index:99990;background:rgba(15,39,71,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;font:14px/1.6 "Noto Sans KR",sans-serif;color:#1f2937}
+#sian-gord .g-in{width:760px;max-width:100%;background:#fff;border-radius:14px;overflow:hidden;box-sizing:border-box}
+#sian-gord header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:16px 20px;border-bottom:2px solid #0f2747}#sian-gord header b{font-size:20px;color:#0f2747}#sian-gord header span{flex:1;font-size:13px;color:#4a5566}
+#sian-gord header button{width:36px;height:36px;border:0;background:none;font-size:26px;line-height:1;color:#0f2747;cursor:pointer}
+#sian-gord section{padding:16px 20px;border-bottom:1px solid #e3e7ee}#sian-gord section:last-child{border-bottom:0}
+#sian-gord .g-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#sian-gord .g-h em{font-style:normal;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px;background:#fff4e5;color:#b45309;border:1px solid #f5d29a}#sian-gord .g-h b{font-size:15px}#sian-gord .g-h span{color:#6b7280}
+#sian-gord .g-b{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}#sian-gord .g-b button{height:36px;padding:0 14px;border:1px solid #0f2747;border-radius:8px;background:#fff;color:#0f2747;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
+#sian-gord .g-b .r{background:#dc3737;border-color:#dc3737;color:#fff}#sian-gord .g-b .g{background:#1a7f37;border-color:#1a7f37;color:#fff}
+#sian-gord .g-m{font-size:13px;font-weight:700;color:#1a7f37}#sian-gord .g-m:not(:empty){margin-top:6px}#sian-gord .g-m.x{color:#dc3737}
+#sian-gord ul{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid #e3e7ee}#sian-gord li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e3e7ee}#sian-gord li b{white-space:nowrap}
+#sian-gord dl{margin:10px 0 0}#sian-gord dl div{display:flex;gap:12px;padding:2px 0}#sian-gord dt{width:80px;flex:none;color:#6b7280}#sian-gord dd{margin:0;font-weight:700}
+@media (max-width:600px){#sian-gord{padding:12px 8px}#sian-gord header,#sian-gord section{padding-left:14px;padding-right:14px}#sian-gord li{flex-direction:column;gap:0}}
 
 /* 공통 페이지(로그인·회원가입·마이페이지·주문조회·게시판 등): 카페24 기본 요소 모양을 우리 색으로 (2026-11-24) */
 .sian-on #contents{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}

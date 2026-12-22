@@ -215,7 +215,8 @@
           var need = [['구매목적', ST.purpose]].concat(ST.auth ? [['본인인증', 1], ['구매자확인', 1], ['등록증', 1]] : []);
           if (infoEl()) need.forEach(function (n) { if (n[1] && !hasLine(n[0])) { if (n[0] === '구매목적') msgLine('구매목적', ST.purpose + ' (고지 확인)'); if (!hasLine(n[0])) failNote(n[0] + ' 기록 실패'); } });
         } catch (x) { console.error('sian order', x); }
-        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, nm: ST.member ? '' : ((document.getElementById('rname') || {}).value || '').trim(), biz: ST.bizv || null, hz: ST.hz, t: Date.now() }));
+        try { sessionStorage.setItem('sian_last_order', JSON.stringify({ pay: ST.pay, post: ST.pay === 'post' ? ST.post : null, auth: ST.auth, adult: ST.adult, when: ST.when, purpose: ST.purpose, member: ST.member, nm: ST.member ? '' : ((document.getElementById('rname') || {}).value || '').trim(), biz: ST.bizv || null, hz: ST.hz, t: Date.now(),
+            rows: (ST.L || []).map(function (x) { var d = x.d || {}; return { pk: d.pk || '', hz: d.hz || '', name: d.nm || x.name, pack: d.pack || '', qty: x.qty, sum: x.sum, href: x.href }; }), ship: idNum('total_ship_price_id') + (((document.getElementById('total_local_ship_price_area') || { style: { display: 'none' } }).style.display !== 'none') ? idNum('total_local_ship_price_id') : 0), total: idNum('payment_total_order_sale_price_view') }));
           sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when, up: !!(document.getElementById('s-auth') || {}).sianUp })); } catch (x) { }
       }, true);
     }
@@ -231,6 +232,7 @@
   var FAILS = [];
   function failNote(x) { try { if (FAILS.indexOf(x) < 0) FAILS.push(x); msgLine('점검', FAILS.join(', ')); } catch (e) { console.error('sian order', e); } }
   // 2026-12-18 사용자 지시: 관리자 주문 상세에서 읽기 쉽게 항목을 나눔(카페24 주문서 추가항목 이름으로 찾음). 칸이 없으면 예전처럼 주문확인정보에 [태그]
+  function idNum(i) { return +String((document.getElementById(i) || {}).textContent || '').replace(/[^0-9]/g, '') || 0; }
   var FIELD = { '구매목적': '구매목적', '본인인증': '본인인증(성인)', '구매자확인': '사업자', '등록증': '사업자등록증' };
   function fieldEl(label) {
     return [].filter.call(document.querySelectorAll('input[name^="oa_content["]'), function (e) {
@@ -399,29 +401,6 @@
     box.addEventListener('sian-bizup', function (e) { box.sianUp = (e && e.detail) || true; sync(); });   // 올리기 성공하면 '지금 제출' 완료
   }
 
-  /* 비회원 주문조회(2026-12-22 사용자 지시: 로그인창 없이 주문내역): 카페24는 비회원에게 주문번호만으로 내역을 열지 않음(비밀번호 확인 필수, 12-22 확인).
-     -> 카페24 비회원 조회 화면(member_passport_order.html, 같은 도메인)을 작은 창에 열고 주문자명·주문번호를 채움. 손님은 비밀번호만 넣음(비밀번호는 우리가 읽거나 저장하지 않음). 통과하면 주문내역으로 */
-  function guestOrder(no, nm) {
-    var P = window.SIAN.P, w = document.createElement('div'); w.id = 'sian-guest'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '비회원 주문조회');
-    w.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,39,71,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-    w.innerHTML = '<div style="position:relative;width:460px;max-width:100%;height:520px;max-height:100%;background:#fff;border-radius:14px;overflow:hidden"><button type="button" aria-label="닫기" style="position:absolute;right:8px;top:8px;z-index:2;width:40px;height:40px;border:0;background:none;font-size:24px;line-height:1;color:#0f2747;cursor:pointer">×</button><iframe title="비회원 주문조회" style="width:100%;height:100%;border:0"></iframe></div>';
-    var f = w.querySelector('iframe'), close = function () { w.remove(); document.removeEventListener('keydown', key); }, key = function (e) { if (e.key === 'Escape') close(); };
-    w.querySelector('button').onclick = close; w.onclick = function (e) { if (e.target === w) close(); }; document.addEventListener('keydown', key);
-    f.onload = function () {
-      var d, u; try { d = f.contentDocument; u = f.contentWindow.location; } catch (e) { location.href = P + '/myshop/order/list.html'; return; }
-      if (!u || u.href === 'about:blank') return;
-      if (!/member_passport_order/.test(u.pathname)) { location.href = /\/(protected|member)\//.test(u.pathname) ? u.href : P + '/myshop/order/list.html'; return; }   // 통과 -> 주문내역, '로그인으로 돌아가기' -> 로그인
-      var st = d.createElement('style'); st.textContent = '#ecpp_back,#ecpp_home{display:none!important}'; d.head.appendChild(st);
-      var a = d.getElementById('order_name'), b = d.getElementById('order_id'), c = d.getElementById('order_password'), typed = false;
-      [a, b].forEach(function (x) { if (x) x.addEventListener('keydown', function () { typed = true; }); });
-      var fill = function () { if (typed) return; [[a, nm], [b, no]].forEach(function (x) { if (x[0] && x[1] && x[0].value !== x[1]) { x[0].value = x[1]; x[0].dispatchEvent(new Event('input', { bubbles: true })); x[0].dispatchEvent(new Event('change', { bubbles: true })); } }); };
-      fill(); setTimeout(fill, 400); setTimeout(fill, 1200);   // 브라우저 자동 채움이 주문번호 칸에 로그인 아이디를 넣는 것을 되돌림
-      if (c) c.focus();
-    };
-    f.src = P + '/protected/member_passport_order.html?noMemberOrder=T&returnUrl=' + encodeURIComponent('/myshop/order/list.html');
-    document.body.appendChild(w);
-  }
-
   /* 주문 완료: 단계 03 + 후불·사업자등록증 안내 */
   function orderResult() {
     var S = window.SIAN, esc = S.esc;
@@ -463,7 +442,12 @@
       (info.length ? '<dl class="s-oinfo"><dt class="s-oih">주문 정보</dt>' + info.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' : '') +
       '<p><a class="s-golist" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역 보기' : '주문내역') + '</a><a href="' + S.P + '/">쇼핑 계속하기</a></p><small>시약은 시험용, 연구용, 검사용으로만 사용해 주세요.' + (L.t && !L.member ? ' 비회원은 주문번호와 주문서에 적은 비밀번호로 조회합니다.' : '') + '</small>';
     h0.innerHTML = html; h0.querySelector('.s-odone').innerHTML = done;
-    if (L.t && !L.member && no) [].forEach.call(h0.querySelectorAll('.s-golist'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); guestOrder(no, L.nm || ''); }); });
+    // 비회원(2026-12-22 사용자 지시): 이 탭을 닫기 전에는 비밀번호 없이 주문내역 창(SIAN.guestOrders, sian_shell.js)
+    if (L.t && !L.member && no) {
+      S.guestSave({ no: no, t: L.t, nm: L.nm || '', pay: (PAYS[pk] || [''])[0], purpose: L.purpose || '', later: L.auth === 'later', post: post, wait: !!(wait || post || psys), biz: L.biz || null, rows: L.rows || [], ship: L.ship || 0, total: L.total || 0,
+        dep: wait || post ? [bank[1] || '', bank[2] || '', pk === 'icash' ? '' : payer.trim(), post ? '출고일로부터 ' + PERIOD + '일 안' : vdue ? vdue + '까지' : ''] : null });
+      [].forEach.call(h0.querySelectorAll('.s-golist'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); S.guestOrders(a.classList.contains('s-bizgo') ? no : ''); }); });
+    }
     // 등록증 안내 예시(2026-12-21): 주문조회 카드를 600px 폭 HTML로 그리고 칸 폭에 맞춰 zoom(그림보다 글자가 또렷함, 사용자 지시)
     var gfit = function () { [].forEach.call(h0.querySelectorAll('.s-gm'), function (g) { var w = g.parentNode.clientWidth; if (w) g.style.zoom = Math.min(1, w / 600); }); };   // 화면에 붙기 전에는 폭이 0이라 줄지 않고 상자 밖으로 넘침 -> 붙인 뒤 부름(2026-12-22)
     window.addEventListener('resize', gfit);
