@@ -185,7 +185,7 @@ function propsBox(n, p) {
   const dTile = dv || D.dt ? `<div><div class="k">${sg ? '비중' : '밀도'}${D.dt ? '<button type="button" class="dbtn">밀도표</button>' : ''}</div><div class="v">${dv || '물 용액 밀도표 참고'}</div></div>` : '';
   phys.push(...[['분자량', has(m['분자량']) ? m['분자량'] : kc.mw], ['용해도', m['용해도']], ['증기압', m['증기압']], ['증기밀도', m['증기밀도']], ['자연발화온도', m['자연발화온도']], ['폭발한계(상한/하한)', m['폭발']], ['점도', m['점도']]]);
   const syn = n[1] ? n[1].split(' | ') : [];
-  return `<section class="card box props"><h2>물성·특성</h2>
+  return `<section class="card box props"><h2>물성·특성</h2>${M ? '<p class="pnote">물성·특성은 MSDS 값 기준으로 표기하였습니다.</p>' : ''}
    <div class="ptiles">${basic.map(tile).join('')}</div>
    <div class="psub">물리·화학적 특성 <small>${M ? 'MSDS 9번' : 'MSDS 없음'}${has(kc.formula) || has(kc.mw) ? ' · 한국환경공단' : ''}</small></div>
    <div class="ptiles phys2">${[...phys.slice(0, 3).filter(x => has(x[1])).map(tile), fTile, dTile, ...phys.slice(4).filter(x => has(x[1])).map(tile)].join('')}</div>
@@ -281,7 +281,7 @@ function draw() {
 (async () => {
   try {
     MANIFEST = await getJSON('manifest.json', true);
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'sian_detail.css?v=85358cea19'; document.head.appendChild(css);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'sian_detail.css?v=041a8009ee'; document.head.appendChild(css);
     const pre = prefixOf(CODE), n = MANIFEST.shards.product[pre];
     if (!n) { ROOT.textContent = ''; return; }
     const prod = await getJSON(`product/${pre}_${String(shard(CODE, n)).padStart(2, '0')}.json`);
