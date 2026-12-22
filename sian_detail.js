@@ -50,7 +50,12 @@ function judgeBox(n) {
   const J = D.judge || [];
   if (!J.length) return '';
   const num = s => { const m = String(s || '').match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
-  const c = num(D.content);
+  // 함유량이 mol/L·N·ppm이거나 비었으면 판정근거의 환산 %를 씀('20 ≥ 5 (5N = 5 mol/L × 분자량 40 ÷ 10 …)', hazard_guess.py, 2026-12-22)
+  const isPct = /\d/.test(D.content || '') && !/mol|ppm|mg|\d\s*[MN](?![A-Za-z])/i.test(D.content);
+  const cv = isPct ? null : J.map(j => String(j.jd_why || '').match(/^([\d.]+) [≥<>≤] [\d.]+ \((.+)\)$/)).filter(Boolean)[0];
+  const pure = !isPct && J.some(j => /순수 물질/.test(j.jd_why || ''));
+  const c = isPct ? num(D.content) : cv ? parseFloat(cv[1]) : null;
+  const mine = isPct ? D.content : cv ? `약 ${cv[1]}% (${cv[2]})` : pure ? '순수 물질로 봄(함량 표기 없음)' : (D.content || '함량 미표시');
   const hit = J.filter(j => j.jd_res === '해당' || j.jd_res === '시행예정');
   const nHz = hit.filter(j => j.jd_disp === '유해화학물질').length, ban = hit.some(j => j.jd_disp === '판매금지');
   const LO = -2, HI = 2, pos = v => Math.min(100, Math.max(0, (Math.log10(Math.max(v, 0.01)) - LO) / (HI - LO) * 100));   // 0.01% ~ 100%
@@ -68,13 +73,13 @@ function judgeBox(n) {
   const order = { '해당': 0, '시행예정': 1, '확인필요': 2, '용도제한': 3, '허가필요': 3, '주의정보': 4, '미해당': 5 };
   const item = j => {
     const on = j.jd_res === '해당' || j.jd_res === '시행예정';
-    const why = j.jd_pct !== '' && j.jd_pct != null ? `함량기준 ${esc(j.jd_pct)}% 이상 → 이 상품 ${esc(D.content || '함량 미표시')}` : esc(j.jd_crit || j.jd_why || '');
+    const why = j.jd_pct !== '' && j.jd_pct != null ? `함량기준 ${esc(j.jd_pct)}% 이상 → 이 상품 ${esc(mine)}` : esc(j.jd_crit || j.jd_why || '');
     return `<div class="jitem ${on ? 'on' : 'off'}"><div class="h"><b>${esc(j.jd_kind || j.jd_cls)}</b><span class="r">${on ? '● ' : ''}${esc(j.jd_res)}</span>
       ${j.jd_unq ? `<small>${esc(j.jd_unq)}</small>` : ''}</div><div class="d">${why}${j.jd_eff ? ` (시행 ${esc(j.jd_eff)})` : ''}</div></div>`;
   };
   const anns = [...new Set(J.map(j => j.jd_ann).filter(Boolean))];
   return `<section class="card box jbox"><div class="jt">${esc(n[0])}</div>
-   <div class="js">CAS ${esc(D.cas || '-')} · 상품 함량 ${esc(D.content || '미표시')}</div>
+   <div class="js">CAS ${esc(D.cas || '-')} · 상품 함량 ${esc(D.content || '미표시')}${cv ? ` → 환산 약 ${esc(cv[1])}%` : ''}</div>
    <div class="jchips"><span class="${nHz ? 'y' : ''}">유해화학물질 ${nHz ? `<b>${nHz}</b>` : '해당 없음'}</span><span class="${ban ? 'y' : ''}">금지물질 ${ban ? '<b>해당</b>' : '해당 없음'}</span></div>
    ${meter}
    <div class="jlist">${[...J].sort((a, b) => (order[a.jd_res] ?? 9) - (order[b.jd_res] ?? 9)).map(item).join('')}</div>
