@@ -158,7 +158,7 @@
     if (ST.pay === 'post') {
       if (!ST.member) return ['학교/기관 후불결제는 회원 로그인 후 이용할 수 있습니다', 's-pay'];
       var p = ST.post;
-      if (!p.org || !p.name || !p.tel || !p.mail) return ['학교/기관 정보를 모두 입력해야 결제할 수 있습니다', 's-pay'];
+      if (!p.org || !p.payer || !p.name || !p.tel || !p.mail) return ['학교/기관 정보를 모두 입력해야 결제할 수 있습니다', 's-pay'];
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)) return ['메일주소를 확인해 주세요', 's-pay'];
       if (!ST.consent) return ['개인정보 수집·이용에 동의해야 결제할 수 있습니다', 's-pay'];
     }
@@ -286,19 +286,21 @@
       '<div class="s-post" hidden>' +
       (ST.member ? '' : '<div class="s-postlogin">학교/기관 후불결제는 <b>회원만</b> 이용할 수 있습니다. <a href="' + P + '/member/login.html?returnUrl=' + encodeURIComponent(location.pathname + location.search) + '">로그인</a> · <a href="' + P + '/member/agreement.html">회원가입</a></div>') +
       '<div class="s-bi-r"><span>학교/기관명 <em>*</em></span><div><input id="s_porg" placeholder="예: OO대학교 화학과 / OO연구원"></div></div>' +
+      '<div class="s-bi-r"><span>입금자명 <em>*</em></span><div><input id="s_ppay" placeholder="실제로 입금할 이름"><p class="s-bi-n">통장에 찍히는 이름과 똑같이 적어 주세요. 이 이름과 금액으로 입금을 자동 확인합니다.</p></div></div>' +
       '<div class="s-bi-r"><span>담당자 <em>*</em></span><div><input id="s_pname" placeholder="이름"></div></div>' +
       '<div class="s-bi-r"><span>전화번호 <em>*</em></span><div><input id="s_ptel" inputmode="tel" placeholder="010-0000-0000"></div></div>' +
       '<div class="s-bi-r"><span>메일주소 <em>*</em></span><div><input id="s_pmail" inputmode="email" placeholder="담당자 메일 (사업자등록증·세금계산서 안내)"></div></div>' +
-      '<label class="s-consent"><input type="checkbox" id="s_pagree"> <b>[필수] 개인정보 수집·이용 동의</b> — 수집 항목: 학교/기관명, 담당자, 전화번호, 메일주소 · 목적: 후불결제 처리, 사업자등록증·세금계산서 안내, 입금 안내 · 보유 기간: 거래 완료 후 5년(전자상거래법 대금결제 기록)</label>' +
+      '<label class="s-consent"><input type="checkbox" id="s_pagree"> <b>[필수] 개인정보 수집·이용 동의</b> — 수집 항목: 학교/기관명, 입금자명, 담당자, 전화번호, 메일주소 · 목적: 후불결제 처리, 사업자등록증·세금계산서 안내, 입금 안내 · 보유 기간: 거래 완료 후 5년(전자상거래법 대금결제 기록)</label>' +
       '<div class="s-pinfo"><b>학교/기관 후불결제 안내</b><ul>' +
       '<li>결제수단은 <b>무통장입금</b>으로 접수되고, 상품을 받은 뒤 <b>출고일로부터 ' + PERIOD + '일 안에</b> 입금합니다.</li>' +
-      '<li>입금 계좌: <b>' + S.esc(bankTxt) + '</b> · 입금자명은 학교/기관명으로 해 주세요.</li>' +
-      '<li>주문 후 담당자 <b>전화(문자)와 메일</b>로 안내를 보냅니다. <b>사업자등록증(고유번호증)</b>은 안내 메일에 회신(첨부)해 주세요.</li>' +
+      '<li>입금 계좌: <b>' + S.esc(bankTxt) + '</b> · 위에 적은 <b>입금자명</b>과 똑같은 이름으로 입금해 주세요.</li>' +
+      '<li>주문 후 담당자 <b>전화(문자)와 메일</b>로 안내를 보냅니다. <b>사업자등록증(고유번호증)</b>은 <b>주문내역</b>에서 제출해 주세요.</li>' +
       '<li>세금계산서는 배송완료 후 <b>주문내역에서 신청</b>하면 발행됩니다.</li></ul></div></div>';
     pm.parentNode.insertBefore(box, pm);
     var dt = box.querySelector('.s-pdt'), ct = pm.querySelector(':scope > .contents');
     [].slice.call(ct ? ct.children : []).forEach(function (e) { if (!e.classList.contains('segment') && !/paymethod-head|card-discount/.test(e.id)) dt.appendChild(e); });
     pm.classList.add('s-pmoff');
+    box.querySelector('#s_ppay').addEventListener('input', function () { this.sianEd = 1; });
     function sync() {
       ST.pay = (box.querySelector('[name=s_pay]:checked') || {}).value || '';
       [].slice.call(box.querySelectorAll('.s-pk label')).forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
@@ -308,9 +310,11 @@
       dt.hidden = !ST.pay || ST.pay === 'np' || ST.pay === 'psys' || (ST.pay === 'post' && bankOpt.length === 1);
       if (((ST.pay === 'post' || ST.pay === 'cash') && bankOpt.length === 1) || (ST.pay === 'psys' && bankOpt.length)) { var bs = document.getElementById('bankaccount'); if (bs && bs.value !== bankOpt[0].value) { bs.value = bankOpt[0].value; bs.dispatchEvent(new Event('change')); } }
       if (ST.pay === 'post') {
-        ST.post = { org: box.querySelector('#s_porg').value.trim(), name: box.querySelector('#s_pname').value.trim(), tel: box.querySelector('#s_ptel').value.trim(), mail: box.querySelector('#s_pmail').value.trim() };
+        // 입금자명(2026-12-22 사용자 지시): 카페24 자동 입금확인이 이름+금액으로 맞춤. 고객이 직접 고치기 전에는 학교/기관명을 따라감
+        var pe = box.querySelector('#s_ppay'); if (!pe.sianEd && document.activeElement !== pe) pe.value = box.querySelector('#s_porg').value.trim();
+        ST.post = { org: box.querySelector('#s_porg').value.trim(), payer: pe.value.trim(), name: box.querySelector('#s_pname').value.trim(), tel: box.querySelector('#s_ptel').value.trim(), mail: box.querySelector('#s_pmail').value.trim() };
         ST.consent = box.querySelector('#s_pagree').checked;
-        var pn = document.getElementById('pname'); if (pn && ST.post.org) pn.value = ST.post.org;
+        var pn = document.getElementById('pname'); if (pn && ST.post.payer) pn.value = ST.post.payer;
         var p = ST.post;
         msgLine('결제', '학교/기관 후불결제(출고 후 ' + PERIOD + '일)' + [p.org, p.name && '담당 ' + p.name, p.tel, p.mail].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') + (ST.consent ? ' · 동의' : ''));
         msgLine('구매정보', '');
@@ -398,7 +402,7 @@
     if ((L.auth === 'later' && L.when !== 'now') || post) todo.push(['사업자등록증 제출', '<figure class="s-guide s-gmw"><div class="s-gm" role="img" aria-label="주문내역 화면 예시: 사업자등록증 제출하기 단추"><div class="s-gm-h"><div class="s-gm-t"><div class="s-gm-st">입금전</div><div class="s-gm-dt">2026-12-19</div><div class="s-gm-no">(20261219-0000078)</div><div class="s-gm-more">상세보기 ›</div></div><div class="s-gm-b"><div class="s-gm-r">사업자등록증 제출하기</div><div>견적서 PDF</div><div>거래명세서 PDF</div></div></div><div class="s-gm-p"><img src="' + S.U('shop/guide_bottle.jpg') + '" alt=""><div><div class="s-gm-nm">메탄올 Methyl alcohol, 99.5% 500mL</div><div class="s-gm-pr">14,110원 (1개)</div></div></div><div class="s-gm-k">주문내역 페이지</div></div></figure>사업자등록증(고유번호증)을 확인한 뒤 출고합니다.<small>' + '<b>주문내역</b> 페이지' + (L.member ? '' : '(주문번호 · 비회원 주문 비밀번호)') + '에서 <b>사업자등록증 제출하기</b> 버튼을 눌러 올려 주세요.</small>' +
       '<a class="s-bizgo" href="' + S.P + '/myshop/order/list.html">' + (L.member ? '주문내역으로 가기' : '사업자등록증 제출하러 가기') + '</a>' +
       '']);   // 2026-12-21 그림은 글 앞에 두고 오른쪽 띄움(캡션 없음, 사용자 지시). 그 전: 단추는 비회원도 주문조회(list)로. 그림 = 제출 단추 주황 테두리 + 빈 곳에 남색 타원 '주문조회 페이지'(사용자 지시, 시안 E2)   // 주문완료에서 바로 올리지 않고 주문내역에서 제출하도록 안내 + 실제 화면 그림(2026-12-19 사용자 지시)
-    if (post) { var p = L.post || {}; todo.push(['출고 후 ' + PERIOD + '일 안에 입금', esc(p.org || '') + ' · 담당 ' + esc(p.name || '') + '<br>담당자 전화(문자)와 메일(' + esc(p.mail || '') + ')로 안내를 보냅니다. 상품을 받은 뒤 <b>출고일로부터 ' + PERIOD + '일 안에</b> 무통장입금해 주세요. 세금계산서는 배송완료 후 주문내역에서 신청하면 발행됩니다.']); }
+    if (post) { var p = L.post || {}; todo.push(['출고 후 ' + PERIOD + '일 안에 입금', esc(p.org || '') + ' · 담당 ' + esc(p.name || '') + (p.payer ? '<br>입금자명 <b>' + esc(p.payer) + '</b> (똑같은 이름으로 입금해 주세요)' : '') + '<br>담당자 전화(문자)와 메일(' + esc(p.mail || '') + ')로 안내를 보냅니다. 상품을 받은 뒤 <b>출고일로부터 ' + PERIOD + '일 안에</b> 무통장입금해 주세요. 세금계산서는 배송완료 후 주문내역에서 신청하면 발행됩니다.']); }
     var info = L.t ? [['결제수단', (PAYS[pk] || [''])[0]], ['주문 목적', esc(L.purpose || '')]].concat(hz ? [['본인인증(성인)', L.adult ? '완료 ' + stamp(L.adult) : ''], ['사업자등록증', L.when === 'now' ? '보냄 — 확인 뒤 출고' : '아직 안 보냄']] : []) : [];
     var done = '<strong>' + (post ? '후불 주문이 접수되었습니다' : psys ? '주문이 접수되었습니다. 청구서로 결제해 주세요' : wait ? '주문이 접수되었습니다. 입금해 주세요' : pk ? '결제가 완료되었습니다' : '주문이 접수되었습니다') + '</strong>' + (no ? '<span>주문번호 <b>' + esc(no) + '</b></span>' : '') +
       '<ol>' + step.map(function (x) { return '<li class="' + x[1] + '">' + x[0] + '</li>'; }).join('') + '</ol>' +
