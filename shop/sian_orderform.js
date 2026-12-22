@@ -146,7 +146,7 @@
     };
     u.addEventListener('click', function (e) { var t = e.target.closest('[data-to]'), to = t && document.getElementById(t.dataset.to); if (to) to.scrollIntoView({ behavior: 'smooth', block: to.id === 'mCafe24Order' ? 'start' : 'center' }); });
     var ag = document.getElementById('ec-jigsaw-area-agreement'); if (ag) ag.addEventListener('click', function () { setTimeout(applyLock, 50); });   // 모두 동의는 카페24가 나머지를 바꾼 뒤 읽음
-    ST.draw = draw; draw(); setInterval(draw, 700);   // 주소 검색·주소록은 값만 바뀌고 신호가 없음
+    ST.draw = draw; draw(); setInterval(function () { var x = reason(); if ((x ? x[0] : '') !== ST.lk) applyLock(); else draw(); }, 700);   // 주소 검색·주소록은 값만 바뀌고 신호가 없음
   }
   /* 결제가 끝나지 않고 주문서로 돌아옴: 안내 + 같은 주문이면 목적·본인인증·등록증·결제수단 되살림 */
   function sig() { var o = {}; [].forEach.call(document.querySelectorAll('#frm_order_act a[href*="product_no="]'), function (a) { var m = a.getAttribute('href').match(/product_no=(\d+)/); if (m) o[m[1]] = 1; }); return Object.keys(o).sort().join(','); }
@@ -175,7 +175,14 @@
     if ((ST.pay === 'post' || ST.pay === 'cash') && !fv('pname')) return ['입금자명을 적어 주세요', 's-pay'];
     return null;
   }
+  /* 배송지·비회원 비밀번호 빈칸(2026-12-22): 화면에 보이는 칸만 봄(회원 '최근 배송지'처럼 칸이 숨으면 막지 않고 카페24 검사에 맡김) */
+  function blank() {
+    var X = [['order_password', '비회원 주문조회 비밀번호를 입력해 주세요'], ['order_password_confirm', '비회원 주문조회 비밀번호를 한 번 더 입력해 주세요'], ['rname', '받는사람을 입력해 주세요'], ['raddr1', '주소를 입력해 주세요'], ['rphone2_2', '휴대전화를 입력해 주세요'], ['rphone2_3', '휴대전화를 입력해 주세요']];
+    for (var i = 0; i < X.length; i++) { var e = document.getElementById(X[i][0]); if (e && e.offsetParent && !String(e.value).trim()) return [X[i][1], X[i][0]]; }
+    return null;
+  }
   function reason() {
+    var bl = blank(); if (bl) return bl;
     if (!ST.purpose) return ['주문 목적을 선택해야 결제할 수 있습니다', 's-purpose'];
     var br = haz() && bizReason(); if (br) return br;
     br = payReason() || (ST.pay === 'post' && !mailOk() && ['배송지에 이메일을 적어 주세요(후불 안내를 보냅니다)', 'oemail1']) || (!haz() && ST.pay === 'post' && bizReason()); if (br) return br;   // 후불만이면 인증 칸이 결제수단 아래에 있어 순서도 나중
@@ -213,7 +220,7 @@
           sessionStorage.setItem('sian_try', JSON.stringify({ t: Date.now(), sig: sig(), purpose: ST.purpose, pay: ST.pay, adult: ST.adult, biz: ST.bizv || null, when: ST.when, up: !!(document.getElementById('s-auth') || {}).sianUp })); } catch (x) { }
       }, true);
     }
-    var r = reason();
+    var r = reason(); ST.lk = r ? r[0] : '';
     pay.classList.toggle('s-locked', !!r); if (ST.draw) ST.draw();
     pay.classList.toggle('s-np', !r && ST.pay === 'np');
     pay.innerHTML = r ? r[0] : (PAYS[ST.pay] || [])[2] || PAYLABEL;
