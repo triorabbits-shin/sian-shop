@@ -23,20 +23,29 @@
   window.SIAN.shipTxt = shipTxt;
   // 제품명 = 상품명에서 함유량·포장·뒤쪽 국문 이름을 뺀 국문 + 영문(검색 목록·상세 위쪽 표)
   window.SIAN.cleanTitle = function (name, content, packing) {
-    var rx = function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-    var s = ' ' + String(name || '') + ' ';
-    s = s.replace(/([A-Za-z]{1,4}|\d)-\s+(?=[A-Za-z(])/g, '$1-');
-    // 중수소 농도 '(D,99.8%)': 함유량 칸에 값이 있으면 괄호째 빼고 없으면 그대로. 첨가제 농도 '+0.05% V/V TMS'·'with 0.03% TMS'·'contain 15% H2O'는 지우지 않음. 빈 백틱 '` `' 뺌(사용자 지적 2026-12-23)
+    // 원칙(2026-12-23): 함유량 칸에 보이는 값만 상품명에서 뺌. 칸에 없는 농도·성분비·첨가제 농도는 지우지 않음
+    var rx = function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }, C = content && content !== '-' ? String(content) : '';
     var keep = function (t) { return t.replace(/%/g, '\u0001').replace(/\d/g, function (d) { return String.fromCharCode(0xE000 + +d); }); };
-    s = s.replace(/\(\s*D\s*,\s*[\d.]+\s*%\s*\)/g, function (t) { return content && content !== '-' ? ' ' : keep(t); }).replace(/`\s*(\d+(?:\.\d+)?\s*%)?\s*`/g, ' ');
-    s = s.replace(/(\+|\b(?:with|contain(?:s|ing)?|stab\.? with)\s)\s*(?:ca\.?\s*)?\d+(\.\d+)?\s*%\s*(v\/v\s*)?(?=[A-Za-z])/gi, keep);
-    if (content && content !== '-') s = s.replace(new RegExp('(^|[^0-9A-Za-z.])' + rx(content) + '(?![0-9A-Za-z])', 'g'), '$1 ');   // 앞뒤가 숫자·글자면 다른 값의 일부라 두기(2026-12-23)
-    s = s.replace(/,?\s*[<>≥≤~]?\s*\d+(\.\d+)?\s*([~-]\s*\d+(\.\d+)?)?\s*\+?\s*(v\/v|w\/w|w\/v|wt\.?|vol\.?)?\s*%(\s*\((Ti|T|GC|cGC|HPLC|CAN|w\/w|v\/v|w\/v)\))?\+?-?/gi, ' ');
+    var cn = (C.replace(/,(?=\d{3})/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number), lo = Math.min.apply(null, cn), hi = Math.max.apply(null, cn), pc = /%/.test(C), bs = (/\(([A-Za-z0-9]+)\)$/.exec(C) || [])[1];
+    var s = ' ' + String(name || '').replace(/"/g, ' ') + ' ';
+    s = s.replace(/([A-Za-z]{1,4}|\d)-\s+(?=[A-Za-z(])/g, '$1-');
+    s = s.replace(/\(\s*D\s*,\s*[\d.]+\s*%\s*\)/g, function (t) { return pc ? ' ' : keep(t); }).replace(/`\s*(\d+(?:\.\d+)?\s*%)?\s*`/g, ' ');   // 중수소 농도 '(D,99.8%)', 빈 백틱
+    s = s.replace(/\d+(?:\.\d+)?\s*%(?:\s*\+\s*\d+(?:\.\d+)?\s*%)+/g, ' ');                                                                     // 대정 성분비 '0.19%+8.8%'
+    s = s.replace(/(\+|\b(?:with|contain(?:s|ing)?|stab\.? with)\s)\s*(?:ca\.?\s*)?\d+(\.\d+)?\s*%\s*(v\/v\s*)?(?=[A-Za-z])/gi, keep);           // 첨가제 '+0.05% V/V TMS'
     if (packing && !/^\d+\s*[x*×]\s*\d+(\.\d+)?\s*(kg|mg|g|ml|l)$/i.test(packing)) s = s.replace(new RegExp('(^|[\\s,])' + rx(packing) + '(?=$|[\\s,])(?!\\s*[x*×]\\s*\\d)', 'gi'), ' ');   // 묶음 '3kg x 3ea'는 그대로(2026-12-23)
-    // 함량을 뺀 뒤 남은 빈 괄호 '( )'·괄호 앞 쉼표 ', (' 정리(사용자 지적 2026-12-23)
-    s = s.replace(/([(\[])\s+-?/g, '$1').replace(/[\s,]+(?=[)\]])/g, '').replace(/\(\)|\[\]/g, ' ').replace(/[\s,]*,\s*(?=[(\[])/g, ' ').replace(/[\s,]*[(\[]\s*$/, ' ');   // '(-)'는 입체 표시라 그대로
+    s = s.replace(/\s:\d{5,}\.\d{4}(?=\s)/g, ' ').replace(/(\([\d.+]+%-[A-Z][a-z]?)[\s,]*$/, '$1) ');   // 카탈로그 번호 꼬리, 공급사 원문이 잘린 '(99.995%-Hf,'
+    s = s.replace(/\([^()]*%[^()]*(\)|$)/g, function (t) { return /[A-Za-z]/.test(t.replace(/\b(wt|vol|min|max|ca|abt|about|Ti|T|GC|cGC|HPLC|w|v)\b\.?/gi, '')) ? keep(t) : t; });   // 괄호 안 설명 '(10 wt% in hexane)'·'(99.9%-Pd)'
+    if (C && !pc) s = s.replace(new RegExp('(^|[^0-9A-Za-z.:])' + rx(C) + '(?![0-9A-Za-z])', 'g'), '$1 ');   // ppm·N 등
+    var P = new RegExp(',?\\s*(?:\\b(?:min|ca|abt|approx)\\.?\\s*)?[<>≥≤~=]*\\s*(\\d+(?:\\.\\d+)?)(?:\\s*[~-]\\s*(\\d+(?:\\.\\d+)?))?\\s*\\+?\\s*(?:v\\/v|w\\/w|w\\/v|wt\\.?|vol\\.?)?\\s*%(?:v(?=\\s))?(?:\\s*\\((?:Ti|T|G|GC|cGC|HPLC|CAN|w\\/w|v\\/v|w\\/v' + (bs ? '|' + bs : '') + ')\\))?(?:\\s*[<>+](?=\\s))?\\+?-?', 'gi');
+    s = s.replace(P, function (t, a, b, i, all) {
+      var nx = all.slice(i + t.length), shown = pc && (cn.indexOf(+a) >= 0 && (!b || cn.indexOf(+b) >= 0) || !b && +a >= lo * .9 && +a <= hi * 1.1);
+      if (!/[<>]/.test(t) && /[A-Za-z]\s*-\s*$/.test(all.slice(0, i)) && /^\s*[A-Za-z]/.test(nx) || /^\s+(?:Ni|Co|Cu|Fe|Pd|Pt|Rh|Ru|Ir|Au|Ag|Os|Mo|W|V|Zn|Al|Ti|Zr|Hf|Mg|Ca|Mn|Cr|Pb|Sn|Hg|Li|Na|Cl)(?=[\s;)]|,\s|$)/.test(nx) || /^,?\s*remainder/.test(nx)) return keep(t);
+      return !shown ? keep(t) : /^\s*,/.test(t) && /^\s*[A-Za-z]/.test(nx) && !/^\s*(?:aq\.?\s*|aqueous\s+)?(?:solution|in)\b/i.test(nx) ? ', ' : ' ';
+    });
+    // 함량을 뺀 뒤 남은 빈 괄호 '( )'·괄호 앞 쉼표 ', ('·홀로 남은 기호 정리(사용자 지적 2026-12-23). '(-)'는 입체 표시라 그대로
+    s = s.replace(/([(\[])\s+-?/g, '$1').replace(/[\s,]+(?=[)\]])/g, '').replace(/\(\)|\[\]/g, ' ').replace(/[\s,]*,\s*(?=[(\[])/g, ' ').replace(/[\s,]*[(\[]\s*$/, ' ').replace(/_(?=\s|$)/g, ' ').replace(/\s_(?=[A-Za-z])/g, ' ').replace(/\s\.(?=\s)/g, ' ').replace(/\s[\/+](?=\s)(?!\s*[A-Za-z0-9(])/g, ' ');
     s = s.replace(/\u0001/g, '%').replace(/[\uE000-\uE009]/g, function (c) { return String(c.charCodeAt(0) - 0xE000); });
-    s = s.replace(/(^|\s)-(?=[A-Za-z])/g, '$1').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
+    s = s.replace(/(^|\s)-(?=[A-Za-z])/g, '$1').replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/,{2,}/g, ',').trim();
     var w = s.split(' '), last = -1;
     w.forEach(function (x, i) { if (/[A-Za-z]{2,}/.test(x) && !/[가-힣]/.test(x)) last = i; });
     // 마지막 영문 낱말 뒤는 첫 국문 낱말 앞까지만 남김(뒤쪽 국문 별칭과 그 숫자·글자 '세라이트 545'·'클로르아민 T'를 뺌). 예전엔 숫자만 낱말을 다 지워 'pH 13'·'Tween 20'·'PEG 400'의 숫자가 빠졌음(2026-12-11, 338개)
