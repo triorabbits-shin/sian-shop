@@ -24,7 +24,7 @@
       ['펜탄', '펜테인'], ['헥산', '헥세인'], ['헵탄', '헵테인'], ['옥탄', '옥테인'], ['노난', '노네인'], ['데칸', '데케인'], ['부', '뷰'], ['sulf', 'sulph'], ['aluminum', 'aluminium'], ['cesium', 'caesium'], ["'", '′', '’']]
       .sort(function (a, b) { return b[0].length - a[0].length; });
     var SEP = '[\\s,\\-‐‑–]*', reE = function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-    var HLRX = (function () {
+    var mkHL = function (Q) {
       var ps = Q.split(/\s+/).filter(function (w) { return !/^\d+(\.\d+)?%$/.test(w); }).map(function (w) {   // 함유량 % 검색어는 글자 강조 안 함(2026-12-11: 80%가 99.80%에 칠해지던 문제)
         if (/^\d+(\.\d+)?$/.test(w)) return '(?<![\\d.,])' + reE(w) + '(?![\\d]|[.,]\\d)';   // 숫자만 검색어는 온전한 숫자에만 칠함(2026-12-11)
         var t = N(w), out = [], i = 0;
@@ -36,7 +36,7 @@
         return out.join(SEP);
       }).filter(Boolean);
       return ps.length ? new RegExp(ps.join('|'), 'gi') : null;
-    })();
+    }, HLRX = mkHL(Q);
     function hl(s) {
       s = String(s == null ? '' : s); if (!HLRX) return esc(s);
       var out = '', last = 0, m; HLRX.lastIndex = 0;
@@ -73,10 +73,23 @@
       }
       // CAS 모양 검색어(예 67-64-1)는 CAS 컬럼과만 정확히 비교(사용자 지시 2026-12-05: 하이픈 무시로 상품코드 DJ_7676-4125 등이 걸리던 문제). 그 밖의 검색어는 CAS 컬럼을 보지 않음(2026-12-11: 하이픈 2개 꼴일 때만 CAS 검색)
       var CASQ = Q.split(/\s+/).filter(function (w) { return /^\d{2,7}-\d{2}-\d$/.test(w); }), casN = CASQ.map(N);
-      var hits = toks.length || PCTQ.length ? items.filter(function (it) {
+      // 산화수 괄호 없이 친 검색어(사용자 결정 2026-12-23): '주석II염화물' -> '주석(II)염화물'로 바꿔 먼저 찾고, 없으면 친 그대로 찾음(수단III). 띄어 쓴 '황산철 II 7수화물'은 그대로 찾아 0개일 때만 바꿈.
+      // 동의어에 괄호 뺀 이름도 있어, 바꾸지 않으면 'CopperI'가 'CopperII' 안에 들어 있어 다른 물질이 섞임. 한글이나 금속 이름 뒤의 로마 숫자만
+      var OXQ = function (q, sp) {
+        if (!sp) q = q.replace(/\s+/g, function () { return '\u0001'; });
+        return q.replace(/([가-힣])\s*(iii|ii|iv|vi|v|i)(?!(?!n-)[a-z])/gi, '$1($2)')
+          .replace(/\b(tin|zinc|iron|copper|lead|mercury|silver|gold|cobalt|nickel|manganese|platinum|tungsten|molybdenum|lanthanum|tantalum|antimony|arsenic|bismuth|[a-z]*(?:ium|ate))\s*(?:(iii|ii|iv|vi)|(v|i)(?![a-z]))/gi, function (m, a, r, r1) { return a + '(' + (r || r1) + ')'; }).replace(/\u0001/g, ' ');
+      };
+      var find = function () { return toks.length || PCTQ.length ? items.filter(function (it) {
         var cs = CASQ.length ? String(it.cas || '').split(/[^\d-]+/) : [];
         return CASQ.every(function (c) { return cs.indexOf(c) >= 0; }) && toks.every(function (t) { return casN.indexOf(t) >= 0 || (NUMQ.indexOf(t) >= 0 ? !!nums(it)[parseFloat(t)] : it.h.indexOf(t) >= 0); });
-      }) : items;
+      }) : items; };
+      var setT = function (q) { toks = q.split(/\s+/).filter(function (w) { return PCTW.indexOf(w) < 0; }).map(N).filter(Boolean); }, hits = [], ox = [OXQ(Q), Q, OXQ(Q, 1)];
+      for (var oi = 0; oi < 3 && !hits.length; oi++) {
+        if (oi !== 1 && ox[oi] === Q) continue;
+        setT(ox[oi]); hits = find(); if (hits.length && ox[oi] !== Q) { ql = N(ox[oi]); HLRX = mkHL(ox[oi]); }
+      }
+      if (!hits.length) setT(Q);
       if (PCTQ.length) {   // 정확히 맞는 함유량 먼저, 없고 모두 정수 검색이면 ±5%p
         var pex = hits.filter(function (it) { return PCTQ.every(function (q) { return pctHit(it, q, false); }); });
         if (!pex.length && PCTQ.every(function (q) { return !q.dec; })) { PCTNEAR = true; pex = hits.filter(function (it) { return PCTQ.every(function (q) { return pctHit(it, q, true); }); }); }

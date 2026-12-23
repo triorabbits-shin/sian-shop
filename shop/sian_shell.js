@@ -28,7 +28,7 @@
     var keep = function (t) { return t.replace(/%/g, '\u0001').replace(/\d/g, function (d) { return String.fromCharCode(0xE000 + +d); }); };
     var cn = (C.replace(/,(?=\d{3})/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number), lo = Math.min.apply(null, cn), hi = Math.max.apply(null, cn), pc = /%/.test(C), bs = (/\(([A-Za-z0-9]+)\)$/.exec(C) || [])[1];
     var s = ' ' + String(name || '').replace(/"/g, ' ') + ' ';
-    s = s.replace(/([A-Za-z]{1,4}|\d)-\s+(?=[A-Za-z(])/g, '$1-');
+    s = s.replace(/([A-Za-z]{1,4}'*|\d'*|[α-ωΑ-Ω]'*)-\s+(?=[A-Za-z(\[])/g, '$1-');
     s = s.replace(/\(\s*D\s*,\s*[\d.]+\s*%\s*\)/g, function (t) { return pc ? ' ' : keep(t); }).replace(/`\s*(\d+(?:\.\d+)?\s*%)?\s*`/g, ' ');   // 중수소 농도 '(D,99.8%)', 빈 백틱
     s = s.replace(/\d+(?:\.\d+)?\s*%(?:\s*\+\s*\d+(?:\.\d+)?\s*%)+/g, ' ');                                                                     // 대정 성분비 '0.19%+8.8%'
     s = s.replace(/(\+|\b(?:with|contain(?:s|ing)?|stab\.? with)\s)\s*(?:ca\.?\s*)?\d+(\.\d+)?\s*%\s*(v\/v\s*)?(?=[A-Za-z])/gi, keep);           // 첨가제 '+0.05% V/V TMS'
