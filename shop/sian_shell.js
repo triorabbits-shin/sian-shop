@@ -26,9 +26,16 @@
     var rx = function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
     var s = ' ' + String(name || '') + ' ';
     s = s.replace(/([A-Za-z]{1,4}|\d)-\s+(?=[A-Za-z(])/g, '$1-');
-    if (content && content !== '-') s = s.split(content).join(' ');
+    // 중수소 농도 '(D,99.8%)': 함유량 칸에 값이 있으면 괄호째 빼고 없으면 그대로. 첨가제 농도 '+0.05% V/V TMS'·'with 0.03% TMS'·'contain 15% H2O'는 지우지 않음. 빈 백틱 '` `' 뺌(사용자 지적 2026-12-23)
+    var keep = function (t) { return t.replace(/%/g, '\u0001').replace(/\d/g, function (d) { return String.fromCharCode(0xE000 + +d); }); };
+    s = s.replace(/\(\s*D\s*,\s*[\d.]+\s*%\s*\)/g, function (t) { return content && content !== '-' ? ' ' : keep(t); }).replace(/`\s*(\d+(?:\.\d+)?\s*%)?\s*`/g, ' ');
+    s = s.replace(/(\+|\b(?:with|contain(?:s|ing)?|stab\.? with)\s)\s*(?:ca\.?\s*)?\d+(\.\d+)?\s*%\s*(v\/v\s*)?(?=[A-Za-z])/gi, keep);
+    if (content && content !== '-') s = s.replace(new RegExp('(^|[^0-9A-Za-z.])' + rx(content) + '(?![0-9A-Za-z])', 'g'), '$1 ');   // 앞뒤가 숫자·글자면 다른 값의 일부라 두기(2026-12-23)
     s = s.replace(/,?\s*[<>≥≤~]?\s*\d+(\.\d+)?\s*([~-]\s*\d+(\.\d+)?)?\s*\+?\s*(v\/v|w\/w|w\/v|wt\.?|vol\.?)?\s*%(\s*\((Ti|T|GC|cGC|HPLC|CAN|w\/w|v\/v|w\/v)\))?\+?-?/gi, ' ');
-    if (packing) s = s.replace(new RegExp('(^|[\\s,])' + rx(packing) + '(?=$|[\\s,])', 'gi'), ' ');
+    if (packing && !/^\d+\s*[x*×]\s*\d+(\.\d+)?\s*(kg|mg|g|ml|l)$/i.test(packing)) s = s.replace(new RegExp('(^|[\\s,])' + rx(packing) + '(?=$|[\\s,])(?!\\s*[x*×]\\s*\\d)', 'gi'), ' ');   // 묶음 '3kg x 3ea'는 그대로(2026-12-23)
+    // 함량을 뺀 뒤 남은 빈 괄호 '( )'·괄호 앞 쉼표 ', (' 정리(사용자 지적 2026-12-23)
+    s = s.replace(/([(\[])\s+-?/g, '$1').replace(/[\s,]+(?=[)\]])/g, '').replace(/\(\)|\[\]/g, ' ').replace(/[\s,]*,\s*(?=[(\[])/g, ' ').replace(/[\s,]*[(\[]\s*$/, ' ');   // '(-)'는 입체 표시라 그대로
+    s = s.replace(/\u0001/g, '%').replace(/[\uE000-\uE009]/g, function (c) { return String(c.charCodeAt(0) - 0xE000); });
     s = s.replace(/(^|\s)-(?=[A-Za-z])/g, '$1').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
     var w = s.split(' '), last = -1;
     w.forEach(function (x, i) { if (/[A-Za-z]{2,}/.test(x) && !/[가-힣]/.test(x)) last = i; });
