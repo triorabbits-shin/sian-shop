@@ -73,8 +73,8 @@
         return '<section class="sc-g ' + k + '" data-g="' + k + '"><h2><label><input type="checkbox" class="sc-gk">' + t + ' ' + G.length + '</label>' + (k === 'hz' ? '<small>사업자만 구매 가능</small>' : '') + '</h2>' + (note ? '<p class="sc-gn">' + note + '</p>' : '') + '<ul>' + G.map(function (y) { return row(y[0], y[1]); }).join('') + '</ul><div class="sc-eq"></div></section>';
       }
       var prod = num(document.querySelector('.total_product_price_display_front')), ship = num(document.querySelector('.total_delv_price_front')), pay = num(document.querySelector('.total_order_price_front, #total_order_price_front')) || prod + ship - num(document.getElementById('total_product_discount_price_front')), dc = prod + ship - pay;   // 이 스킨에는 앞의 칸이 없을 수 있어 총 할인금액 칸으로 계산(2026-12-14)
-      var nsup = function (X) { var o = {}; X.forEach(function (x) { var m = x.d && /^(SJ|DJ|DSP)_/.exec(x.d.pk); o[m ? m[1] : '?'] = 1; }); return o['?'] ? 0 : Object.keys(o).length; }, ns = nsup(L);
-      // 결제 상자·견적서는 선택한 상품 기준(사용자 지적 2026-12-14). 전부 선택 = 카페24 금액 그대로, 일부 선택 = 상품 금액 합 + 배송비(공급사마다 같은 금액이라 건당 x 공급사 수), 할인은 금액 비율
+      var pq = function (x) { return [x.d ? x.d.pk : '', x.qty]; }, nsup = function (X) { return S.boxes(X.map(pq)); }, ns = nsup(L);   // 포장 수 = 공급사마다 4개당 1(SIAN.boxes, 2026-12-24)
+      // 결제 상자·견적서는 선택한 상품 기준(사용자 지적 2026-12-14). 전부 선택 = 카페24 금액 그대로, 일부 선택 = 상품 금액 합 + 배송비(포장마다 같은 금액이라 건당 x 포장 수), 할인은 금액 비율
       // ship null = 우리 자료에 없는 상품이 섞여 계산할 수 없음(주문서에서 계산)
       var calc = function () {
         var X = L.filter(function (x) { return x.on; }), all = X.length === L.length, p = X.reduce(function (t, x) { return t + x.sum; }, 0), k = nsup(X), r = { X: X, all: all, n: X.length, cnt: X.reduce(function (t, x) { return t + x.qty; }, 0), ns: k, cut: X.reduce(function (t, x) { return t + x.was - x.sum; }, 0) };
@@ -85,7 +85,7 @@
       // 묶음별 금액 줄(2안, 사용자 결정 2026-12-14): 상품금액(소비자가) − 할인 + 배송비 = 주문금액(사용자 지시 2026-12-14)
       var bands = function (c) {
         var left = c.dc, K = ['hz', 'ok', 'etc'].filter(function (k) { return main.querySelector('.sc-g.' + k); }), last = K.filter(function (k) { return c.X.some(function (x) { return gk(x) === k; }); }).pop();
-        var SP = S.shipSplit(K.map(function (k) { return c.X.filter(function (x) { return gk(x) === k; }).map(function (x) { return x.d ? x.d.pk : ''; }); }), c.ship);
+        var SP = S.shipSplit(K.map(function (k) { return c.X.filter(function (x) { return gk(x) === k; }).map(pq); }), c.ship);
         K.forEach(function (k, n) {
           var X = c.X.filter(function (x) { return gk(x) === k; }), p = X.reduce(function (t, x) { return t + x.sum; }, 0), wp = X.reduce(function (t, x) { return t + x.was; }, 0);
           var d = !X.length ? 0 : k === last ? left : c.prod ? Math.round(c.dc * p / c.prod / 10) * 10 : 0; left -= d;
@@ -108,7 +108,7 @@
         else if (nOk) B.push(['구매', '개인 및 사업자 구매 가능, 비회원도 모두 구매 가능합니다.']);
         B.push(['결제', '신용카드(법인카드 포함), 연구비카드전용(PSYS), 네이버페이, 계좌이체, 가상계좌, 무통장입금, 학교/기관 후불결제(사업자 전용)를 주문서에서 고를 수 있습니다.']);
         B.push(['견적서', '주문 전에 견적서 PDF를 받을 수 있습니다.']);
-        if (k) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량에 따라 ' + k + '개 택배로 발송됩니다.']);   // 택배 수 = 공급사 수(배송비 건수와 같음)
+        if (k) B.push(['배송비', '시약 배송용 특수 포장으로 발송되며, 주문 수량에 따라 ' + k + '개 택배로 발송됩니다.']);   // 택배 수 = 포장 수(배송비 건수와 같음)
         var box = function (t, Y) { return Y.length ? '<dl class="sc-if ' + t + '">' + Y.map(function (y) { return '<div><dt>' + y[0] + '</dt><dd>' + y[1] + '</dd></div>'; }).join('') + '</dl>' : ''; };
         info.innerHTML = box('r', R) + box('b', B);
       };
@@ -260,7 +260,7 @@
         notes(c); bands(c); npShow(); L.forEach(function (x, i) { main.querySelector('.sc-i[data-i="' + i + '"]').classList.toggle('off', !x.on); });
         main.querySelector('.sc-sum').innerHTML = '<div class="sc-hd">상품수<b>' + c.n + '종 총 ' + c.cnt + '개</b></div><div class="sc-r">상품금액<b>' + won(c.prod + c.cut) + '</b></div>' + (c.cut > 0 ? '<div class="sc-r">할인금액<b class="dc"><small class="sc-pc">' + Math.floor(c.cut / (c.prod + c.cut) * 100) + '% 할인</small> -' + won(c.cut) + '</b></div>' : '') +
           (c.dc > 0 ? '<div class="sc-r">회원추가할인<b class="mb"><small class="sc-pc">' + S.rateOf(c.dc, c.prod) + '% 할인</small> -' + won(c.dc) + '</b></div>' : '<p class="sc-mr">회원추가할인 ' + S.MEMBER_RATE + '%</p>') +   // 할인이 안 붙었으면(비회원) 작은 글씨 안내만(사용자 지시 2026-12-17)
-          '<div class="sc-r"><span>배송비' + (c.ns ? '<small>시약용 포장 및 수량에 따라 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>' + (c.dc > 0 ? '<p class="sc-sv">총 ' + won(c.cut + c.dc) + ' 할인받았습니다</p>' : '');
+          '<div class="sc-r"><span>배송비' + (c.ns ? '<small>포장단위 및 주문수량에 따라 ' + c.ns + '개 포장</small>' : '') + '</span><b>' + (c.ship == null ? '주문서에서 계산' : won(c.ship)) + '</b></div><div class="sc-tt">총 결제금액<b>' + won(c.pay) + '</b></div>' + (c.dc > 0 ? '<p class="sc-sv">총 ' + won(c.cut + c.dc) + ' 할인받았습니다</p>' : '');
 // 구매 단추(사용자 지시 2026-12-17): [구매하기] 하나. 회원 금액 상자·[회원으로 구매하기]는 뺌. 로그인 전이면 로그인 화면 없이 주문서로(유해화학물질도 비회원 구매 가능, 주문서에서 본인인증·사업자등록증 확인)
         bt.disabled = !c.n; bt.dataset.a = member ? 'order' : 'guest'; bt.textContent = '구매하기';
         main.querySelector('.sc-mt').hidden = !c.X.some(function (x) { return x.hz; });

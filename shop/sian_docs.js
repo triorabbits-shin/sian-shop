@@ -118,7 +118,7 @@
   function loadSeal() { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = S.U('shop/seal.png'); }); }
 
   function make(kind, D) {   // -> Promise<Blob>
-    var C = calc(shipRow(foldDc(D.rows))), P = pagesOf(C.rows), n = 0; D.first = P.map(function (p) { var a = n; n += p.length; return a; });
+    var C = calc(shipRow(foldDc(D.rows), D)), P = pagesOf(C.rows), n = 0; D.first = P.map(function (p) { var a = n; n += p.length; return a; });
     return loadSeal().then(function (seal) {
       if (!seal) throw new Error('도장 그림을 읽지 못했습니다');
       var cvs = P.map(function (p, i) { return draw(kind, D, C, p, i, P.length, seal); });
@@ -157,14 +157,14 @@
     return { name: nm, spec: pk, sup: (String(o.pk || '').match(/^(SJ|DJ|DSP)_/) || [''])[0] };   // sup = 공급사(배송비 건수)
   }
 
-  // 배송비는 모두 합쳐 한 줄: 배송비 | 건 | 공급사 수(사용자 지시 2026-12-14, 예: 두 곳이면 2) | 1건 단가 | 금액. 견적서·거래명세서의 항목과 금액은 같음 (사용자 지시 2026-12-13)
+  // 배송비는 모두 합쳐 한 줄: 배송비 | 건 | 포장 수(공급사마다 4개당 1, 사용자 지시 2026-12-24. 그 전 주문은 공급사 수) | 1건 단가 | 금액. 견적서·거래명세서의 항목과 금액은 같음 (사용자 지시 2026-12-13)
   // 줄 순서·이름(사용자 지시 2026-12-21): 상품 -> 회원추가할인 -> 배송비. 할인은 상품 금액에 섞지 않고 '회원추가할인' 한 줄
   function foldDc(rows) {
     var isDc = function (r) { return r.name === '할인' && !r.qty; }, dc = rows.filter(isDc).reduce(function (t, r) { return t + r.sum; }, 0);
     var G = rows.filter(function (r) { return r.qty; }), O = rows.filter(function (r) { return !r.qty && !isDc(r); });
     return G.concat(dc ? [{ name: '회원추가할인', qty: 0, sum: dc }] : [], O);
   }
-  function shipRow(rows) { var n = Object.keys(rows.reduce(function (m, r) { if (r.sup) m[r.sup] = 1; return m; }, {})).length || 1; return rows.map(function (r) { return r.name === '배송비' && !r.qty ? Object.assign({}, r, { spec: '건', qty: n, unit: r.sum / n }) : r; }); }
+  function shipRow(rows, D) { var old = D && D.order && +D.order.slice(0, 8) <= 20261224, n = Object.keys(rows.reduce(function (m, r) { if (r.sup) m[r.sup] = 1; return m; }, {})).length || 1; if (!old) n = S.boxes(rows.filter(function (r) { return r.sup; }).map(function (r) { return [r.sup, r.qty]; })) || n; return rows.map(function (r) { return r.name === '배송비' && !r.qty ? Object.assign({}, r, { spec: '건', qty: n, unit: r.sum / n }) : r; }); }
 
   /* 받는 곳을 묻고 PDF로 저장 */
   function open(kind, D) {
